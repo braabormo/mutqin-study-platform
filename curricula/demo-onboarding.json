@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mutqin-demo-guide",
+  "title": "دليل سريع: كيف تتعلم بأقصى كفاءة في مُتقِن (Demo)",
+  "shortTitle": "Demo: كيف تستخدم مُتقِن",
+  "examLanguage": "en",
+  "explanationLanguage": "ar",
+  "description": "مجموعة تجريبية سريعة (دقيقتان) تعرض شكل القالب القياسي: الفهم من الصفر، المعادلات، الفحص الفوري، وتقييم الذكاء الاصطناعي — ويمكنك حذفها أو استيراد أي منهج JSON مكانها!",
+  "clusters": [
+    {
+      "id": "demo-c1",
+      "number": 1,
+      "title": "كيف يعمل محرك التعلم العلمي؟",
+      "enTitle": "How Evidence-Based Active Learning Works",
+      "bigPicture": "هذه الوحدة تشرح لك المبادئ الأربعة التي بُنيت عليها منصة مُتقِن وتختبر جاهزية الأداة قبل استيراد منهجك.",
+      "estimatedMinutes": 4,
+      "concepts": [
+        {
+          "id": "demo-k1",
+          "title": "لماذا الاسترجاع النشط يهزم إعادة القراءة؟",
+          "enTerm": "Retrieval Practice (Testing Effect)",
+          "tag": "Dunlosky 2013",
+          "story": "إعادة القراءة تشبه مشاهدة شخص يرفع الأثقال وتظن أن عضلاتك تقوى! أما الاسترجاع النشط (Active Recall) فهو أن تغلق الكتاب وتجبر دماغك على سحب المعلومة بنفسه.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Technique", "Scientific Utility", "النتيجة في الاختبار"],
+              "rows": [
+                ["Retrieval Practice & Spacing", "HIGH Utility", "تثبيت طويل المدى ومقاومة النسيان."],
+                ["Rereading & Highlighting", "LOW Utility", "يُنشئ وهم الإتقان (Illusion of Competence) ويتبخر سريعاً."]
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "R(t) = e^{-t / S}",
+              "symbols": [
+                { "sym": "R(t)", "name": "Retention", "ar": "نسبة ما تتذكره بعد زمن t" },
+                { "sym": "S", "name": "Memory Stability", "ar": "ثبات الذاكرة — يتضاعف مع كل مراجعة متباعدة!" }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "According to Dunlosky et al. (2013), which pair of study techniques has the HIGHEST scientific utility for long-term retention?",
+            "options": [
+              "Highlighting and Rereading",
+              "Retrieval Practice (Practice Testing) and Distributed Practice (Spacing)",
+              "Cramming and Copying Slides Word-for-Word",
+              "Listening to lectures at 2x speed without pauses"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Highest Utility = Retrieval Practice + Spaced (Distributed) Practice.",
+            "arExplanation": "أثبتت مراجعة Dunlosky (2013) أن الاسترجاع النشط والتكرار المتباعد هما التقنيتان الوحيدتان بتصنيف فاعلية مرتفعة (High Utility)."
+          }
+        }
+      ],
+      "examTraps": [
+        "لا تنخدع بشعور الألفة عند قراءة السلايدات (Illusion of Competence) — المعيار الوحيد هو قدرتك على استرجاع الفكرة وتطبيقها بدون النظر للنص."
+      ],
+      "activeRecall": {
+        "prompt": "اشرح في سطرين لماذا نستخدم Retrieval Practice و Spaced Repetition بدلاً من Rereading؟",
+        "minWords": 10,
+        "requiredTerms": ["Retrieval Practice", "Spaced", "Illusion of Competence"],
+        "referenceAnswer": "Retrieval Practice forces the brain to actively pull knowledge from memory (Testing Effect), while Spaced Repetition combats the forgetting curve by strengthening memory stability over intervals, avoiding the Illusion of Competence caused by passive rereading.",
+        "checkpoints": [
+          "ذكرت أن Retrieval Practice يجبر الدماغ على استخراج المعلومة",
+          "ذكرت أن Spaced Repetition يقاوم منحنى النسيان"
+        ]
+      },
+      "quiz": [
+        {
+          "id": "demo-q1",
+          "question": "What does Transfer-Appropriate Processing recommend when your exam is in English?",
+          "options": [
+            "Memorize everything in Arabic only and translate during the exam",
+            "Build initial intuition comfortably, then practice retrieval and exam questions directly in English",
+            "Avoid practice questions until exam day",
+            "Study only one topic per week without mixing"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Match retrieval practice language and style to the real exam (English).",
+          "arExplanation": "توصي نظرية Transfer-Appropriate Processing بأن تطابق طريقة التدرّب ولغة الاختبار ما ستواجهه في الامتحان الحقيقي."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-demo-1",
+          "front": "What are the two HIGH-utility learning techniques in Dunlosky et al. (2013)?",
+          "back": "1) Practice Testing (Retrieval Practice)\n2) Distributed Practice (Spaced Repetition)",
+          "arHint": "الاسترجاع النشط + التكرار المتباعد."
+        }
+      ]
+    }
+  ]
+}
