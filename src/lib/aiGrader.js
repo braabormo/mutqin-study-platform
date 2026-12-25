@@ -122,45 +122,64 @@ export async function gradeActiveRecallWithAI({
     `Student's Blank-Page Answer:\n${userAnswer}`
   ].join("\n\n");
 
-  const payload = {
-    model: chosenModel,
-    input: inputPrompt,
-    system_instruction: systemInstruction,
-    store: false,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: GRADE_SCHEMA
-    }
-  };
+  const fallbackOrder = [
+    chosenModel,
+    ...["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-4-neon"].filter((m) => m !== chosenModel)
+  ];
 
   let rawText = "";
+  let actualModelUsed = chosenModel;
+  let lastError = null;
 
-  // Primary: Official @google/genai SDK via ESM CDN (or direct v1/interactions REST)
-  try {
-    const res = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey.trim()
-      },
-      body: JSON.stringify(payload)
-    });
+  // Call Gemini Interactions API v1 with automatic fallback on transient 503/429 overload
+  for (const candidateModel of fallbackOrder) {
+    const payload = {
+      model: candidateModel,
+      input: inputPrompt,
+      system_instruction: systemInstruction,
+      store: false,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: GRADE_SCHEMA
+      }
+    };
 
-    if (!res.ok) {
-      const errBody = await res.text();
-      throw new Error(`Gemini API (${res.status}): ${errBody.slice(0, 180)}`);
+    try {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1/interactions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey.trim()
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const errBody = await res.text();
+        lastError = new Error(`Gemini API (${res.status}): ${errBody.slice(0, 180)}`);
+        // Retry next model only on transient overload / rate limit
+        if (res.status === 503 || res.status === 429) continue;
+        break;
+      }
+
+      const data = await res.json();
+      rawText = extractTextFromInteraction(data);
+      actualModelUsed = candidateModel;
+      lastError = null;
+      break;
+    } catch (err) {
+      lastError = err;
+      break;
     }
+  }
 
-    const data = await res.json();
-    rawText = extractTextFromInteraction(data);
-  } catch (err) {
-    // Return graceful error + offline fallback so student is NEVER blocked
+  if (lastError || !rawText) {
     const fallback = gradeOfflineFallback({ userText: userAnswer, requiredTerms });
     return {
       ...fallback,
       mode: "fallback_error",
-      apiError: err.message
+      apiError: lastError ? lastError.message : "لم يُرجع الذكاء الاصطناعي نصاً."
     };
   }
 
@@ -169,7 +188,7 @@ export async function gradeActiveRecallWithAI({
     const parsed = JSON.parse(cleanJson);
     return {
       mode: "ai",
-      modelUsed: chosenModel,
+      modelUsed: actualModelUsed,
       score: Math.max(0, Math.min(100, Number(parsed.score) || 0)),
       passed: Boolean(parsed.passed),
       strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
@@ -177,7 +196,7 @@ export async function gradeActiveRecallWithAI({
       missingEnglishTerms: Array.isArray(parsed.missingEnglishTerms) ? parsed.missingEnglishTerms : [],
       followUpQuestion: parsed.followUpQuestion || ""
     };
-  } catch (parseErr) {
+  } catch {
     const fallback = gradeOfflineFallback({ userText: userAnswer, requiredTerms });
     return {
       ...fallback,
