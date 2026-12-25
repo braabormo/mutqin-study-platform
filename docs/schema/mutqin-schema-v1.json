@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mutqin Universal Curriculum Schema v1.0",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "clusters"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "shortTitle": { "type": "string" },
+    "examLanguage": { "type": "string", "default": "en" },
+    "explanationLanguage": { "type": "string", "default": "ar" },
+    "description": { "type": "string" },
+    "alertNote": { "type": "string" },
+    "clusters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "number", "title", "concepts", "activeRecall", "quiz"],
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "integer" },
+          "title": { "type": "string" },
+          "enTitle": { "type": "string" },
+          "bigPicture": { "type": "string" },
+          "estimatedMinutes": { "type": "integer" },
+          "concepts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "blocks"],
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "enTerm": { "type": "string" },
+                "tag": { "type": "string" },
+                "story": { "type": "string" },
+                "blocks": { "type": "array" },
+                "microCheck": {
+                  "type": "object",
+                  "required": ["question", "options", "correctIndex"],
+                  "properties": {
+                    "question": { "type": "string" },
+                    "options": { "type": "array", "items": { "type": "string" } },
+                    "correctIndex": { "type": "integer" },
+                    "enTakeaway": { "type": "string" },
+                    "arExplanation": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "examTraps": { "type": "array", "items": { "type": "string" } },
+          "activeRecall": {
+            "type": "object",
+            "required": ["prompt", "referenceAnswer"],
+            "properties": {
+              "prompt": { "type": "string" },
+              "minWords": { "type": "integer" },
+              "requiredTerms": { "type": "array", "items": { "type": "string" } },
+              "referenceAnswer": { "type": "string" },
+              "checkpoints": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "quiz": { "type": "array", "minItems": 1 },
+          "flashcards": { "type": "array" }
+        }
+      }
+    }
+  }
+}

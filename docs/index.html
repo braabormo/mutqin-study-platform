@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُتقِن — منصة التعلم النشط</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Google Identity Services for optional Google Drive Sync -->
+  <script async defer src="https://accounts.google.com/gsi/client"></script>
+  <script type="module" crossorigin src="./assets/index-C31KSJqC.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CW1WeUQ0.css">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+              <path d="M16 48V19.5C16 16.46 18.46 14 21.5 14H48V50H21.5C18.46 50 16 47.54 16 44.5C16 41.46 18.46 39 21.5 39H48" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+              <line x1="25" y1="23" x2="39" y2="23" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              <line x1="25" y1="31" x2="34" y2="31" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              <circle cx="44" cy="23" r="3.4" fill="#E8B84B" />
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-name">مُتقِن</span>
+            <span class="brand-sub">Active Study Studio</span>
+          </div>
+        </div>
+
+        <!-- Curriculum Workspace Switcher -->
+        <div class="workspace-box">
+          <div class="workspace-head">
+            <label for="curriculumSelect" class="field-eyebrow">المنهج النشط</label>
+            <button id="manageCurriculaBtn" class="icon-btn" title="إدارة المناهج" aria-label="إدارة المناهج"></button>
+          </div>
+          <select id="curriculumSelect" class="select-control"></select>
+          <button id="openImportModalBtn" class="btn btn-secondary btn-sm full-width">
+            <span class="btn-icon" data-icon="plus"></span>
+            <span>استيراد منهج JSON</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="nav-list" aria-label="التنقل الرئيسي">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon" data-icon="layout-grid"></span>
+            <span class="nav-label">خريطة المنهج</span>
+          </button>
+          <button class="nav-item" data-view="srs">
+            <span class="nav-icon" data-icon="layers"></span>
+            <span class="nav-label">التكرار المتباعد</span>
+            <span class="nav-badge" id="srsDueBadge" style="display:none;">0</span>
+          </button>
+          <button class="nav-item" data-view="interleave">
+            <span class="nav-icon" data-icon="shuffle"></span>
+            <span class="nav-label">الاختبار المتداخل</span>
+          </button>
+          <button class="nav-item" data-view="analytics">
+            <span class="nav-icon" data-icon="activity"></span>
+            <span class="nav-label">تشخيص الأخطاء</span>
+          </button>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon" data-icon="sliders"></span>
+            <span class="nav-label">الإعدادات والربط</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Compact Sidebar Footer -->
+      <div class="sidebar-bottom">
+        <div class="sync-strip" id="driveSyncWidget">
+          <div class="sync-status">
+            <span class="status-dot" id="driveStatusDot"></span>
+            <span class="sync-text" id="driveStatusText">حفظ محلي</span>
+          </div>
+          <div class="sync-actions">
+            <button id="driveSyncNowBtn" class="icon-btn" title="مزامنة الآن" aria-label="مزامنة الآن" style="display:none;"></button>
+            <button id="driveSignInBtn" class="link-btn">ربط Drive</button>
+          </div>
+        </div>
+
+        <div class="utility-bar">
+          <button id="themeToggleBtn" class="ghost-utility-btn" title="تبديل المظهر"></button>
+          <button id="exportBackupBtn" class="ghost-utility-btn" title="تصدير نسخة احتياطية">
+            <span class="btn-icon" data-icon="download"></span>
+            <span>نسخة احتياطية</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="القائمة"></button>
+          <div class="topbar-title-group">
+            <h1 class="topbar-title" id="activeCurriculumTitle">مُتقِن</h1>
+            <div class="topbar-progress" aria-label="نسبة الإتقان">
+              <div class="progress-rail">
+                <div class="progress-bar" id="overallProgressBar" style="width:0%"></div>
+              </div>
+              <span class="progress-caption" id="overallProgressText">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-metrics">
+          <button class="metric-pill" id="aiBadgeChip" title="إعدادات مقيّم الذكاء الاصطناعي">
+            <span class="status-dot" id="aiStatusDot"></span>
+            <span id="aiStatusChip">تقييم محلي</span>
+          </button>
+          <div class="metric-divider"></div>
+          <div class="metric-item" title="سلسلة الإجابات الصحيحة">
+            <span class="metric-label">السلسلة</span>
+            <strong class="metric-value" id="streakCount">0</strong>
+          </div>
+          <div class="metric-item" id="illusionMetricWrap" title="أوهام الإتقان (ثقة عالية + خطأ)">
+            <span class="metric-label">الأوهام</span>
+            <strong class="metric-value" id="illusionCount">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-canvas">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="page-container wide">
+            <div class="page-header">
+              <div class="page-header-copy">
+                <div class="eyebrow-row">
+                  <span class="eyebrow-text" id="curriculumLangBadge">الشرح بالعربية · المصطلحات والاختبار بالإنجليزية</span>
+                </div>
+                <h2 class="page-title" id="curriculumHeroHeading">خريطة المنهج</h2>
+                <p class="page-desc" id="curriculumHeroDesc"></p>
+              </div>
+              <div class="page-header-actions">
+                <button id="continueStudyBtn" class="btn btn-primary btn-lg">
+                  <span>متابعة المذاكرة</span>
+                  <span class="btn-icon" data-icon="arrow-left"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="toolbar-strip">
+              <label class="switch-control">
+                <input type="checkbox" id="strictModeToggle" checked />
+                <span class="switch-track"></span>
+                <span class="switch-label">تسلسل صارم بين المجموعات</span>
+              </label>
+              <button id="downloadDayIcsBtn" class="btn btn-ghost btn-sm">
+                <span class="btn-icon" data-icon="calendar"></span>
+                <span>تصدير تذكيرات التقويم (1-3-7-14 يوم)</span>
+              </button>
+            </div>
+
+            <div class="callout callout-warn" id="curriculumAlertBox" style="display:none;"></div>
+            <div class="clusters-grid" id="clustersGrid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: STUDY ENGINE -->
+        <section class="view" id="view-study">
+          <div class="page-container narrow">
+            <div class="study-nav-bar">
+              <button class="btn btn-ghost btn-sm" id="backToDashboardBtn">
+                <span class="btn-icon" data-icon="arrow-right"></span>
+                <span>خريطة المنهج</span>
+              </button>
+
+              <nav class="stage-stepper" id="stageStepper" aria-label="مراحل الدراسة">
+                <div class="step active" data-step="1">
+                  <span class="step-code">A</span>
+                  <span class="step-name">الفهم والفحص</span>
+                </div>
+                <span class="step-sep"></span>
+                <div class="step" data-step="2">
+                  <span class="step-code">B</span>
+                  <span class="step-name">الاسترجاع النشط</span>
+                </div>
+                <span class="step-sep"></span>
+                <div class="step" data-step="3">
+                  <span class="step-code">C</span>
+                  <span class="step-name">الاختبار والمعايرة</span>
+                </div>
+              </nav>
+            </div>
+
+            <div id="studyStageContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SPACED REPETITION -->
+        <section class="view" id="view-srs">
+          <div class="page-container narrow">
+            <div class="page-header compact">
+              <div class="page-header-copy">
+                <h2 class="page-title">التكرار المتباعد (SM-2)</h2>
+                <p class="page-desc">مراجعة البطاقات بلغة الاختبار قبل نقطة النسيان، مع خيار التصدير إلى Anki أو التقويم.</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-ghost btn-sm" id="exportAnkiBtn">
+                  <span class="btn-icon" data-icon="file-spreadsheet"></span>
+                  <span>Anki</span>
+                </button>
+                <button class="btn btn-ghost btn-sm" id="exportSrsIcsBtn">
+                  <span class="btn-icon" data-icon="calendar"></span>
+                  <span>التقويم</span>
+                </button>
+                <div class="segmented">
+                  <button class="seg-btn active" id="srsDueOnlyBtn">المستحقة</button>
+                  <button class="seg-btn" id="srsPracticeAllBtn">الكل</button>
+                </div>
+              </div>
+            </div>
+            <div id="srsContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: INTERLEAVED EXAM -->
+        <section class="view" id="view-interleave">
+          <div class="page-container narrow">
+            <div class="page-header compact">
+              <div class="page-header-copy">
+                <h2 class="page-title">الاختبار المتداخل</h2>
+                <p class="page-desc">أسئلة مختلطة من كل المجموعات دون عناوين لتدريب التمييز كما في الاختبار الفعلي.</p>
+              </div>
+              <div class="btn-group">
+                <button class="btn btn-primary btn-sm" id="startInterleaveBtn">جلسة 10 أسئلة</button>
+                <button class="btn btn-secondary btn-sm" id="startFullMockBtn">اختبار شامل</button>
+              </div>
+            </div>
+            <div id="interleaveContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ANALYTICS -->
+        <section class="view" id="view-analytics">
+          <div class="page-container wide">
+            <div class="page-header compact">
+              <div class="page-header-copy">
+                <h2 class="page-title">تشخيص أوهام الإتقان والتقدم</h2>
+                <p class="page-desc">تتبّع دقة إجاباتك وكل حالة كنت واثقاً فيها تماماً ثم تبيّن أنها خاطئة.</p>
+              </div>
+            </div>
+            <div id="analyticsContainer"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SETTINGS -->
+        <section class="view" id="view-settings">
+          <div class="page-container narrow">
+            <div class="page-header compact">
+              <div class="page-header-copy">
+                <h2 class="page-title">الإعدادات والربط السحابي</h2>
+                <p class="page-desc">المفاتيح تُحفظ محلياً في متصفحك فقط وتُرسل مباشرة إلى واجهات Google الرسمية.</p>
+              </div>
+            </div>
+            <div id="settingsContainer" class="settings-stack"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT CURRICULUM -->
+  <div class="modal-overlay" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="importModalTitle">استيراد منهج جديد</h3>
+          <p class="modal-sub">بصيغة Mutqin Schema v1.0 القياسية</p>
+        </div>
+        <button class="icon-btn" id="closeImportModalBtn" aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="section-label">1. توليد ملف المنهج عبر أي ذكاء اصطناعي</div>
+          <p class="muted-copy">انسخ الأمر القياسي وأرسله مع ملف الـ PDF أو السلايدات إلى Gemini أو Claude أو ChatGPT، ثم الصق ملف الـ JSON الناتج أدناه.</p>
+          <div class="btn-group">
+            <button id="copyMasterPromptBtn" class="btn btn-secondary btn-sm">
+              <span class="btn-icon" data-icon="copy"></span>
+              <span>نسخ الأمر القياسي (Master Prompt)</span>
+            </button>
+            <button id="downloadSchemaBtn" class="btn btn-ghost btn-sm">
+              <span class="btn-icon" data-icon="file-code"></span>
+              <span>تحميل Schema JSON</span>
+            </button>
+          </div>
+          <span id="copyConfirmMsg" class="inline-feedback"></span>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-label">2. رفع ملف أو لصق JSON</div>
+          <label class="file-drop">
+            <span class="btn-icon" data-icon="upload"></span>
+            <span id="jsonFileLabel">اختر ملف <code>.json</code> من جهازك</span>
+            <input type="file" id="jsonFileInput" accept=".json" />
+          </label>
+          <textarea id="jsonPasteInput" class="code-textarea" rows="8" dir="ltr" placeholder='{ "schemaVersion": "1.0", "id": "course-id", "title": "...", "clusters": [] }'></textarea>
+          <div id="importErrorMsg" class="form-error"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="cancelImportBtn">إلغاء</button>
+        <button class="btn btn-primary" id="confirmImportBtn">فحص واستيراد المنهج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE CURRICULA -->
+  <div class="modal-overlay" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 id="manageModalTitle">إدارة المناهج المحفوظة</h3>
+          <p class="modal-sub">تصدير أو حذف المناهج المخزّنة في مساحة عملك</p>
+        </div>
+        <button class="icon-btn" id="closeManageModalBtn" aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body" id="manageCurriculaList"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="doneManageModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

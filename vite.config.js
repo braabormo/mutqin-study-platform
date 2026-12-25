@@ -10,7 +10,8 @@ export default defineConfig({
     port: 8080
   },
   build: {
-    outDir: "dist",
+    outDir: "docs",
+    emptyOutDir: true,
     assetsDir: "assets",
     sourcemap: false
   }
