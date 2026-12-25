@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خطة وإرشادات مذاكرة أكاديمية كاوست — المرحلة الثانية (2026/2027)</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8F7F4;
+      --bg-surface: #FFFFFF;
+      --bg-inset: #FAFAF8;
+      --bg-subtle: #F2F0EB;
+      --border-subtle: #ECEAE4;
+      --border-default: #E2DFD7;
+      --ink-primary: #17171A;
+      --ink-secondary: #4D4D56;
+      --ink-muted: #767681;
+      --accent: #1E3A5F;
+      --accent-soft: #EEF3F9;
+      --accent-border: #C9D8EA;
+      --ok-bg: #F1F9F4;
+      --ok-border: #BFE2CC;
+      --ok-ink: #165B33;
+      --term-bg: #FCF6E3;
+      --term-border: #E8D59C;
+      --term-ink: #7A4B04;
+      --err-bg: #FDF2F2;
+      --err-border: #F2C4C4;
+      --err-ink: #991B1B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.7;
+      padding: 32px 20px 64px;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 36px 42px;
+      box-shadow: 0 2px 10px rgba(23, 23, 26, 0.04);
+    }
+
+    /* Header */
+    .doc-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-default);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--bg-subtle); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: #162C49; }
+
+    /* Progress Bar */
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      min-width: 200px;
+      height: 7px;
+      background: var(--border-default);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 220ms ease;
+    }
+
+    .progress-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Headings */
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2 .sec-num {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    /* Routine Cards */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .rules-grid { grid-template-columns: 1fr; }
+      .page { padding: 22px 18px; }
+    }
+
+    .rule-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 15px 16px;
+    }
+
+    .rule-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .rule-card p {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* Phase Banner */
+    .phase-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 22px 0 10px;
+      padding-right: 10px;
+      border-right: 3px solid var(--accent);
+    }
+
+    /* Schedule Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-default);
+      border-radius: 9px;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.855rem;
+    }
+
+    th {
+      background: var(--bg-inset);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      font-size: 0.79rem;
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      color: var(--ink-secondary);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.done-row td {
+      background: var(--ok-bg);
+      color: var(--ink-muted);
+    }
+
+    tr.done-row .day-cell strong {
+      text-decoration: line-through;
+      color: var(--ok-ink);
+    }
+
+    tr.exam-row td {
+      background: var(--term-bg);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .check-cell {
+      width: 38px;
+      text-align: center;
+    }
+
+    .day-check {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin-top: 3px;
+    }
+
+    .day-cell {
+      width: 150px;
+      white-space: nowrap;
+      color: var(--ink-primary);
+    }
+
+    .day-date {
+      display: block;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      margin-left: 5px;
+    }
+
+    .badge-theory { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .badge-lab { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-ink); }
+    .badge-pass2 { background: var(--term-bg); border-color: var(--term-border); color: var(--term-ink); }
+    .badge-exam { background: var(--err-bg); border-color: var(--err-border); color: var(--err-ink); }
+
+    code {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.84em;
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Callouts */
+    .callout {
+      padding: 14px 18px;
+      border-radius: 9px;
+      border: 1px solid var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-ink);
+      font-size: 0.855rem;
+      margin-top: 20px;
+    }
+
+    .callout ul {
+      padding-right: 18px;
+      margin-top: 6px;
+      color: var(--ink-primary);
+    }
+
+    .science-note {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-inset);
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .science-note strong { color: var(--ink-primary); }
+
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .page { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+      tr { break-inside: avoid; }
+      .rule-card, .callout, .science-note { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="doc-header">
+      <div>
+        <div class="eyebrow">KAUST Academy · Stage 2 · 2026 / 2027</div>
+        <h1>خطة وإرشادات مذاكرة المرحلة الثانية (Introduction to AI)</h1>
+        <p class="subtitle">من الجمعة 25 ديسمبر 2026 حتى يوم الاختبار النهائي الخميس 14 يناير 2027 — مبنية على الاسترجاع النشط والتكرار المتباعد (SM-2) والاختبار المتداخل.</p>
+      </div>
+      <div class="header-actions no-print">
+        <a href="./" class="btn">فتح منصة مُتقِن</a>
+        <button class="btn btn-primary" onclick="window.print()">حفظ كـ PDF / طباعة</button>
+      </div>
+    </header>
+
+    <div class="progress-strip no-print">
+      <span class="progress-label" id="planProgressText">الإنجاز: 0 / 21 يوماً (0%)</span>
+      <div class="progress-bar-wrap"><div class="progress-fill" id="planProgressFill"></div></div>
+      <button class="btn" style="height:28px; font-size:0.76rem;" id="resetPlanBtn">إعادة ضبط العلامات</button>
+    </div>
+
+    <!-- Section 1: Daily Routine -->
+    <h2><span class="sec-num">01</span> الروتين اليومي والإرشادات الذهبية</h2>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <h3>1. أول 15–20 دقيقة يومياً (SM-2)</h3>
+        <p>قبل دراسة أي محتوى جديد، افتح تبويب <strong>التكرار المتباعد</strong> في منصة مُتقِن وأنهِ جميع البطاقات المستحقة. هذا يمنع منحنى النسيان ويغنيك عن إعادة القراءة المملة.</p>
+      </div>
+      <div class="rule-card">
+        <h3>2. تسلسل المذاكرة داخل مُتقِن</h3>
+        <p>لا تتجاوز أي مجموعة إلا بإتمام <strong>Stage A</strong> (فهم من الصفر + محاكيات + Micro-Checks) ثم <strong>Stage B</strong> (الاسترجاع النشط مع تقييم Gemini) ثم <strong>Stage C</strong> (اختبار المجموعة + معايرة الثقة).</p>
+      </div>
+      <div class="rule-card">
+        <h3>3. قاعدة اللابات العملية (Labs)</h3>
+        <p>لا تنسخ الكود وتضغط Run فقط — توقّع ناتج كل خلية قبل تشغيلها، واربط كل دالة (مثل <code>StratifiedKFold</code> أو <code>StandardScaler</code>) بالمفهوم النظري، ثم عدّل معاملاً واحداً ولاحظ الأثر.</p>
+      </div>
+    </div>
+
+    <div class="science-note">
+      <strong>قاعدة اللغة للاختبار (Transfer-Appropriate Processing):</strong> افهم الفكرة بعمق بالعربية، لكن ثبّت <strong>المصطلحات الإنجليزية</strong> وحلّ جميع أسئلة الـ MCQ والبطاقات بالإنجليزية لأن اختبار كاوست باللغة الإنجليزية. وتذكّر: <strong>الختمة الثانية ليست إعادة قراءة للشرح</strong>، بل استرجاع نقي + اختبارات متداخلة + كتابة الكود من الذاكرة.
+    </div>
+
+    <!-- Section 2: Master Daily Schedule -->
+    <h2><span class="sec-num">02</span> الجدول اليومي الكامل (25/12/2026 ← 14/1/2027)</h2>
+
+    <div class="phase-title">المرحلة الأولى: الختمة الأولى العميقة (نظري + عملي + SM-2 يومي)</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="check-cell">تم</th>
+            <th>اليوم والتاريخ</th>
+            <th>الدراسة الجديدة / العملي</th>
+            <th>المراجعة والاختبار (SM-2 &amp; Interleaving)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-day="d01">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الجمعة</strong><span class="day-date">2026-12-25</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 1 (الجزء 1):</strong> المجموعات 1 إلى 4 في مُتقِن (<code>A + B + C</code>)</td>
+            <td>بداية بناء بطاقات SM-2 + تصدير تذكيرات <code>.ics</code></td>
+          </tr>
+          <tr data-day="d02">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>السبت</strong><span class="day-date">2026-12-26</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 1 (الجزء 2):</strong> المجموعات 5 إلى 7 في مُتقِن (<code>A + B + C</code>)</td>
+            <td>SM-2 المستحقة (مجموعات 1–4) + <strong>اختبار متداخل Day 1</strong></td>
+          </tr>
+          <tr data-day="d03">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الأحد</strong><span class="day-date">2026-12-27</span></td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 1 Labs:</strong> تطبيق لابات اليوم الأول بيدك في Colab/Jupyter</td>
+            <td>SM-2 (Day 1) + معالجة أي «وهم إتقان» في لوحة التشخيص</td>
+          </tr>
+          <tr data-day="d04">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الاثنين</strong><span class="day-date">2026-12-28</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 2 (الجزء 1):</strong> النصف الأول من <code>ML Algorithms</code> (<code>A + B + C</code>)</td>
+            <td>SM-2 المستحقة <em>(تثبيت +3 أيام لـ Day 1)</em></td>
+          </tr>
+          <tr data-day="d05">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الثلاثاء</strong><span class="day-date">2026-12-29</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 2 (الجزء 2):</strong> النصف الثاني من <code>ML Algorithms</code> (<code>A + B + C</code>)</td>
+            <td>SM-2 المستحقة + <strong>اختبار متداخل Day 2</strong></td>
+          </tr>
+          <tr data-day="d06">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الأربعاء</strong><span class="day-date">2026-12-30</span></td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 2 Labs:</strong> تطبيق لابات الخوارزميات بيدك</td>
+            <td>SM-2 (Days 1–2) + تصفير أوهام الإتقان</td>
+          </tr>
+          <tr data-day="d07">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الخميس</strong><span class="day-date">2026-12-31</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 3 (الجزء 1):</strong> النصف الأول من <code>Deep Learning</code> (<code>A + B + C</code>)</td>
+            <td>SM-2 المستحقة <em>(تثبيت +7 أيام لـ Day 1 و +3 أيام لـ Day 2)</em></td>
+          </tr>
+          <tr data-day="d08">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الجمعة</strong><span class="day-date">2027-01-01</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 3 (الجزء 2):</strong> النصف الثاني من <code>Deep Learning</code> (Backprop &amp; Optimizers)</td>
+            <td>SM-2 المستحقة + <strong>اختبار متداخل Day 3</strong></td>
+          </tr>
+          <tr data-day="d09">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>السبت</strong><span class="day-date">2027-01-02</span></td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 3 Labs:</strong> تطبيق لابات الشبكات العصبية بيدك</td>
+            <td>SM-2 (Days 1–3) + تصفير أوهام الإتقان</td>
+          </tr>
+          <tr data-day="d10">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الأحد</strong><span class="day-date">2027-01-03</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 4 (الجزء 1):</strong> النصف الأول من <code>Unsupervised Learning</code> (K-Means &amp; PCA)</td>
+            <td>SM-2 المستحقة <em>(تثبيت +3 أيام لـ Day 3 و +7 أيام لـ Day 2)</em></td>
+          </tr>
+          <tr data-day="d11">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الاثنين</strong><span class="day-date">2027-01-04</span></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 4 (الجزء 2):</strong> النصف الثاني (t-SNE &amp; Autoencoders)</td>
+            <td>SM-2 المستحقة + <strong>اختبار متداخل Day 4</strong></td>
+          </tr>
+          <tr data-day="d12">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الثلاثاء</strong><span class="day-date">2027-01-05</span></td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 4 Labs:</strong> تطبيق لابات التعلّم غير المُشرَف بيدك</td>
+            <td>SM-2 (Days 1–4)</td>
+          </tr>
+          <tr data-day="d13">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الأربعاء</strong><span class="day-date">2027-01-06</span></td>
+            <td><span class="badge">راحة / تعويض</span> <strong>Buffer Day:</strong> إكمال أي لاب متأخر أو راحة ذهنية تامة</td>
+            <td>بطاقات SM-2 المستحقة فقط (20 دقيقة) — لا محتوى جديد</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="phase-title">المرحلة الثانية: الختمة الثانية المكثّفة (استرجاع نقي + كود من الذاكرة + محاكاة)</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="check-cell">تم</th>
+            <th>اليوم والتاريخ</th>
+            <th>مهمة الختمة الثانية</th>
+            <th>التركيز</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-day="d14">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الخميس</strong><span class="day-date">2027-01-07</span></td>
+            <td><span class="badge badge-pass2">ختمة 2</span> <strong>استرجاع Day 1 + Day 2:</strong> إعادة المرحلة B (مع Gemini) لأصعب المجموعات + اختبار متداخل شامل لهما</td>
+            <td>إعادة كتابة أهم خلايا كود لابات 1–2 من الذاكرة دون النظر للحل</td>
+          </tr>
+          <tr data-day="d15">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الجمعة</strong><span class="day-date">2027-01-08</span></td>
+            <td><span class="badge badge-pass2">ختمة 2</span> <strong>استرجاع Day 3 + Day 4:</strong> إعادة المرحلة B (مع Gemini) لأصعب المجموعات + اختبار متداخل شامل لهما</td>
+            <td>إعادة كتابة أهم خلايا كود لابات 3–4 من الذاكرة دون النظر للحل</td>
+          </tr>
+          <tr data-day="d16">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>السبت</strong><span class="day-date">2027-01-09</span></td>
+            <td><span class="badge badge-pass2">محاكاة</span> <strong>Full Mock Exam Day:</strong> حل نماذج الاختبار العملي الثلاثة في <code>day5.html</code> بمؤقّت حقيقي</td>
+            <td>اختبار متداخل نظري للأيام 1–4 + تصفير سجل «أوهام الإتقان»</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="phase-title">المرحلة الثالثة: أسبوع كاوست الفعلي (ختمة ثالثة حيّة + صفر ضغط)</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="check-cell">تم</th>
+            <th>اليوم والتاريخ</th>
+            <th>خلال المحاضرات واللابات الحية</th>
+            <th>المراجعة المسائية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-day="d17">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الأحد</strong><span class="day-date">2027-01-10</span></td>
+            <td><strong>كاوست Day 1 حي:</strong> حضور وتركيز على الأسئلة العميقة وملاحظات المدرب</td>
+            <td>SM-2 فقط (15 دقيقة)</td>
+          </tr>
+          <tr data-day="d18">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الاثنين</strong><span class="day-date">2027-01-11</span></td>
+            <td><strong>كاوست Day 2 حي:</strong> مراجعة حيّة للخوارزميات واللابات</td>
+            <td>SM-2 فقط (15 دقيقة)</td>
+          </tr>
+          <tr data-day="d19">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الثلاثاء</strong><span class="day-date">2027-01-12</span></td>
+            <td><strong>كاوست Day 3 حي:</strong> مراجعة حيّة للتعلّم العميق و Backpropagation</td>
+            <td>SM-2 فقط (15 دقيقة)</td>
+          </tr>
+          <tr data-day="d20">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الأربعاء</strong><span class="day-date">2027-01-13</span></td>
+            <td><strong>كاوست Day 4 حي:</strong> مراجعة حيّة للتعلّم غير المُشرَف</td>
+            <td>مراجعة خفيفة لسجل «أوهام الإتقان» (30 د) + <strong>نوم 8 ساعات</strong></td>
+          </tr>
+          <tr data-day="d21" class="exam-row">
+            <td class="check-cell"><input type="checkbox" class="day-check" /></td>
+            <td class="day-cell"><strong>الخميس</strong><span class="day-date">2027-01-14</span></td>
+            <td colspan="2"><span class="badge badge-exam">يوم الاختبار</span> <strong>اليوم الخامس: الاختبار النهائي في أكاديمية كاوست (Stage 2)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 3: Errata & Important Reminders -->
+    <div class="callout">
+      <strong>تنبيهات مهمة (أخطاء مكتشفة في ملف الملخص Day 1 Summary.pdf):</strong>
+      <ul>
+        <li><strong>صفحة 4 تحت <code>Underfitting</code>:</strong> كُتب خطأً <code>Train error and test error low</code> — الصحيح من السلايدات الرسمية (Slides 28 &amp; 63) هو <strong><code>Train HIGH, Val HIGH</code></strong>.</li>
+        <li><strong>صفحة 3 (الأعمدة الثلاثة):</strong> تكرر عنوان <code>1- hypothesis</code> مكان العمود الثالث — الصحيح هو <strong><code>3. The Optimizer</code></strong>.</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "mutqin_kaust_plan_checks_v1";
+    const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const rows = Array.from(document.querySelectorAll("tr[data-day]"));
+
+    function updateProgress() {
+      let done = 0;
+      rows.forEach((tr) => {
+        const id = tr.dataset.day;
+        const cb = tr.querySelector(".day-check");
+        const isDone = Boolean(saved[id]);
+        cb.checked = isDone;
+        tr.classList.toggle("done-row", isDone);
+        if (isDone) done++;
+      });
+      const pct = Math.round((done / rows.length) * 100);
+      document.getElementById("planProgressText").textContent = `الإنجاز: ${done} / ${rows.length} يوماً (${pct}%)`;
+      document.getElementById("planProgressFill").style.width = `${pct}%`;
+    }
+
+    rows.forEach((tr) => {
+      tr.querySelector(".day-check").addEventListener("change", (e) => {
+        saved[tr.dataset.day] = e.target.checked;
+        localStorage.setItem(KEY, JSON.stringify(saved));
+        updateProgress();
+      });
+    });
+
+    document.getElementById("resetPlanBtn").addEventListener("click", () => {
+      if (confirm("إعادة ضبط جميع علامات الإنجاز؟")) {
+        Object.keys(saved).forEach((k) => delete saved[k]);
+        localStorage.removeItem(KEY);
+        updateProgress();
+      }
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
