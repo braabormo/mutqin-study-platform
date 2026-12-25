@@ -1,20 +1,31 @@
-# مُتقِن (Mutqin) — Universal Evidence-Based Active Learning Platform
+# مُتقِن — Mutqin Active Study Studio
 
-منصة ويب مفتوحة وعامة لأي منهج دراسي (غير مقيدة بمادة واحدة)، مبنية بالكامل على أبحاث علم النفس المعرفي (**Cognitive Load Theory, Dual Coding, Active Recall, Spaced Repetition SM-2, Interleaving, Transfer-Appropriate Processing, Positive Polarity**).
-
-## المميزات الأساسية
-- **صيغة JSON قياسية لأي منهج (`Mutqin Schema v1.0`):** أعطِ أي ذكاء اصطناعي ملف أي مادة + الـ Master Prompt الموجود داخل المنصة، واستورد ملف `.json` لتدرس فوراً.
-- **مسار إتقان إجباري من 4 مراحل لكل مجموعة (Cluster):**
-  - **Stage A:** فهم من الصفر (قصة وتشبيه) + معادلات KaTeX مع تفكيك الرموز + جداول مقارنة + محاكيات تفاعلية + **فحص فهم فوري (Micro-Check MCQ)** داخل كل مفهوم.
-  - **Stage B:** **الورقة البيضاء (Active Recall)** مع **تقييم فوري بالذكاء الاصطناعي (Gemini API)** يعيد لك نسبة الإتقان، نقاط القوة، الفجوات، المصطلحات الإنجليزية الناقصة، وسؤال متابعة.
-  - **Stage C:** اختبار المجموعة بالإنجليزية + **معايرة الثقة** لكشف «أوهام الإتقان» وإعادة الأسئلة الخاطئة تلقائياً.
-  - **Stage D:** جدولة **SM-2** + **تصدير تذكيرات التقويم `.ics`** (+1، +3، +7، +14 يوم) + **تصدير Anki `.tsv`**.
-- **مزامنة سحابية عبر Google Drive:** احفظ مناهجك وتقدمك على حسابك في Google Drive (`appDataFolder`) وأكمل مذاكرتك من أي جهاز.
+منصة تعلم نشط عالمية (Vite + ES Modules + KaTeX) مبنية على علم النفس المعرفي (الاسترجاع النشط، التكرار المتباعد SM-2، معايرة الثقة وكشف أوهام الإتقان، والاختبار المتداخل) وقابلة لتشغيل أي منهج بصيغة **Mutqin Schema v1.0**.
 
 ## التشغيل المحلي
-لأن التطبيق يستخدم ES Modules ويدعم Google Drive OAuth، شغّل الملف **`start-local.bat`** (سيفتح مباشرة على `http://localhost:8080`).
 
-## النشر المجاني على GitHub Pages
-1. ارفع هذا المستودع إلى GitHub.
-2. من إعدادات المستودع: **Settings → Pages → Source: Deploy from a branch (`main` / `root`)**.
-3. سيصبح موقعك متاحاً فوراً على `https://<username>.github.io/<repo-name>/` ويمكنك فتحه من الجوال واللابتوب!
+```bash
+npm install
+npm run dev
+```
+
+سيفتح التطبيق على `http://localhost:8080` (أو عبر النقر المزدوج على `start-local.bat`).
+
+## البناء للإنتاج والنشر التلقائي على GitHub Pages
+
+```bash
+npm run build
+```
+
+يتضمن المستودع ملف [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) الذي يبني مشروع Vite تلقائياً عند كل `git push` إلى `main` وينشر مجلد `dist/` على GitHub Pages.
+
+لتفعيل النشر على GitHub:
+1. افتح **Settings → Pages** في مستودعك على GitHub.
+2. تحت **Build and deployment → Source** اختر **GitHub Actions**.
+3. بعد الدفع، سينشر الموقع تلقائياً على رابط `https://braabormo.github.io/mutqin-study-platform/`.
+
+## المزايا الأساسية
+- **أربعة مراحل متكاملة لكل مجموعة:** الفهم المنظم مع فحص فوري إنجليزي (Stage A) ← الاسترجاع النشط على ورقة بيضاء مع تقييم Gemini API (Stage B) ← اختبار المجموعة بمعايرة الثقة (Stage C) ← التكرار المتباعد SM-2 والاختبار المتداخل.
+- **مزامنة Google Drive (`appDataFolder`):** لحفظ المناهج والتقدم وإكمال الدراسة من أي جهاز.
+- **تصدير تذكيرات التقويم (`.ics`) وبطاقات Anki (`.tsv`).**
+- **معادلات KaTeX مدمجة محلياً** مع 8 محاكيات تفاعلية عامة مدفوعة بالبيانات.

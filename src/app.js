@@ -1,9 +1,11 @@
 // ============================================================================
-// مُتقِن — Main Platform Controller (ES Module)
-// 100% Universal Curriculum Engine (Mutqin Schema v1.0)
+// مُتقِن — Main Platform Controller (Vite ES Module)
+// Clean editorial UI — zero emojis, bundled KaTeX, crisp SVG icons.
 // ============================================================================
 
-import { MASTER_AI_PROMPT, validateCurriculum } from "./schema.js";
+import katex from "katex";
+import { icon, hydrateStaticIcons } from "./lib/icons.js";
+import { MASTER_AI_PROMPT, validateCurriculum } from "./lib/schema.js";
 import {
   loadLocalStore,
   getState,
@@ -21,7 +23,7 @@ import {
   mergeCloudState,
   exportFullBackupJson,
   subscribeStateChange
-} from "./storage.js";
+} from "./lib/storage.js";
 import {
   setDriveStatusListener,
   isDriveConnected,
@@ -29,16 +31,16 @@ import {
   signOutGoogleDrive,
   pullFromGoogleDrive,
   pushToGoogleDrive
-} from "./driveSync.js";
-import { gradeActiveRecallWithAI } from "./aiGrader.js";
-import { downloadSpacedRepetitionIcs, downloadAnkiTsv } from "./calendarExport.js";
-import { mountWidget } from "./widgets.js";
+} from "./lib/driveSync.js";
+import { gradeActiveRecallWithAI } from "./lib/aiGrader.js";
+import { downloadSpacedRepetitionIcs, downloadAnkiTsv } from "./lib/calendarExport.js";
+import { mountWidget } from "./lib/widgets.js";
 
 // UI State
 let blurTermsMode = false;
 let currentStudy = {
   clusterId: null,
-  stage: 1, // 1=A (Concepts+MicroChecks), 2=B (AI Active Recall), 3=C (Cluster Quiz)
+  stage: 1,
   quizQueue: [],
   quizIndex: 0,
   selectedOption: null,
@@ -50,11 +52,19 @@ let currentStudy = {
 };
 
 let srsState = { dueOnly: true, queue: [], index: 0, revealed: false };
-let interleaveState = { active: false, questions: [], index: 0, selectedOption: null, selectedConfidence: null, answered: false, results: [] };
+let interleaveState = {
+  active: false,
+  questions: [],
+  index: 0,
+  selectedOption: null,
+  selectedConfidence: null,
+  answered: false,
+  results: []
+};
 let driveSyncDebounce = null;
 
 // ============================================================================
-// HELPERS: ESCAPE & KATEX
+// HELPERS
 // ============================================================================
 function escapeHtml(str) {
   return String(str ?? "")
@@ -66,24 +76,30 @@ function escapeHtml(str) {
 }
 
 function renderTex(latex, displayMode = false) {
-  if (window.katex?.renderToString) {
-    try {
-      return window.katex.renderToString(latex, { displayMode, throwOnError: false, strict: false });
-    } catch {
-      return `<code dir="ltr">${escapeHtml(latex)}</code>`;
-    }
+  try {
+    return katex.renderToString(latex, { displayMode, throwOnError: false, strict: false });
+  } catch {
+    return `<code dir="ltr">${escapeHtml(latex)}</code>`;
   }
-  return `<code dir="ltr">${escapeHtml(latex)}</code>`;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function closeMobileSidebar() {
+  document.getElementById("sidebar")?.classList.remove("open");
+  document.getElementById("sidebarBackdrop")?.classList.remove("open");
 }
 
 // ============================================================================
-// BOOTSTRAP & AUTO-CLOUD SYNC
+// BOOTSTRAP
 // ============================================================================
-async function boot() {
+export async function boot() {
+  hydrateStaticIcons();
   loadLocalStore();
   applyTheme(getSettings().darkMode);
 
-  // Load demo onboarding curriculum if user has ZERO curricula yet
   if (getCurricula().length === 0) {
     try {
       const res = await fetch("./curricula/demo-onboarding.json");
@@ -92,12 +108,11 @@ async function boot() {
         const check = validateCurriculum(demo);
         if (check.valid) upsertCurriculum(check.normalized, { setActive: true, skipCloud: true });
       }
-    } catch (e) {
-      // Ignore if opened via file:// without server; user can still import JSON
+    } catch {
+      // Offline or missing demo asset — user can import JSON directly
     }
   }
 
-  // Subscribe to state changes -> debounced push to Google Drive if connected
   subscribeStateChange((newState, { skipCloud }) => {
     if (!skipCloud && isDriveConnected()) {
       clearTimeout(driveSyncDebounce);
@@ -112,10 +127,10 @@ async function boot() {
     const label = document.getElementById("driveStatusText");
     const signInBtn = document.getElementById("driveSignInBtn");
     const syncNowBtn = document.getElementById("driveSyncNowBtn");
-    if (dot) dot.className = `sync-status-dot ${status}`;
+    if (dot) dot.className = `status-dot ${status}`;
     if (label) label.textContent = text;
     if (signInBtn && syncNowBtn) {
-      signInBtn.textContent = isDriveConnected() ? "☁️ خروج من Drive" : "☁️ ربط Google Drive";
+      signInBtn.textContent = isDriveConnected() ? "فصل" : "ربط Drive";
       syncNowBtn.style.display = isDriveConnected() ? "inline-flex" : "none";
     }
   });
@@ -128,7 +143,11 @@ async function boot() {
 function applyTheme(isDark) {
   document.body.classList.toggle("dark-mode", Boolean(isDark));
   const btn = document.getElementById("themeToggleBtn");
-  if (btn) btn.textContent = isDark ? "☀️ وضع ورقي (أفضل للحفظ)" : "🌙 وضع ليلي";
+  if (btn) {
+    btn.innerHTML = isDark
+      ? `${icon("sun", 14)}<span>الوضع الورقي</span>`
+      : `${icon("moon", 14)}<span>الوضع الليلي</span>`;
+  }
   updateSettings({ darkMode: Boolean(isDark) });
 }
 
@@ -139,7 +158,7 @@ function switchView(viewName) {
   document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
   document.getElementById(`view-${viewName}`)?.classList.add("active");
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
-  document.getElementById("sidebar").classList.remove("open");
+  closeMobileSidebar();
 
   if (viewName === "dashboard") renderDashboard();
   if (viewName === "srs") renderSrsView();
@@ -167,31 +186,34 @@ function updateTopbar() {
   const cfg = getSettings();
 
   const aiChip = document.getElementById("aiStatusChip");
-  const aiWrap = document.getElementById("aiBadgeChip");
+  const aiDot = document.getElementById("aiStatusDot");
   if (cfg.geminiApiKey) {
-    aiChip.textContent = `AI: ${cfg.geminiModel}`;
-    aiWrap.classList.add("ai-on");
+    aiChip.textContent = cfg.geminiModel;
+    aiDot.className = "status-dot online";
   } else {
-    aiChip.textContent = "AI: محلي (أضف Key)";
-    aiWrap.classList.remove("ai-on");
+    aiChip.textContent = "تقييم محلي";
+    aiDot.className = "status-dot";
   }
 
   if (!curr) {
-    document.getElementById("activeCurriculumTitle").textContent = "مُتقِن — استورد منهجك الأول";
+    document.getElementById("activeCurriculumTitle").textContent = "مُتقِن";
     document.getElementById("overallProgressBar").style.width = "0%";
     document.getElementById("overallProgressText").textContent = "0%";
     return;
   }
 
-  document.getElementById("activeCurriculumTitle").textContent = curr.title;
+  document.getElementById("activeCurriculumTitle").textContent = curr.shortTitle || curr.title;
   const total = curr.clusters.length;
   const mastered = curr.clusters.filter((c) => getClusterProgress(c.id)?.mastered).length;
   const pct = total ? Math.round((mastered / total) * 100) : 0;
 
   document.getElementById("overallProgressBar").style.width = `${pct}%`;
-  document.getElementById("overallProgressText").textContent = `${pct}% مُتقَن (${mastered}/${total} مجموعات)`;
+  document.getElementById("overallProgressText").textContent = `${pct}% (${mastered}/${total})`;
   document.getElementById("streakCount").textContent = prog?.streak || 0;
-  document.getElementById("illusionCount").textContent = (prog?.illusions || []).length;
+
+  const illCount = (prog?.illusions || []).length;
+  document.getElementById("illusionCount").textContent = illCount;
+  document.getElementById("illusionMetricWrap")?.classList.toggle("has-alert", illCount > 0);
 
   const due = getDueFlashcards(curr).length;
   const badge = document.getElementById("srsDueBadge");
@@ -200,7 +222,7 @@ function updateTopbar() {
 }
 
 // ============================================================================
-// VIEW 1: DASHBOARD (CLUSTERS ROADMAP)
+// VIEW 1: DASHBOARD
 // ============================================================================
 function isClusterUnlocked(idx) {
   const curr = getActiveCurriculum();
@@ -217,8 +239,8 @@ function renderDashboard() {
   const alertBox = document.getElementById("curriculumAlertBox");
 
   if (!curr) {
-    document.getElementById("curriculumHeroHeading").textContent = "أهلاً بك في منصة مُتقِن العالمية";
-    document.getElementById("curriculumHeroDesc").textContent = "اضغط «+ استيراد منهج JSON» لإدخال أي منهج والبدء بالتعلم النشط فوراً.";
+    document.getElementById("curriculumHeroHeading").textContent = "مساحة المذاكرة فارغة";
+    document.getElementById("curriculumHeroDesc").textContent = "استورد ملف منهج بصيغة Mutqin JSON لبدء الدراسة النشطة.";
     alertBox.style.display = "none";
     grid.innerHTML = "";
     return;
@@ -231,7 +253,7 @@ function renderDashboard() {
 
   if (curr.alertNote) {
     alertBox.style.display = "block";
-    alertBox.innerHTML = `<strong>🚨 تنبيه هام في هذا المنهج:</strong> ${escapeHtml(curr.alertNote)}`;
+    alertBox.innerHTML = `<strong>ملاحظة منهجية:</strong> ${escapeHtml(curr.alertNote)}`;
   } else {
     alertBox.style.display = "none";
   }
@@ -240,29 +262,33 @@ function renderDashboard() {
     .map((cl, idx) => {
       const cp = getClusterProgress(cl.id);
       const unlocked = isClusterUnlocked(idx);
-      const badge = cp.mastered
-        ? `<span class="tag tag-green">✓ مُتقَنة</span>`
+      const statusChip = cp.mastered
+        ? `<span class="chip chip-ok">${icon("check", 12)} مُتقَنة</span>`
         : unlocked
-        ? `<span class="tag tag-blue">🔓 جاهزة</span>`
-        : `<span class="tag" style="background:var(--surface-3); color:var(--text-muted);">🔒 مغلقة</span>`;
+        ? `<span class="chip chip-accent">متاحة</span>`
+        : `<span class="chip">${icon("lock", 12)} مغلقة</span>`;
 
       return `
-        <div class="cluster-card ${cp.mastered ? "mastered" : ""} ${!unlocked ? "locked" : ""}">
-          <div class="cluster-top">
-            <span class="cluster-num">المجموعة ${cl.number} • ${cl.concepts.length} مفاهيم • ~${cl.estimatedMinutes || 15} د</span>
-            ${badge}
+        <article class="cluster-card ${cp.mastered ? "mastered" : ""} ${!unlocked ? "locked" : ""}">
+          <div class="cluster-card-top">
+            <span class="cluster-index">CLUSTER ${pad2(cl.number)}</span>
+            ${statusChip}
           </div>
-          <h4>${escapeHtml(cl.title)}</h4>
-          <div class="cluster-en-sub">${escapeHtml(cl.enTitle || "")}</div>
-          <div class="stage-dots">
-            <div class="stage-dot ${cp.stageA ? "done" : ""}">${cp.stageA ? "✓" : "A"} فهم وفحص</div>
-            <div class="stage-dot ${cp.stageB ? "done" : ""}">${cp.stageB ? "✓" : "B"} استرجاع AI</div>
-            <div class="stage-dot ${cp.stageC ? "done" : ""}">${cp.stageC ? "✓" : "C"} اختبار</div>
+          <h3 class="cluster-title">${escapeHtml(cl.title)}</h3>
+          ${cl.enTitle ? `<div class="cluster-en">${escapeHtml(cl.enTitle)}</div>` : ""}
+          <div class="cluster-stages">
+            <div class="stage-pill ${cp.stageA ? "done" : ""}">${cp.stageA ? icon("check", 12) : "A"} فهم</div>
+            <div class="stage-pill ${cp.stageB ? "done" : ""}">${cp.stageB ? icon("check", 12) : "B"} استرجاع</div>
+            <div class="stage-pill ${cp.stageC ? "done" : ""}">${cp.stageC ? icon("check", 12) : "C"} اختبار</div>
           </div>
-          <button class="btn ${cp.mastered ? "btn-outline" : "btn-primary"} btn-sm full-width" data-start-cluster="${escapeHtml(cl.id)}" ${!unlocked ? "disabled" : ""}>
-            ${!unlocked ? `أكمل المجموعة ${idx} لفتحها 🔒` : cp.mastered ? "مراجعة المجموعة ↻" : "ابدأ المذاكرة ←"}
-          </button>
-        </div>
+          <div class="cluster-card-foot">
+            <span class="cluster-meta-line">${cl.concepts.length} مفاهيم · ~${cl.estimatedMinutes || 15} د</span>
+            <button class="btn ${cp.mastered ? "btn-secondary" : "btn-primary"} btn-sm" data-start-cluster="${escapeHtml(cl.id)}" ${!unlocked ? "disabled" : ""}>
+              <span>${!unlocked ? `أكمل ${pad2(idx)} أولاً` : cp.mastered ? "مراجعة" : "بدء المجموعة"}</span>
+              ${unlocked ? icon("arrow-left", 14) : ""}
+            </button>
+          </div>
+        </article>
       `;
     })
     .join("");
@@ -273,7 +299,7 @@ function renderDashboard() {
 }
 
 // ============================================================================
-// VIEW 2: CLUSTER STUDY ENGINE (STAGES A -> B -> C)
+// VIEW 2: STUDY ENGINE (STAGES A -> B -> C)
 // ============================================================================
 function startCluster(clusterId) {
   const curr = getActiveCurriculum();
@@ -328,7 +354,6 @@ function renderStudyStage() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// --- STAGE A: CONCEPTS + BLOCKS + WIDGETS + PER-CONCEPT MICRO-CHECKS ---
 function renderBlock(blk, widgetMounts) {
   if (blk.type === "termCards") {
     return `
@@ -337,8 +362,8 @@ function renderBlock(blk, widgetMounts) {
           .map(
             (c) => `
           <div class="term-card">
-            <div class="term-card-en" onclick="this.classList.toggle('unblurred')">${escapeHtml(c.en)}</div>
-            ${c.enSub ? `<div class="term-card-en-sub" onclick="this.classList.toggle('unblurred')">${escapeHtml(c.enSub)}</div>` : ""}
+            <div class="term-card-en en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(c.en)}</div>
+            ${c.enSub ? `<div class="term-card-en-sub en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(c.enSub)}</div>` : ""}
             <div class="term-card-ar">${escapeHtml(c.ar)}</div>
           </div>
         `
@@ -349,7 +374,7 @@ function renderBlock(blk, widgetMounts) {
   }
   if (blk.type === "compareTable") {
     return `
-      <div class="compare-table-wrap">
+      <div class="table-scroll">
         <table class="compare-table">
           <thead><tr>${(blk.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
           <tbody>
@@ -388,18 +413,17 @@ function renderBlock(blk, widgetMounts) {
   }
   if (blk.type === "mathCard") {
     return `
-      <div class="math-card">
-        <div class="math-display">${renderTex(blk.latex, true)}</div>
+      <div class="math-block">
+        <div class="math-equation">${renderTex(blk.latex, true)}</div>
         ${
           blk.symbols?.length
-            ? `<div style="font-size:0.8rem; font-weight:700; color:var(--blue); margin-bottom:6px;">تفكيك الرموز من الصفر:</div>
-               <div class="symbol-grid">
+            ? `<div class="symbol-list">
                 ${blk.symbols
                   .map(
                     (s) => `
-                  <div class="symbol-item">
-                    <div class="symbol-pill">${renderTex(s.sym, false)}</div>
-                    <div class="symbol-desc"><strong>${escapeHtml(s.name)}</strong><span>${escapeHtml(s.ar)}</span></div>
+                  <div class="symbol-row">
+                    <div class="symbol-glyph">${renderTex(s.sym, false)}</div>
+                    <div class="symbol-text"><strong>${escapeHtml(s.name)}</strong><span>${escapeHtml(s.ar)}</span></div>
                   </div>
                 `
                   )
@@ -412,18 +436,18 @@ function renderBlock(blk, widgetMounts) {
   }
   if (blk.type === "codeBlock") {
     return `
-      <div class="formula-box">${escapeHtml(blk.code)}</div>
-      ${blk.caption ? `<p style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(blk.caption)}</p>` : ""}
+      <pre class="code-block">${escapeHtml(blk.code)}</pre>
+      ${blk.caption ? `<p class="code-caption">${escapeHtml(blk.caption)}</p>` : ""}
     `;
   }
   if (blk.type === "widget") {
     const wid = `w-${Math.random().toString(36).slice(2, 9)}`;
     widgetMounts.push({ id: wid, widgetType: blk.widgetType, config: blk.config || {} });
     return `
-      <div class="widget-box">
-        <div class="widget-head">
-          <h5>🎛️ ${escapeHtml(blk.heading || "تطبيق تفاعلي")}</h5>
-          <span class="tag tag-green">تفاعل بيدك</span>
+      <div class="widget-frame">
+        <div class="widget-frame-head">
+          <span class="widget-frame-title">${icon("terminal", 14)} ${escapeHtml(blk.heading || "محاكي تفاعلي")}</span>
+          <span class="chip">تفاعلي</span>
         </div>
         <div id="${wid}"></div>
       </div>
@@ -443,41 +467,46 @@ function renderStageA(cl, container) {
     .map((k, idx) => {
       const passed = Boolean(cp.microChecks[k.id]);
       return `
-        <div class="concept-section ${passed ? "passed" : ""}" id="concept-${escapeHtml(k.id)}">
-          <div class="concept-head">
-            <h4>
-              <span class="tag tag-blue">${idx + 1}</span>
-              <span>${escapeHtml(k.title)}</span>
-              ${k.enTerm ? `<span class="en-inline en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(k.enTerm)}</span>` : ""}
-            </h4>
-            ${k.tag ? `<span class="tag tag-blue">${escapeHtml(k.tag)}</span>` : ""}
+        <section class="concept-block ${passed ? "passed" : ""}" id="concept-${escapeHtml(k.id)}">
+          <div class="concept-header">
+            <div class="concept-title-row">
+              <span class="concept-num">${pad2(idx + 1)}</span>
+              <h3 class="concept-title">${escapeHtml(k.title)}</h3>
+              ${k.enTerm ? `<span class="en-term en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(k.enTerm)}</span>` : ""}
+            </div>
+            ${k.tag ? `<span class="chip">${escapeHtml(k.tag)}</span>` : ""}
           </div>
 
-          ${k.story ? `<div class="story-box"><strong>💡 افهمها من الصفر:</strong> ${escapeHtml(k.story)}</div>` : ""}
+          ${k.story ? `<p class="story-prose">${escapeHtml(k.story)}</p>` : ""}
 
           ${(k.blocks || []).map((b) => renderBlock(b, widgetMounts)).join("")}
 
           ${
             k.microCheck
               ? `
-              <div class="micro-check-box">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                  <span class="tag ${passed ? "tag-green" : "tag-amber"}">${passed ? "✓ تم اجتياز الفحص الفوري" : "⚡ فحص فهم فوري (Micro-Check EN)"}</span>
+              <div class="micro-check">
+                <div class="micro-check-head">
+                  <span class="chip ${passed ? "chip-ok" : "chip-term"}">
+                    ${passed ? `${icon("check", 12)} تم اجتياز الفحص` : "فحص فهم فوري · Micro-Check"}
+                  </span>
                 </div>
-                <div class="en-question-box">${escapeHtml(k.microCheck.question)}</div>
+                <div class="en-question">${escapeHtml(k.microCheck.question)}</div>
                 <div class="option-list" data-mc-concept="${escapeHtml(k.id)}">
                   ${k.microCheck.options
                     .map(
                       (opt, oi) =>
-                        `<button class="option-btn ${passed && oi === k.microCheck.correctIndex ? "correct" : ""}" data-mc-idx="${oi}">${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</button>`
+                        `<button class="option-btn ${passed && oi === k.microCheck.correctIndex ? "correct" : ""}" data-mc-idx="${oi}">
+                          <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
+                          <span>${escapeHtml(opt)}</span>
+                        </button>`
                     )
                     .join("")}
                 </div>
                 <div id="mc-fb-${escapeHtml(k.id)}">
                   ${
                     passed
-                      ? `<div class="feedback-box ok">
-                          ${k.microCheck.enTakeaway ? `<div class="en-takeaway"><strong>📌 Memorize (EN):</strong> ${escapeHtml(k.microCheck.enTakeaway)}</div>` : ""}
+                      ? `<div class="feedback-panel ok">
+                          ${k.microCheck.enTakeaway ? `<div class="en-rule"><strong>Memorize:</strong> ${escapeHtml(k.microCheck.enTakeaway)}</div>` : ""}
                           <p>${escapeHtml(k.microCheck.arExplanation || "")}</p>
                         </div>`
                       : ""
@@ -487,58 +516,60 @@ function renderStageA(cl, container) {
             `
               : ""
           }
-        </div>
+        </section>
       `;
     })
     .join("");
 
   const trapsHtml = (cl.examTraps || []).length
-    ? `<div class="trap-box"><strong>🚨 Exam Traps — فخاخ الاختبار في هذه المجموعة:</strong>
-        <ul style="padding-right:18px; margin-top:6px;">${cl.examTraps.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+    ? `<div class="traps-section">
+        <div class="traps-title">${icon("alert-triangle", 15)} فخاخ اختبارية شائعة (Exam Traps)</div>
+        <ul>${cl.examTraps.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
       </div>`
     : "";
 
   container.innerHTML = `
-    <div class="card ${blurTermsMode ? "blur-mode" : ""}" id="studyReadingCard">
-      <div class="study-top-bar">
+    <article class="sheet ${blurTermsMode ? "blur-mode" : ""}" id="studyReadingCard">
+      <div class="sheet-header">
         <div>
-          <span class="tag tag-blue">المرحلة A — الفهم المنظّم والفحص الفوري (${passedMicro}/${totalMicro})</span>
-          <h3 style="margin-top:6px;">المجموعة ${cl.number}: ${escapeHtml(cl.title)}</h3>
-          ${cl.enTitle ? `<div class="study-top-en">${escapeHtml(cl.enTitle)}</div>` : ""}
+          <span class="eyebrow-text">المرحلة A · الفهم والفحص الفوري (${passedMicro}/${totalMicro})</span>
+          <h2 class="sheet-title">${escapeHtml(cl.title)}</h2>
+          ${cl.enTitle ? `<div class="sheet-en-title">${escapeHtml(cl.enTitle)}</div>` : ""}
         </div>
-        <button class="btn ${blurTermsMode ? "btn-primary" : "btn-outline"} btn-sm" id="toggleBlurBtn">
-          ${blurTermsMode ? "👁️ إظهار المصطلحات الإنجليزية" : "🫣 إخفاء المصطلحات للاختبار السريع"}
+        <button class="btn ${blurTermsMode ? "btn-primary" : "btn-secondary"} btn-sm" id="toggleBlurBtn">
+          ${blurTermsMode ? `${icon("eye", 14)}<span>إظهار المصطلحات</span>` : `${icon("eye-off", 14)}<span>إخفاء المصطلحات</span>`}
         </button>
       </div>
 
-      ${cl.bigPicture ? `<div class="big-picture-box"><strong>🗺️ الصورة الكبيرة:</strong> ${escapeHtml(cl.bigPicture)}</div>` : ""}
+      ${cl.bigPicture ? `<p class="big-picture-lead">${escapeHtml(cl.bigPicture)}</p>` : ""}
 
       ${conceptsHtml}
       ${trapsHtml}
 
-      <div style="margin-top:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:16px; border-top:1px solid var(--border);">
-        <span style="font-size:0.84rem; color:var(--text-muted);">
-          ${allMicroPassed ? "✅ اجتزت كل فحوصات الفهم الفورية!" : `🔒 أجب على جميع الفحوصات الفورية (${passedMicro}/${totalMicro}) لفتح مرحلة الاسترجاع النشط.`}
+      <div class="sheet-footer">
+        <span class="sheet-footer-note">
+          ${allMicroPassed ? "أتممت جميع الفحوصات الفورية بنجاح." : `أجب على الفحوصات الفورية (${passedMicro}/${totalMicro}) للانتقال لمرحلة الاسترجاع.`}
         </span>
         <button class="btn btn-primary btn-lg" id="proceedStageBBtn" ${allMicroPassed ? "" : "disabled"}>
-          الانتقال للاسترجاع النشط وتقييم الذكاء الاصطناعي (Stage B) ←
+          <span>الانتقال للاسترجاع النشط</span>
+          ${icon("arrow-left", 15)}
         </button>
       </div>
-    </div>
+    </article>
   `;
 
-  // Mount generic widgets
   widgetMounts.forEach((w) => mountWidget(document.getElementById(w.id), w.widgetType, w.config));
 
   document.getElementById("toggleBlurBtn").addEventListener("click", () => {
     blurTermsMode = !blurTermsMode;
     document.getElementById("studyReadingCard").classList.toggle("blur-mode", blurTermsMode);
     const btn = document.getElementById("toggleBlurBtn");
-    btn.textContent = blurTermsMode ? "👁️ إظهار المصطلحات الإنجليزية" : "🫣 إخفاء المصطلحات للاختبار السريع";
-    btn.className = blurTermsMode ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+    btn.innerHTML = blurTermsMode
+      ? `${icon("eye", 14)}<span>إظهار المصطلحات</span>`
+      : `${icon("eye-off", 14)}<span>إخفاء المصطلحات</span>`;
+    btn.className = blurTermsMode ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm";
   });
 
-  // Micro-check click handlers
   container.querySelectorAll(".option-list[data-mc-concept]").forEach((listEl) => {
     const cid = listEl.dataset.mcConcept;
     const concept = cl.concepts.find((x) => x.id === cid);
@@ -559,9 +590,9 @@ function renderStageA(cl, container) {
           updateTopbar();
           document.getElementById(`concept-${cid}`)?.classList.add("passed");
           fbEl.innerHTML = `
-            <div class="feedback-box ok">
-              <strong>✓ ممتاز! فهمت هذا المفهوم.</strong>
-              ${concept.microCheck.enTakeaway ? `<div class="en-takeaway"><strong>📌 Memorize (EN):</strong> ${escapeHtml(concept.microCheck.enTakeaway)}</div>` : ""}
+            <div class="feedback-panel ok">
+              <div class="feedback-title">${icon("check-circle", 15)} إجابة دقيقة</div>
+              ${concept.microCheck.enTakeaway ? `<div class="en-rule"><strong>Memorize:</strong> ${escapeHtml(concept.microCheck.enTakeaway)}</div>` : ""}
               <p>${escapeHtml(concept.microCheck.arExplanation || "")}</p>
             </div>
           `;
@@ -570,7 +601,7 @@ function renderStageA(cl, container) {
             if (pBtn) pBtn.disabled = false;
           }
         } else {
-          fbEl.innerHTML = `<div class="feedback-box err"><strong>✗ ليس دقيقاً بعد</strong> — ارجع للشرح أو المحاكي فوق السطر ثم أعد المحاولة.</div>`;
+          fbEl.innerHTML = `<div class="feedback-panel err"><div class="feedback-title">إجابة غير دقيقة</div><p>راجع المفهوم أعلاه ثم أعد المحاولة.</p></div>`;
         }
       });
     });
@@ -584,7 +615,7 @@ function renderStageA(cl, container) {
   });
 }
 
-// --- STAGE B: BLANK-PAGE ACTIVE RECALL + GEMINI AI GRADER ---
+// --- STAGE B: BLANK-PAGE ACTIVE RECALL ---
 function renderStageB(cl, container) {
   const ar = cl.activeRecall;
   const minWords = ar.minWords || 15;
@@ -592,40 +623,44 @@ function renderStageB(cl, container) {
   const res = currentStudy.aiResult;
 
   container.innerHTML = `
-    <div class="card">
-      <div class="study-top-bar">
+    <article class="sheet">
+      <div class="sheet-header">
         <div>
-          <span class="tag tag-amber">المرحلة B — الاسترجاع النشط على ورقة بيضاء + تقييم الذكاء الاصطناعي</span>
-          <h3 style="margin-top:6px;">أُخفي الشرح عمداً — اشرح أفكار المجموعة من ذاكرتك!</h3>
-          <p style="font-size:0.83rem; color:var(--text-muted); margin-top:4px;">
+          <span class="eyebrow-text">المرحلة B · الاسترجاع النشط على ورقة بيضاء</span>
+          <h2 class="sheet-title">اشرح أفكار المجموعة من ذاكرتك</h2>
+          <p class="page-desc" style="margin-top:4px;">
             ${
               cfg.geminiApiKey
-                ? `🤖 <strong>مقيّم Gemini (${escapeHtml(cfg.geminiModel)}) مفعّل!</strong> سيقرأ إجابتك (عربي أو إنجليزي)، يصحّح أخطاءك الفهمية، ويحدد المصطلحات الإنجليزية الناقصة.`
-                : `💡 تلميح: يمكنك تفعيل <strong>تقييم Gemini AI المجاني</strong> من تبويب «⚙️ الإعدادات» لتقييم دقة شرحك بذكاء — والآن سيعمل الفاحص التلقائي للمصطلحات الإنجليزية.`
+                ? `مقيّم Gemini (${escapeHtml(cfg.geminiModel)}) مفعّل لتشخيص الفهم والمصطلحات الإنجليزية الناقصة.`
+                : `يعمل الفاحص المحلي للمصطلحات الآن. يمكنك تفعيل تقييم Gemini الذكي من الإعدادات.`
             }
           </p>
         </div>
-        <button class="btn btn-ghost btn-sm" id="backToStageABtn">← مراجعة الشرح</button>
+        <button class="btn btn-ghost btn-sm" id="backToStageABtn">
+          ${icon("arrow-right", 14)}
+          <span>العودة للشرح</span>
+        </button>
       </div>
 
-      <div class="feynman-prompt">📝 ${escapeHtml(ar.prompt)}</div>
+      <div class="recall-prompt-box">${escapeHtml(ar.prompt)}</div>
 
-      <textarea id="recallTextarea" class="recall-input" placeholder="اكتب شرحك من ذاكرتك هنا (عربي مع تضمين المصطلحات الإنجليزية الأساسية، أو إنجليزي كامل)...">${escapeHtml(currentStudy.recallDraft)}</textarea>
+      <textarea id="recallTextarea" class="recall-editor" placeholder="اكتب شرحك من ذاكرتك بالعربية مع تضمين المصطلحات الإنجليزية الأساسية، أو بالإنجليزية مباشرة...">${escapeHtml(currentStudy.recallDraft)}</textarea>
 
       <div class="word-meter">
-        <span id="recallWordMeter">عدد الكلمات: 0 / ${minWords}</span>
-        <span id="recallLockBadge" class="tag tag-amber">🔒 اكتب ${minWords} كلمة على الأقل</span>
+        <span id="recallWordMeter">الكلمات: 0 / ${minWords}</span>
+        <span id="recallLockBadge" class="chip">الحد الأدنى ${minWords} كلمة</span>
       </div>
 
-      <div class="btn-row">
+      <div class="btn-group">
         <button id="gradeRecallBtn" class="btn btn-primary btn-lg" disabled>
-          ${currentStudy.aiGrading ? "⏳ جاري التقييم بالذكاء الاصطناعي..." : cfg.geminiApiKey ? "🤖 قيّم إجابتي بالذكاء الاصطناعي (Gemini)" : "✓ افحص مصطلحاتي واكشف النموذج"}
+          ${icon("sparkles", 15)}
+          <span>${currentStudy.aiGrading ? "جاري التقييم..." : cfg.geminiApiKey ? "تقييم الإجابة بـ Gemini AI" : "فحص المصطلحات وكشف النموذج"}</span>
         </button>
-        ${!cfg.geminiApiKey ? `<button class="btn btn-outline btn-sm" id="goSettingsForAiBtn">⚙️ تفعيل Gemini AI</button>` : ""}
+        ${!cfg.geminiApiKey ? `<button class="btn btn-secondary btn-sm" id="goSettingsForAiBtn">تفعيل Gemini AI</button>` : ""}
       </div>
 
       ${res ? renderAiGradeResult(res, ar) : ""}
-    </div>
+    </article>
   `;
 
   const ta = document.getElementById("recallTextarea");
@@ -634,12 +669,12 @@ function renderStageB(cl, container) {
   function updateCount() {
     currentStudy.recallDraft = ta.value;
     const words = ta.value.trim().split(/\s+/).filter(Boolean).length;
-    document.getElementById("recallWordMeter").textContent = `عدد الكلمات: ${words} / ${minWords}`;
+    document.getElementById("recallWordMeter").textContent = `الكلمات: ${words} / ${minWords}`;
     const ok = words >= minWords && !currentStudy.aiGrading;
     btn.disabled = !ok;
     const badge = document.getElementById("recallLockBadge");
-    badge.textContent = words >= minWords ? "🔓 جاهز للتقييم!" : `🔒 اكتب ${minWords} كلمة على الأقل`;
-    badge.className = words >= minWords ? "tag tag-green" : "tag tag-amber";
+    badge.textContent = words >= minWords ? "جاهز للتقييم" : `المطلوب ${minWords} كلمة على الأقل`;
+    badge.className = words >= minWords ? "chip chip-ok" : "chip";
   }
 
   ta.addEventListener("input", updateCount);
@@ -655,7 +690,7 @@ function renderStageB(cl, container) {
   btn.addEventListener("click", async () => {
     currentStudy.aiGrading = true;
     btn.disabled = true;
-    btn.textContent = "⏳ جاري تحليل إجابتك...";
+    btn.innerHTML = `<span>جاري تحليل إجابتك...</span>`;
 
     const result = await gradeActiveRecallWithAI({
       apiKey: cfg.geminiApiKey,
@@ -675,7 +710,6 @@ function renderStageB(cl, container) {
     renderStudyStage();
   });
 
-  // Bind post-grade actions if result rendered
   document.getElementById("proceedStageCStrong")?.addEventListener("click", () => finishStageB(cl, true));
   document.getElementById("proceedStageCWeak")?.addEventListener("click", () => finishStageB(cl, false));
 }
@@ -683,63 +717,60 @@ function renderStageB(cl, container) {
 function renderAiGradeResult(res, ar) {
   const reqTerms = ar.requiredTerms || [];
   const lowerDraft = (currentStudy.recallDraft || "").toLowerCase();
-  const scoreColor = res.score >= 80 ? "var(--green)" : res.score >= 60 ? "var(--amber-text)" : "var(--red)";
+  const scoreColor = res.score >= 80 ? "var(--ok-ink)" : res.score >= 60 ? "var(--term-ink)" : "var(--err-ink)";
 
   return `
-    <div class="ai-grade-card">
-      <div class="ai-score-banner">
+    <div class="ai-grade-panel">
+      <div class="ai-score-head">
         <div>
-          <span class="tag ${res.mode === "ai" ? "tag-green" : "tag-blue"}">
-            ${res.mode === "ai" ? `🤖 تقييم Gemini (${escapeHtml(res.modelUsed)})` : "📋 تقييم تلقائي محلي (بدون API Key)"}
+          <span class="chip ${res.mode === "ai" ? "chip-ok" : "chip-accent"}">
+            ${res.mode === "ai" ? `Gemini (${escapeHtml(res.modelUsed)})` : "فحص محلي تلقائي"}
           </span>
-          ${res.apiError ? `<p style="font-size:0.78rem; color:var(--red); margin-top:4px;">تنبيه API: ${escapeHtml(res.apiError)} (تم استخدام الفاحص المحلي تلقائياً)</p>` : ""}
+          ${res.apiError ? `<p class="form-error" style="margin-top:6px;">تنبيه API: ${escapeHtml(res.apiError)} (تم التحويل للفحص المحلي)</p>` : ""}
         </div>
-        <div class="ai-score-num" style="color:${scoreColor};">${res.score}%</div>
+        <div class="ai-score-figure" style="color:${scoreColor};">${res.score}%</div>
       </div>
 
-      <div class="ai-cols">
-        <div class="ai-box-ok">
-          <strong style="color:var(--green);">✓ ما أصبت فيه:</strong>
-          <ul style="padding-right:16px; margin-top:6px;">
-            ${(res.strengths || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
-          </ul>
+      <div class="ai-two-col">
+        <div class="ai-col-card ok">
+          <h5>نقاط القوة</h5>
+          <ul>${(res.strengths || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
         </div>
-        <div class="ai-box-gap">
-          <strong style="color:var(--red);">⚠️ الفجوات وما يحتاج تثبيتاً:</strong>
-          <ul style="padding-right:16px; margin-top:6px;">
-            ${(res.gaps || []).map((g) => `<li>${escapeHtml(g)}</li>`).join("")}
-          </ul>
+        <div class="ai-col-card gap">
+          <h5>الفجوات المطلوب تثبيتها</h5>
+          <ul>${(res.gaps || []).map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>
         </div>
       </div>
 
       ${
         reqTerms.length
-          ? `<strong style="font-size:0.83rem; color:var(--blue);">المصطلحات الإنجليزية المطلوبة في الاختبار:</strong>
-             <div class="kw-chips">
-               ${reqTerms
-                 .map((t) => {
-                   const hit = lowerDraft.includes(t.toLowerCase()) && !(res.missingEnglishTerms || []).includes(t);
-                   return `<span class="kw-chip ${hit ? "hit" : "miss"}">${hit ? "✓" : "✗"} ${escapeHtml(t)}</span>`;
-                 })
-                 .join("")}
+          ? `<div>
+               <div class="section-label">المصطلحات الإنجليزية المطلوبة</div>
+               <div class="kw-list">
+                 ${reqTerms
+                   .map((t) => {
+                     const hit = lowerDraft.includes(t.toLowerCase()) && !(res.missingEnglishTerms || []).includes(t);
+                     return `<span class="kw-chip ${hit ? "hit" : "miss"}">${hit ? "✓" : "×"} ${escapeHtml(t)}</span>`;
+                   })
+                   .join("")}
+               </div>
              </div>`
           : ""
       }
 
-      ${
-        res.followUpQuestion
-          ? `<div class="illusion-alert"><strong>🎯 سؤال متابعة لإغلاق الفجوة:</strong> ${escapeHtml(res.followUpQuestion)}</div>`
-          : ""
-      }
+      ${res.followUpQuestion ? `<div class="callout"><strong>سؤال متابعة لإغلاق الفجوة:</strong> ${escapeHtml(res.followUpQuestion)}</div>` : ""}
 
-      <div style="margin-top:14px;">
-        <strong style="font-size:0.84rem; color:var(--green);">✓ الإجابة النموذجية بالإنجليزية (للمقارنة والحفظ):</strong>
-        <div class="en-takeaway" style="line-height:1.65;">${escapeHtml(ar.referenceAnswer)}</div>
+      <div>
+        <div class="section-label">الإجابة المرجعية (English Reference)</div>
+        <div class="en-rule" style="line-height:1.65;">${escapeHtml(ar.referenceAnswer)}</div>
       </div>
 
-      <div class="btn-row" style="margin-top:16px;">
-        <button class="btn btn-primary" id="proceedStageCStrong">فهمت وتذكرت الأساسيات — انتقل لاختبار المجموعة (Stage C) ←</button>
-        <button class="btn btn-outline" id="proceedStageCWeak">نسيت عدة نقاط — أضف البطاقات للمراجعة الفورية وانتقل</button>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="proceedStageCStrong">
+          <span>الانتقال لاختبار المجموعة</span>
+          ${icon("arrow-left", 14)}
+        </button>
+        <button class="btn btn-secondary" id="proceedStageCWeak">جدولة البطاقات للمراجعة الفورية ثم الانتقال</button>
       </div>
     </div>
   `;
@@ -770,7 +801,7 @@ function finishStageB(cl, strongRecall) {
   renderStudyStage();
 }
 
-// --- STAGE C: CLUSTER MASTERY QUIZ + CONFIDENCE CALIBRATION ---
+// --- STAGE C: CLUSTER MASTERY QUIZ ---
 function renderStageC(cl, container) {
   const queue = currentStudy.quizQueue;
   if (currentStudy.quizIndex >= queue.length) {
@@ -784,18 +815,19 @@ function renderStageC(cl, container) {
     const nextCl = curr.clusters[curr.clusters.findIndex((x) => x.id === cl.id) + 1];
 
     container.innerHTML = `
-      <div class="card" style="text-align:center; padding:36px 26px;">
-        <div style="font-size:3rem; margin-bottom:10px;">🏆</div>
-        <h3 style="color:var(--green); font-size:1.38rem;">أحسنت! أتقنت المجموعة ${cl.number}: ${escapeHtml(cl.title)}</h3>
-        <p style="color:var(--text-muted); max-width:560px; margin:10px auto 20px;">
-          أتممت الفهم التفاعلي + الاسترجاع النشط + اختبار المجموعة بالإنجليزية. أُضيفت ${(cl.flashcards || []).length} بطاقة لنظام التكرار المتباعد SM-2.
-        </p>
-        <div class="btn-row" style="justify-content:center;">
-          <button class="btn btn-outline" id="downloadClusterIcsBtn">📅 أضف تذكيرات تقويم لهذه المجموعة (1-3-7-14 يوم)</button>
+      <div class="surface state-panel">
+        <div class="state-icon ok">${icon("award", 22)}</div>
+        <h3>تم إتقان المجموعة ${pad2(cl.number)}: ${escapeHtml(cl.title)}</h3>
+        <p>أكملت الفهم التفاعلي والاسترجاع النشط واختبار المجموعة. أُضيفت ${(cl.flashcards || []).length} بطاقة إلى جدول التكرار المتباعد SM-2.</p>
+        <div class="btn-group" style="margin-top:8px;">
+          <button class="btn btn-secondary" id="downloadClusterIcsBtn">
+            ${icon("calendar", 15)}
+            <span>تذكيرات التقويم (1-3-7-14 يوم)</span>
+          </button>
           ${
             nextCl
-              ? `<button class="btn btn-primary btn-lg" id="goNextClusterBtn">المجموعة التالية: ${escapeHtml(nextCl.title)} ←</button>`
-              : `<button class="btn btn-primary btn-lg" id="goInterleaveFinalBtn">🎉 أكملت كل المجموعات! ابدأ الاختبار المتداخل ←</button>`
+              ? `<button class="btn btn-primary" id="goNextClusterBtn"><span>المجموعة التالية: ${escapeHtml(nextCl.title)}</span>${icon("arrow-left", 15)}</button>`
+              : `<button class="btn btn-primary" id="goInterleaveFinalBtn"><span>ابدأ الاختبار المتداخل الشامل</span>${icon("arrow-left", 15)}</button>`
           }
         </div>
       </div>
@@ -812,13 +844,13 @@ function renderStageC(cl, container) {
   const answered = currentStudy.quizFeedback !== null;
 
   container.innerHTML = `
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <span class="tag tag-blue">المرحلة C — اختبار إتقان المجموعة + معايرة الثقة</span>
-        <span class="tag tag-amber">Question ${currentStudy.quizIndex + 1} / ${queue.length}</span>
+    <article class="sheet">
+      <div class="sheet-header" style="margin-bottom:20px; padding-bottom:14px;">
+        <span class="eyebrow-text">المرحلة C · اختبار إتقان المجموعة</span>
+        <span class="chip tabular" dir="ltr">Question ${currentStudy.quizIndex + 1} / ${queue.length}</span>
       </div>
 
-      <div class="en-question-box">${escapeHtml(q.question)}</div>
+      <div class="en-question">${escapeHtml(q.question)}</div>
 
       <div class="option-list" id="quizOptions">
         ${q.options
@@ -829,7 +861,10 @@ function renderStageC(cl, container) {
               if (oi === q.correctIndex) cls += " correct";
               else if (oi === currentStudy.selectedOption) cls += " wrong";
             }
-            return `<button class="${cls}" data-oi="${oi}" ${answered ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</button>`;
+            return `<button class="${cls}" data-oi="${oi}" ${answered ? "disabled" : ""}>
+              <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>`;
           })
           .join("")}
       </div>
@@ -837,31 +872,37 @@ function renderStageC(cl, container) {
       ${
         !answered
           ? `
-          <div class="confidence-row">
-            <span>🎯 ثقتك في الإجابة (لكشف أوهام الإتقان):</span>
-            <button class="conf-btn ${currentStudy.selectedConfidence === "high" ? "active" : ""}" data-c="high">متأكد 100%</button>
-            <button class="conf-btn ${currentStudy.selectedConfidence === "medium" ? "active" : ""}" data-c="medium">أظن ذلك</button>
-            <button class="conf-btn ${currentStudy.selectedConfidence === "low" ? "active" : ""}" data-c="low">تخمين</button>
+          <div class="confidence-bar">
+            <span class="confidence-label">مستوى ثقتك قبل التحقق:</span>
+            <div class="confidence-choices">
+              <button class="conf-btn ${currentStudy.selectedConfidence === "high" ? "active" : ""}" data-c="high">متأكد تماماً</button>
+              <button class="conf-btn ${currentStudy.selectedConfidence === "medium" ? "active" : ""}" data-c="medium">أظن ذلك</button>
+              <button class="conf-btn ${currentStudy.selectedConfidence === "low" ? "active" : ""}" data-c="low">تخمين</button>
+            </div>
           </div>
           <button class="btn btn-primary" id="submitQuizBtn" ${currentStudy.selectedOption === null || !currentStudy.selectedConfidence ? "disabled" : ""}>
             تأكيد الإجابة
           </button>
         `
           : `
-          <div class="feedback-box ${currentStudy.quizFeedback.isCorrect ? "ok" : "err"}">
-            <strong>${currentStudy.quizFeedback.isCorrect ? "✓ Correct! إجابة صحيحة" : "✗ Incorrect — أُعيد السؤال لنهاية الاختبار لتثبيته"}</strong>
-            ${q.enTakeaway ? `<div class="en-takeaway"><strong>📌 Exam Rule (EN):</strong> ${escapeHtml(q.enTakeaway)}</div>` : ""}
-            <p style="margin-top:6px;">${escapeHtml(q.arExplanation || "")}</p>
+          <div class="feedback-panel ${currentStudy.quizFeedback.isCorrect ? "ok" : "err"}">
+            <div class="feedback-title">
+              ${currentStudy.quizFeedback.isCorrect ? `${icon("check-circle", 15)} إجابة صحيحة` : "إجابة خاطئة — أُعيد السؤال لنهاية الجلسة"}
+            </div>
+            ${q.enTakeaway ? `<div class="en-rule"><strong>Exam Rule:</strong> ${escapeHtml(q.enTakeaway)}</div>` : ""}
+            <p>${escapeHtml(q.arExplanation || "")}</p>
             ${
               currentStudy.quizFeedback.isIllusion
-                ? `<div class="illusion-alert"><strong>⚠️ تم رصد «وهم إتقان»!</strong> كنت متأكداً 100% لكن الإجابة خاطئة — سُجل في لوحة التشخيص وجُدولت البطاقات للمراجعة الآن.</div>`
+                ? `<div class="illusion-callout"><strong>وهم إتقان:</strong> كانت ثقتك عالية لكن الإجابة خاطئة — أُضيف إلى لوحة التشخيص وجُدولت البطاقات للمراجعة الفورية.</div>`
                 : ""
             }
-            <button class="btn btn-primary" style="margin-top:12px;" id="nextQuizBtn">السؤال التالي ←</button>
+            <div style="margin-top:14px;">
+              <button class="btn btn-primary btn-sm" id="nextQuizBtn"><span>السؤال التالي</span>${icon("arrow-left", 14)}</button>
+            </div>
           </div>
         `
       }
-    </div>
+    </article>
   `;
 
   container.querySelectorAll("#quizOptions button[data-oi]").forEach((b) => {
@@ -911,7 +952,7 @@ function renderStageC(cl, container) {
 function getAllFlashcards(curr) {
   const list = [];
   (curr?.clusters || []).forEach((c) => {
-    (c.flashcards || []).forEach((fc) => list.push({ ...fc, clusterTitle: `Cluster ${c.number}: ${c.enTitle || c.title}` }));
+    (c.flashcards || []).forEach((fc) => list.push({ ...fc, clusterTitle: `Cluster ${pad2(c.number)} · ${c.enTitle || c.title}` }));
   });
   return list;
 }
@@ -929,8 +970,8 @@ function renderSrsView(practiceAll = null) {
   srsState.queue = srsState.dueOnly ? getDueFlashcards(curr) : getAllFlashcards(curr);
   srsState.index = 0;
   srsState.revealed = false;
-  document.getElementById("srsDueOnlyBtn").className = srsState.dueOnly ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
-  document.getElementById("srsPracticeAllBtn").className = !srsState.dueOnly ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+  document.getElementById("srsDueOnlyBtn").classList.toggle("active", srsState.dueOnly);
+  document.getElementById("srsPracticeAllBtn").classList.toggle("active", !srsState.dueOnly);
   renderSrsCard();
 }
 
@@ -940,15 +981,13 @@ function renderSrsCard() {
   if (!curr || !srsState.queue.length || srsState.index >= srsState.queue.length) {
     const allCount = getAllFlashcards(curr).length;
     container.innerHTML = `
-      <div class="card srs-card">
-        <div style="font-size:2.6rem; margin-bottom:10px;">✨</div>
-        <h3>${srsState.dueOnly ? "لا توجد بطاقات مستحقة الآن!" : "أنهيت مراجعة كل بطاقات المنهج!"}</h3>
-        <p style="color:var(--text-muted); margin:10px auto 18px; max-width:500px;">
-          يمكنك التدرّب على كل بطاقات المنهج (${allCount}) الآن أو تصدير تذكيرات التقويم (.ics) حتى لا تنسى المراجعة في الأيام القادمة.
-        </p>
-        <div class="btn-row" style="justify-content:center;">
+      <div class="surface state-panel">
+        <div class="state-icon ok">${icon("check-circle", 20)}</div>
+        <h3>${srsState.dueOnly ? "لا توجد بطاقات مستحقة الآن" : "اكتملت مراجعة جميع البطاقات"}</h3>
+        <p>يمكنك مراجعة كامل بطاقات المنهج (${allCount}) الآن أو تصدير تذكيرات التقويم (.ics) للأيام القادمة.</p>
+        <div class="btn-group" style="margin-top:6px;">
           ${allCount ? `<button class="btn btn-primary" id="srsAllNowBtn">مراجعة كل البطاقات (${allCount})</button>` : ""}
-          <button class="btn btn-outline" id="srsBackDashBtn">العودة للخريطة</button>
+          <button class="btn btn-secondary" id="srsBackDashBtn">العودة لخريطة المنهج</button>
         </div>
       </div>
     `;
@@ -959,20 +998,20 @@ function renderSrsCard() {
 
   const card = srsState.queue[srsState.index];
   container.innerHTML = `
-    <div class="card srs-card">
-      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <span class="tag tag-blue" dir="ltr">${escapeHtml(card.clusterTitle)}</span>
-        <span class="tag tag-amber">Card ${srsState.index + 1} / ${srsState.queue.length}</span>
+    <div class="surface srs-card">
+      <div class="srs-meta">
+        <span class="chip" dir="ltr">${escapeHtml(card.clusterTitle)}</span>
+        <span class="chip tabular" dir="ltr">${srsState.index + 1} / ${srsState.queue.length}</span>
       </div>
       <div class="srs-front">${escapeHtml(card.front)}</div>
       ${
         !srsState.revealed
-          ? `<p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:14px;">🧠 استرجع الإجابة بالإنجليزية في ذهنك أولاً!</p>
-             <button class="btn btn-primary btn-lg" id="revealSrsBtn">Show Answer</button>`
+          ? `<p class="muted-copy" style="margin-bottom:18px;">استرجع الإجابة بالإنجليزية ذهنياً قبل كشفها.</p>
+             <button class="btn btn-primary btn-lg" id="revealSrsBtn">إظهار الإجابة</button>`
           : `<div class="srs-back">
-              <strong style="color:var(--green); display:block; margin-bottom:6px;">✓ Answer (Memorize):</strong>
-              <p style="white-space:pre-line; font-size:0.95rem;">${escapeHtml(card.back)}</p>
-              ${card.arHint ? `<div class="srs-back-ar"><strong>💡 الفهم بالعربي:</strong> ${escapeHtml(card.arHint)}</div>` : ""}
+              <div class="field-eyebrow" style="color:var(--ok-ink); margin-bottom:6px;">Answer</div>
+              <p style="white-space:pre-line; font-family:var(--font-latin); font-size:0.94rem; color:var(--ink-primary);">${escapeHtml(card.back)}</p>
+              ${card.arHint ? `<div class="srs-back-ar"><strong>التوضيح بالعربية:</strong> ${escapeHtml(card.arHint)}</div>` : ""}
             </div>
             <div class="srs-ratings">
               <button class="rate-btn again" data-q="1"><strong>نسيتها</strong><small>10 دقائق</small></button>
@@ -1015,17 +1054,20 @@ function renderSrsCard() {
 function renderInterleaveLanding() {
   const container = document.getElementById("interleaveContainer");
   const curr = getActiveCurriculum();
-  if (!curr) { container.innerHTML = `<div class="card">استورد منهجاً أولاً.</div>`; return; }
+  if (!curr) {
+    container.innerHTML = `<div class="surface state-panel"><p>استورد منهجاً أولاً لبدء الاختبار المتداخل.</p></div>`;
+    return;
+  }
   if (!interleaveState.active) {
     const totalQ = curr.clusters.reduce((a, c) => a + (c.quiz?.length || 0), 0);
     container.innerHTML = `
-      <div class="card" style="text-align:center; padding:34px;">
-        <div style="font-size:2.6rem; margin-bottom:10px;">🔀</div>
-        <h3>Interleaved Comprehensive Mock Exam</h3>
-        <p style="color:var(--text-muted); max-width:560px; margin:10px auto 20px;">
-          يخلط ${totalQ} سؤالاً من جميع مجموعات المنهج بلا عناوين لتدريب دماغك على التمييز السريع مع معايرة الثقة.
-        </p>
-        <button class="btn btn-primary btn-lg" id="launchInt10Btn">ابدأ جلسة متداخلة (10 أسئلة) ←</button>
+      <div class="surface state-panel">
+        <div class="state-icon">${icon("shuffle", 20)}</div>
+        <h3>اختبار متداخل شامل بدون عناوين</h3>
+        <p>يجمع ${totalQ} سؤالاً من جميع مجموعات المنهج بترتيب عشوائي مع معايرة الثقة لتدريب التمييز الدقيق.</p>
+        <div class="btn-group" style="margin-top:6px;">
+          <button class="btn btn-primary btn-lg" id="launchInt10Btn"><span>بدء جلسة 10 أسئلة</span>${icon("arrow-left", 15)}</button>
+        </div>
       </div>
     `;
     document.getElementById("launchInt10Btn").addEventListener("click", () => startInterleave(10));
@@ -1038,7 +1080,7 @@ function startInterleave(limit) {
   const curr = getActiveCurriculum();
   if (!curr) return;
   const pool = [];
-  curr.clusters.forEach((c) => (c.quiz || []).forEach((q) => pool.push({ ...q, clusterTitle: `Cluster ${c.number}: ${c.enTitle || c.title}` })));
+  curr.clusters.forEach((c) => (c.quiz || []).forEach((q) => pool.push({ ...q, clusterTitle: `Cluster ${pad2(c.number)} · ${c.enTitle || c.title}` })));
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -1064,26 +1106,26 @@ function renderInterleaveQuestion() {
     const pct = total ? Math.round((ok / total) * 100) : 0;
 
     container.innerHTML = `
-      <div class="card">
-        <div style="text-align:center; margin-bottom:18px;">
-          <div style="font-size:2.6rem;">${pct >= 80 ? "🎯" : "💪"}</div>
-          <h3>النتيجة: ${ok} / ${total} (${pct}%)</h3>
-          <p style="color:var(--text-muted);">${ill ? `⚠️ رُصدت ${ill} حالة وهم إتقان` : "ممتاز! صفر أوهام إتقان."}</p>
+      <div class="sheet">
+        <div class="state-panel" style="padding:12px 0 24px;">
+          <div class="state-icon ${pct >= 80 ? "ok" : ""}">${icon("award", 22)}</div>
+          <h3 class="tabular">النتيجة: ${ok} / ${total} (${pct}%)</h3>
+          <p>${ill ? `تم رصد ${ill} حالة وهم إتقان خلال هذه الجلسة.` : "أداء منضبط — صفر أوهام إتقان."}</p>
         </div>
         ${interleaveState.results
           .filter((r) => !r.isCorrect)
           .map(
-            (r) => `<div class="feedback-box err" style="margin-bottom:10px;">
-              <span class="tag tag-blue" dir="ltr">${escapeHtml(r.clusterTitle)}</span>
-              <div class="en-question-box" style="font-size:0.92rem;">${escapeHtml(r.question)}</div>
-              <div class="en-takeaway"><strong>✓ Correct:</strong> ${escapeHtml(r.correctText)}</div>
-              <p style="font-size:0.84rem;">${escapeHtml(r.arExplanation || "")}</p>
+            (r) => `<div class="feedback-panel err" style="margin-bottom:12px;">
+              <span class="chip" dir="ltr" style="margin-bottom:8px;">${escapeHtml(r.clusterTitle)}</span>
+              <div class="en-question" style="font-size:0.9rem; margin-bottom:8px;">${escapeHtml(r.question)}</div>
+              <div class="en-rule"><strong>Correct:</strong> ${escapeHtml(r.correctText)}</div>
+              <p>${escapeHtml(r.arExplanation || "")}</p>
             </div>`
           )
           .join("")}
-        <div class="btn-row" style="justify-content:center; margin-top:16px;">
-          <button class="btn btn-primary" id="reIntBtn">جلسة جديدة ↻</button>
-          <button class="btn btn-outline" id="goAnaBtn">لوحة التشخيص</button>
+        <div class="btn-group" style="justify-content:center; margin-top:20px;">
+          <button class="btn btn-primary" id="reIntBtn">جلسة جديدة</button>
+          <button class="btn btn-secondary" id="goAnaBtn">لوحة التشخيص</button>
         </div>
       </div>
     `;
@@ -1097,12 +1139,12 @@ function renderInterleaveQuestion() {
   const ans = interleaveState.answered;
 
   container.innerHTML = `
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <span class="tag tag-amber">🔀 Topic Hidden (Interleaving)</span>
-        <span class="tag tag-blue">Question ${interleaveState.index + 1} / ${interleaveState.questions.length}</span>
+    <article class="sheet">
+      <div class="sheet-header" style="margin-bottom:20px; padding-bottom:14px;">
+        <span class="chip chip-term">Topic Hidden · Interleaving</span>
+        <span class="chip tabular" dir="ltr">${interleaveState.index + 1} / ${interleaveState.questions.length}</span>
       </div>
-      <div class="en-question-box">${escapeHtml(q.question)}</div>
+      <div class="en-question">${escapeHtml(q.question)}</div>
       <div class="option-list" id="intOpts">
         ${q.options
           .map((opt, oi) => {
@@ -1112,27 +1154,32 @@ function renderInterleaveQuestion() {
               if (oi === q.correctIndex) cls += " correct";
               else if (oi === interleaveState.selectedOption) cls += " wrong";
             }
-            return `<button class="${cls}" data-oi="${oi}" ${ans ? "disabled" : ""}>${String.fromCharCode(65 + oi)}. ${escapeHtml(opt)}</button>`;
+            return `<button class="${cls}" data-oi="${oi}" ${ans ? "disabled" : ""}>
+              <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>`;
           })
           .join("")}
       </div>
       ${
         !ans
-          ? `<div class="confidence-row">
-              <span>🎯 ثقتك:</span>
-              <button class="conf-btn ${interleaveState.selectedConfidence === "high" ? "active" : ""}" data-c="high">متأكد 100%</button>
-              <button class="conf-btn ${interleaveState.selectedConfidence === "medium" ? "active" : ""}" data-c="medium">أظن ذلك</button>
-              <button class="conf-btn ${interleaveState.selectedConfidence === "low" ? "active" : ""}" data-c="low">تخمين</button>
+          ? `<div class="confidence-bar">
+              <span class="confidence-label">مستوى ثقتك:</span>
+              <div class="confidence-choices">
+                <button class="conf-btn ${interleaveState.selectedConfidence === "high" ? "active" : ""}" data-c="high">متأكد تماماً</button>
+                <button class="conf-btn ${interleaveState.selectedConfidence === "medium" ? "active" : ""}" data-c="medium">أظن ذلك</button>
+                <button class="conf-btn ${interleaveState.selectedConfidence === "low" ? "active" : ""}" data-c="low">تخمين</button>
+              </div>
             </div>
-            <button class="btn btn-primary" id="subIntBtn" ${interleaveState.selectedOption === null || !interleaveState.selectedConfidence ? "disabled" : ""}>تحقق</button>`
-          : `<div class="feedback-box ${interleaveState.selectedOption === q.correctIndex ? "ok" : "err"}">
-              <span class="tag tag-blue" dir="ltr">${escapeHtml(q.clusterTitle)}</span>
-              ${q.enTakeaway ? `<div class="en-takeaway"><strong>📌 Exam Rule:</strong> ${escapeHtml(q.enTakeaway)}</div>` : ""}
+            <button class="btn btn-primary" id="subIntBtn" ${interleaveState.selectedOption === null || !interleaveState.selectedConfidence ? "disabled" : ""}>تحقق من الإجابة</button>`
+          : `<div class="feedback-panel ${interleaveState.selectedOption === q.correctIndex ? "ok" : "err"}">
+              <span class="chip" dir="ltr" style="margin-bottom:8px;">${escapeHtml(q.clusterTitle)}</span>
+              ${q.enTakeaway ? `<div class="en-rule"><strong>Exam Rule:</strong> ${escapeHtml(q.enTakeaway)}</div>` : ""}
               <p>${escapeHtml(q.arExplanation || "")}</p>
-              <button class="btn btn-primary" style="margin-top:10px;" id="nxtIntBtn">السؤال التالي ←</button>
+              <div style="margin-top:12px;"><button class="btn btn-primary btn-sm" id="nxtIntBtn"><span>السؤال التالي</span>${icon("arrow-left", 14)}</button></div>
             </div>`
       }
-    </div>
+    </article>
   `;
 
   container.querySelectorAll("#intOpts button[data-oi]").forEach((b) => b.addEventListener("click", () => { interleaveState.selectedOption = Number(b.dataset.oi); renderInterleaveQuestion(); }));
@@ -1145,7 +1192,16 @@ function renderInterleaveQuestion() {
     if (isCorrect) { prog.totalCorrect += 1; prog.streak += 1; }
     else {
       prog.streak = 0;
-      if (isIllusion) prog.illusions.push({ question: q.question, clusterTitle: q.clusterTitle, chosenText: q.options[interleaveState.selectedOption], correctText: q.options[q.correctIndex], explanation: q.arExplanation || "", timestamp: Date.now() });
+      if (isIllusion) {
+        prog.illusions.push({
+          question: q.question,
+          clusterTitle: q.clusterTitle,
+          chosenText: q.options[interleaveState.selectedOption],
+          correctText: q.options[q.correctIndex],
+          explanation: q.arExplanation || "",
+          timestamp: Date.now()
+        });
+      }
     }
     saveState();
     updateTopbar();
@@ -1169,107 +1225,124 @@ function renderAnalytics() {
   const container = document.getElementById("analyticsContainer");
   const curr = getActiveCurriculum();
   const prog = getProgress();
-  if (!curr || !prog) { container.innerHTML = `<div class="card">لا توجد بيانات بعد.</div>`; return; }
+  if (!curr || !prog) {
+    container.innerHTML = `<div class="surface state-panel"><p>لا توجد بيانات تقدم بعد.</p></div>`;
+    return;
+  }
 
   const acc = prog.totalAnswered ? Math.round((prog.totalCorrect / prog.totalAnswered) * 100) : 0;
   const mastered = curr.clusters.filter((c) => getClusterProgress(c.id).mastered).length;
   const illusions = prog.illusions || [];
 
   container.innerHTML = `
-    <div class="analytics-grid">
-      <div class="kpi-card"><span>المجموعات المُتقَنة</span><strong>${mastered} / ${curr.clusters.length}</strong></div>
-      <div class="kpi-card"><span>دقة الاختبارات (EN)</span><strong>${acc}%</strong></div>
-      <div class="kpi-card"><span>بطاقات نشطة في SM-2</span><strong>${Object.keys(prog.srs || {}).length}</strong></div>
-      <div class="kpi-card" style="border-color:var(--amber-border);"><span>أوهام الإتقان</span><strong style="color:var(--amber-text);">${illusions.length}</strong></div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><span>المجموعات المُتقَنة</span><strong>${mastered}/${curr.clusters.length}</strong></div>
+      <div class="kpi-card"><span>دقة الاختبارات</span><strong>${acc}%</strong></div>
+      <div class="kpi-card"><span>بطاقات نشطة (SM-2)</span><strong>${Object.keys(prog.srs || {}).length}</strong></div>
+      <div class="kpi-card ${illusions.length ? "alert" : ""}"><span>أوهام الإتقان</span><strong>${illusions.length}</strong></div>
     </div>
-    <div class="card">
-      <h4 style="margin-bottom:12px;">⚠️ سجل أوهام الإتقان (ثقة 100% + إجابة خاطئة)</h4>
+
+    <div class="sheet">
+      <div class="section-label" style="margin-bottom:14px;">سجل أوهام الإتقان (ثقة عالية + إجابة خاطئة)</div>
       ${
         illusions.length === 0
-          ? `<p style="color:var(--text-muted); font-size:0.89rem;">لم تُرصد أوهام إتقان بعد.</p>`
-          : illusions.slice().reverse().map((it) => `
-              <div class="feedback-box err" style="margin-bottom:10px;">
-                <span class="tag tag-blue">${escapeHtml(it.clusterTitle)}</span>
-                <div class="en-question-box" style="font-size:0.93rem;">${escapeHtml(it.question)}</div>
-                <div class="en-takeaway" style="color:var(--red);">✗ Your Confident Answer: ${escapeHtml(it.chosenText)}</div>
-                <div class="en-takeaway" style="color:var(--green);">✓ Correct Answer: ${escapeHtml(it.correctText)}</div>
-                <p style="font-size:0.84rem;">${escapeHtml(it.explanation)}</p>
-              </div>`).join("")
+          ? `<p class="muted-copy">لم تُسجّل أي حالة وهم إتقان حتى الآن.</p>`
+          : illusions
+              .slice()
+              .reverse()
+              .map(
+                (it) => `
+                <div class="feedback-panel err" style="margin-bottom:12px;">
+                  <span class="chip" style="margin-bottom:8px;">${escapeHtml(it.clusterTitle)}</span>
+                  <div class="en-question" style="font-size:0.9rem; margin-bottom:8px;">${escapeHtml(it.question)}</div>
+                  <div class="en-rule" style="color:var(--err-ink);"><strong>Your Answer:</strong> ${escapeHtml(it.chosenText)}</div>
+                  <div class="en-rule" style="color:var(--ok-ink);"><strong>Correct:</strong> ${escapeHtml(it.correctText)}</div>
+                  <p>${escapeHtml(it.explanation)}</p>
+                </div>`
+              )
+              .join("")
       }
     </div>
   `;
 }
 
 // ============================================================================
-// VIEW 6: SETTINGS (GEMINI AI + GOOGLE DRIVE + BACKUP/RESTORE)
+// VIEW 6: SETTINGS
 // ============================================================================
 function renderSettings() {
   const cfg = getSettings();
   const container = document.getElementById("settingsContainer");
 
   container.innerHTML = `
-    <div class="card settings-card">
-      <h4>🤖 1. تقييم الاسترجاع النشط بالذكاء الاصطناعي (Gemini API)</h4>
-      <p>يُستخدم فقط في المرحلة B لتقييم كتابتك على الورقة البيضاء وإرجاع درجة الفهم والفجوات والمصطلحات الإنجليزية الناقصة.</p>
+    <section class="surface settings-card">
+      <div class="settings-card-head">
+        <h3>تقييم الاسترجاع النشط (Gemini API)</h3>
+        <p>يقرأ شرحك في المرحلة B ويُرجع نسبة الاستيعاب، نقاط القوة، الفجوات، والمصطلحات الإنجليزية الناقصة.</p>
+      </div>
       <div class="field-group">
-        <label>Gemini API Key (يُحفظ في متصفحك فقط)</label>
+        <label for="cfgGeminiKey">Gemini API Key</label>
         <input type="password" id="cfgGeminiKey" class="text-input" dir="ltr" placeholder="AIza..." value="${escapeHtml(cfg.geminiApiKey)}" />
       </div>
       <div class="field-group">
-        <label>النموذج (Current Gemini Models)</label>
-        <select id="cfgGeminiModel" class="select-input" dir="ltr">
-          <option value="gemini-4-hydrogen" ${cfg.geminiModel === "gemini-4-hydrogen" ? "selected" : ""}>gemini-4-hydrogen (Balanced &amp; Fast — Recommended)</option>
-          <option value="gemini-3.5-flash-lite" ${cfg.geminiModel === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite (Ultra-Fast &amp; Lowest Cost)</option>
+        <label for="cfgGeminiModel">النموذج</label>
+        <select id="cfgGeminiModel" class="select-control" dir="ltr">
+          <option value="gemini-4-hydrogen" ${cfg.geminiModel === "gemini-4-hydrogen" ? "selected" : ""}>gemini-4-hydrogen (Balanced — Recommended)</option>
+          <option value="gemini-3.5-flash-lite" ${cfg.geminiModel === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite (Fastest)</option>
           <option value="gemini-4-neon" ${cfg.geminiModel === "gemini-4-neon" ? "selected" : ""}>gemini-4-neon (Deepest Evaluation)</option>
         </select>
       </div>
-      <div class="btn-row">
-        <button class="btn btn-primary btn-sm" id="saveGeminiBtn">حفظ إعدادات Gemini ✓</button>
-        <span id="geminiSaveMsg" class="copy-msg" style="margin-top:0;"></span>
+      <div class="btn-group">
+        <button class="btn btn-primary btn-sm" id="saveGeminiBtn">حفظ الإعدادات</button>
+        <span id="geminiSaveMsg" class="inline-feedback"></span>
       </div>
-      <div class="help-steps">
+      <details class="setup-details">
+        <summary>كيفية الحصول على مفتاح Gemini API</summary>
         <ol>
-          <li>احصل على مفتاح API مجاني من <strong>Google AI Studio (aistudio.google.com)</strong>.</li>
-          <li>الصقه هنا واضغط حفظ — سيتحول مؤشر الأعلى إلى <strong>AI مفعّل</strong> فوراً.</li>
+          <li>افتح <code>aistudio.google.com</code> وأنشئ API Key مجاناً.</li>
+          <li>الصقه في الحقل أعلاه واضغط حفظ — يُحفظ المفتاح محلياً في متصفحك فقط.</li>
         </ol>
-      </div>
-    </div>
+      </details>
+    </section>
 
-    <div class="card settings-card">
-      <h4>☁️ 2. المزامنة السحابية عبر Google Drive</h4>
-      <p>احفظ كل مناهجك المستوردة وتقدمك وجدول SM-2 على Google Drive في ملف مخفي آمن <code>mutqin-cloud-sync.json</code> لتكمل من أي جوال أو لابتوب.</p>
+    <section class="surface settings-card">
+      <div class="settings-card-head">
+        <h3>المزامنة السحابية عبر Google Drive</h3>
+        <p>مزامنة المناهج والتقدم وجدول SM-2 في ملف <code>mutqin-cloud-sync.json</code> داخل AppData الخاص بحسابك لتكملة الدراسة من أي جهاز.</p>
+      </div>
       <div class="field-group">
-        <label>Google OAuth 2.0 Web Client ID</label>
+        <label for="cfgGoogleClient">Google OAuth 2.0 Web Client ID</label>
         <input type="text" id="cfgGoogleClient" class="text-input" dir="ltr" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="${escapeHtml(cfg.googleClientId)}" />
       </div>
-      <div class="btn-row">
+      <div class="btn-group">
         <button class="btn btn-primary btn-sm" id="saveDriveBtn">حفظ والربط مع Google Drive</button>
-        <span id="driveSaveMsg" class="copy-msg" style="margin-top:0;"></span>
+        <span id="driveSaveMsg" class="inline-feedback"></span>
       </div>
-      <div class="help-steps">
-        <strong>خطوات الحصول على Client ID (مرة واحدة — مجاني):</strong>
+      <details class="setup-details">
+        <summary>خطوات إنشاء Client ID (مرة واحدة)</summary>
         <ol>
-          <li>افتح <strong>console.cloud.google.com</strong> ← أنشئ مشروعاً ← فعّل <strong>Google Drive API</strong>.</li>
-          <li>من Credentials أنشئ <strong>OAuth Client ID (Web application)</strong>.</li>
-          <li>في <em>Authorized JavaScript origins</em> أضف رابط موقعك (مثل <code>http://localhost:8080</code> ورابط <code>https://username.github.io</code>).</li>
-          <li>انسخ الـ Client ID هنا واضغط الربط!</li>
+          <li>افتح <code>console.cloud.google.com</code> وفعّل <strong>Google Drive API</strong>.</li>
+          <li>أنشئ <strong>OAuth Client ID (Web application)</strong>.</li>
+          <li>أضف رابط الموقع في <em>Authorized JavaScript origins</em> (مثل <code>http://localhost:8080</code> و <code>https://braabormo.github.io</code>).</li>
+          <li>انسخ الـ Client ID هنا واضغط الربط.</li>
         </ol>
-      </div>
-    </div>
+      </details>
+    </section>
 
-    <div class="card settings-card">
-      <h4>💾 3. النسخ الاحتياطي الكامل واستعادة التقدم</h4>
-      <p>تصدير أو استيراد ملف واحد يضم كل المناهج والتقدم (بديل فوري يعمل حتى بدون Drive).</p>
-      <div class="btn-row">
-        <button class="btn btn-outline btn-sm" id="settingsExportBtn">⬇️ تصدير كل بياناتي (.json)</button>
-        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-          ⬆️ استعادة نسخة (.json)
+    <section class="surface settings-card">
+      <div class="settings-card-head">
+        <h3>النسخ الاحتياطي وإدارة البيانات</h3>
+        <p>تصدير أو استعادة جميع المناهج وتقدمك بملف JSON واحد.</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="settingsExportBtn">${icon("download", 14)}<span>تصدير النسخة الكاملة</span></button>
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          ${icon("upload", 14)}<span>استعادة نسخة</span>
           <input type="file" id="restoreBackupInput" accept=".json" style="display:none;" />
         </label>
-        <button class="btn btn-ghost btn-sm danger-text" id="resetCurrBtn">مسح تقدم المنهج الحالي</button>
+        <button class="btn btn-danger-ghost btn-sm" id="resetCurrBtn">إعادة ضبط تقدم المنهج الحالي</button>
       </div>
-      <span id="backupMsg" class="copy-msg"></span>
-    </div>
+      <span id="backupMsg" class="inline-feedback"></span>
+    </section>
   `;
 
   document.getElementById("saveGeminiBtn").addEventListener("click", () => {
@@ -1278,7 +1351,7 @@ function renderSettings() {
       geminiModel: document.getElementById("cfgGeminiModel").value
     });
     updateTopbar();
-    document.getElementById("geminiSaveMsg").textContent = "✓ تم الحفظ!";
+    document.getElementById("geminiSaveMsg").textContent = "تم الحفظ";
   });
 
   document.getElementById("saveDriveBtn").addEventListener("click", async () => {
@@ -1287,10 +1360,10 @@ function renderSettings() {
     const msg = document.getElementById("driveSaveMsg");
     try {
       await handleDriveSignInFlow();
-      msg.style.color = "var(--green)";
-      msg.textContent = "✓ تم الربط والمزامنة مع Google Drive!";
+      msg.style.color = "var(--ok-ink)";
+      msg.textContent = "تم الربط والمزامنة بنجاح";
     } catch (err) {
-      msg.style.color = "var(--red)";
+      msg.style.color = "var(--err-ink)";
       msg.textContent = err.message;
     }
   });
@@ -1305,7 +1378,7 @@ function renderSettings() {
         mergeCloudState(JSON.parse(reader.result));
         renderCurriculumSelect();
         updateTopbar();
-        document.getElementById("backupMsg").textContent = "✓ تمت استعادة المناهج والتقدم بنجاح!";
+        document.getElementById("backupMsg").textContent = "تمت استعادة البيانات بنجاح";
       } catch (err) {
         document.getElementById("backupMsg").textContent = `خطأ: ${err.message}`;
       }
@@ -1317,7 +1390,7 @@ function renderSettings() {
     if (confirm("هل أنت متأكد من مسح تقدمك في المنهج الحالي؟")) {
       resetActiveProgress();
       updateTopbar();
-      document.getElementById("backupMsg").textContent = "تمت إعادة الضبط.";
+      document.getElementById("backupMsg").textContent = "تمت إعادة الضبط";
     }
   });
 }
@@ -1338,7 +1411,7 @@ function triggerBackupDownload() {
   const blob = new Blob([exportFullBackupJson()], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `mutqin-full-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `mutqin-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
 }
 
@@ -1352,20 +1425,20 @@ function openManageModal() {
     ? list
         .map(
           (c) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--border); border-radius:9px;">
+        <div class="manage-row">
           <div>
             <strong>${escapeHtml(c.title)}</strong>
-            <div style="font-size:0.78rem; color:var(--text-muted);">${c.clusters.length} مجموعات • id: <code>${escapeHtml(c.id)}</code></div>
+            <div class="manage-row-meta">${c.clusters.length} مجموعات · <code>${escapeHtml(c.id)}</code></div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-outline btn-xs" data-exp-c="${escapeHtml(c.id)}">تصدير JSON</button>
-            <button class="btn btn-ghost btn-xs danger-text" data-del-c="${escapeHtml(c.id)}">حذف</button>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-xs" data-exp-c="${escapeHtml(c.id)}">تصدير</button>
+            <button class="btn btn-danger-ghost btn-xs" data-del-c="${escapeHtml(c.id)}">حذف</button>
           </div>
         </div>
       `
         )
         .join("")
-    : `<p style="color:var(--text-muted);">لا توجد مناهج محفوظة بعد.</p>`;
+    : `<p class="muted-copy">لا توجد مناهج محفوظة بعد.</p>`;
 
   listEl.querySelectorAll("button[data-exp-c]").forEach((b) => {
     b.addEventListener("click", () => {
@@ -1394,7 +1467,14 @@ function openManageModal() {
 
 function bindGlobalEvents() {
   document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-  document.getElementById("mobileMenuBtn").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+  document.getElementById("aiBadgeChip").addEventListener("click", () => switchView("settings"));
+
+  document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("sidebarBackdrop").classList.toggle("open");
+  });
+  document.getElementById("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
   document.getElementById("themeToggleBtn").addEventListener("click", () => applyTheme(!document.body.classList.contains("dark-mode")));
   document.getElementById("exportBackupBtn").addEventListener("click", triggerBackupDownload);
 
@@ -1437,7 +1517,6 @@ function bindGlobalEvents() {
   document.getElementById("startInterleaveBtn").addEventListener("click", () => startInterleave(10));
   document.getElementById("startFullMockBtn").addEventListener("click", () => startInterleave(null));
 
-  // Google Drive quick button in sidebar
   document.getElementById("driveSignInBtn").addEventListener("click", async () => {
     if (isDriveConnected()) {
       signOutGoogleDrive();
@@ -1471,10 +1550,10 @@ function bindGlobalEvents() {
   document.getElementById("copyMasterPromptBtn").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(MASTER_AI_PROMPT);
-      document.getElementById("copyConfirmMsg").textContent = "✓ تم نسخ Master AI Prompt! أرسله مع أي ملف PDF أو سلايدات.";
+      document.getElementById("copyConfirmMsg").textContent = "تم نسخ الأمر القياسي";
     } catch {
       document.getElementById("jsonPasteInput").value = MASTER_AI_PROMPT;
-      document.getElementById("copyConfirmMsg").textContent = "تم وضع الأمر في الصندوق أدناه لنسخه.";
+      document.getElementById("copyConfirmMsg").textContent = "وُضع الأمر في الحقل أدناه لنسخه";
     }
   });
 
@@ -1488,6 +1567,8 @@ function bindGlobalEvents() {
   document.getElementById("jsonFileInput").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
+    const lbl = document.getElementById("jsonFileLabel");
+    if (lbl) lbl.textContent = f.name;
     const reader = new FileReader();
     reader.onload = () => { document.getElementById("jsonPasteInput").value = reader.result; };
     reader.readAsText(f);
@@ -1509,14 +1590,13 @@ function bindGlobalEvents() {
       closeImport();
       switchView("dashboard");
     } catch (err) {
-      errEl.textContent = `خطأ JSON: ${err.message}`;
+      errEl.textContent = `خطأ في صيغة JSON: ${err.message}`;
     }
   });
 
-  // Manage Curricula Modal
+  // Manage Modal
   document.getElementById("manageCurriculaBtn").addEventListener("click", openManageModal);
-  document.getElementById("closeManageModalBtn").addEventListener("click", () => document.getElementById("manageModal").classList.remove("open"));
-  document.getElementById("doneManageModalBtn").addEventListener("click", () => document.getElementById("manageModal").classList.remove("open"));
+  const closeManage = () => document.getElementById("manageModal").classList.remove("open");
+  document.getElementById("closeManageModalBtn").addEventListener("click", closeManage);
+  document.getElementById("doneManageModalBtn").addEventListener("click", closeManage);
 }
-
-window.addEventListener("load", boot);

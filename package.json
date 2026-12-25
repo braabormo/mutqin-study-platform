@@ -1,0 +1,18 @@
+{
+  "name": "mutqin-study-platform",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mutqin — Evidence-based active learning platform with AI recall grading, SM-2 spaced repetition, and Google Drive sync",
+  "scripts": {
+    "dev": "vite --port 8080 --open",
+    "build": "vite build",
+    "preview": "vite preview --port 8080"
+  },
+  "dependencies": {
+    "katex": "^0.16.11"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7"
+  }
+}

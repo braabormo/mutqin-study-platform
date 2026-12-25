@@ -1,0 +1,155 @@
+/* ============================================================================
+   Mutqin Design Tokens — Editorial Academic Palette (Positive Polarity)
+   Inspired by Readwise Reader, Linear, and Stripe Docs — Zero visual noise.
+   ============================================================================ */
+
+:root {
+  /* Paper & Surface Hierarchy */
+  --bg-canvas: #F8F7F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2F0EB;
+  --bg-hover: #ECE9E2;
+  --bg-inset: #FAFAF8;
+
+  /* Hairline Borders */
+  --border-subtle: #ECEAE4;
+  --border-default: #E2DFD7;
+  --border-strong: #CCC8BD;
+
+  /* Ink Scale */
+  --ink-primary: #17171A;
+  --ink-secondary: #4D4D56;
+  --ink-muted: #767681;
+  --ink-faint: #9B9BA6;
+
+  /* Single Disciplined Accent — Oxford Slate */
+  --accent: #1E3A5F;
+  --accent-hover: #162C49;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #EEF3F9;
+  --accent-border: #C9D8EA;
+  --focus-ring: rgba(30, 58, 95, 0.18);
+
+  /* Cognitive Semantic Cues (Used Sparingly) */
+  /* Von Restorff: English Exam Terms */
+  --term-bg: #FCF6E3;
+  --term-border: #E8D59C;
+  --term-ink: #7A4B04;
+
+  /* Mastery / Correct */
+  --ok-bg: #F1F9F4;
+  --ok-border: #BFE2CC;
+  --ok-ink: #165B33;
+  --ok-dot: #1E7E46;
+
+  /* Traps / Illusions / Error */
+  --err-bg: #FDF2F2;
+  --err-border: #F2C4C4;
+  --err-ink: #991B1B;
+  --err-dot: #C53030;
+
+  /* Typography */
+  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-latin: "IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Shadows */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --shadow-xs: 0 1px 2px rgba(23, 23, 26, 0.04);
+  --shadow-sm: 0 2px 8px rgba(23, 23, 26, 0.05);
+  --shadow-modal: 0 24px 60px rgba(15, 16, 20, 0.18);
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --topbar-height: 56px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Refined Charcoal Dark Mode */
+body.dark-mode {
+  --bg-canvas: #101114;
+  --bg-surface: #16181D;
+  --bg-subtle: #1D2027;
+  --bg-hover: #252831;
+  --bg-inset: #131519;
+
+  --border-subtle: #22252D;
+  --border-default: #2B2F39;
+  --border-strong: #3B404D;
+
+  --ink-primary: #EFEFF2;
+  --ink-secondary: #A9AEB9;
+  --ink-muted: #7C8290;
+  --ink-faint: #595E6A;
+
+  --accent: #5B8DEF;
+  --accent-hover: #4A7EE8;
+  --accent-ink: #0C1018;
+  --accent-soft: rgba(91, 141, 239, 0.12);
+  --accent-border: rgba(91, 141, 239, 0.28);
+  --focus-ring: rgba(91, 141, 239, 0.26);
+
+  --term-bg: rgba(234, 179, 8, 0.12);
+  --term-border: rgba(234, 179, 8, 0.28);
+  --term-ink: #F2CA66;
+
+  --ok-bg: rgba(34, 197, 94, 0.1);
+  --ok-border: rgba(34, 197, 94, 0.26);
+  --ok-ink: #72D89B;
+  --ok-dot: #34D399;
+
+  --err-bg: rgba(239, 68, 68, 0.1);
+  --err-border: rgba(239, 68, 68, 0.26);
+  --err-ink: #F59A9A;
+  --err-dot: #F87171;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
