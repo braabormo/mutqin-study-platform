@@ -13,7 +13,7 @@ export const MASTER_AI_PROMPT = `أنت خبير تصميم تعليمي (Instru
 2. المصطلحات المطلوب حفظها، القواعد المختصرة، جميع أسئلة microCheck و quiz، وبطاقات flashcards: باللغة الإنجليزية الدقيقة المطابقة للاختبار.
 3. قسّم المنهج إلى مجموعات مترابطة (clusters)، كل مجموعة تحتوي 2 إلى 4 مفاهيم (concepts) فقط لتقليل الحمل المعرفي.
 4. لكل مفهوم (concept): ابدأ بـ story (تشبيه واقعي من الصفر)، ثم blocks منظمة (termCards / compareTable / flowSteps / mathCard مع LaTeX وشرح كل رمز / codeBlock / widget)، ثم microCheck (سؤال MCQ إنجليزي واحد فوري).
-5. لكل مجموعة: أضف examTraps (فخاخ الاختبار)، activeRecall (سؤال ورقة بيضاء + requiredTerms بالإنجليزي + referenceAnswer بالإنجليزي)، quiz (4 إلى 6 أسئلة MCQ إنجليزية تطبيقية)، و flashcards (4 إلى 6 بطاقات إنجليزية مع arHint).
+5. لكل مجموعة: أضف examTraps (فخاخ الاختبار)، activeRecall (أسئلة استرجاع مقسمة لكل مفهوم داخل مصفوفة questions: كل سؤال يختبر مفهوماً واحداً + requiredTerms بالإنجليزي + referenceAnswer بالإنجليزي)، quiz (4 إلى 6 أسئلة MCQ إنجليزية تطبيقية)، و flashcards (4 إلى 6 بطاقات إنجليزية مع arHint).
 6. أخرج كود JSON صافي فقط بدون أي نص خارجه أو علامات markdown.
 
 البنية القياسية (Mutqin Schema v1.0):
@@ -80,11 +80,19 @@ export const MASTER_AI_PROMPT = `أنت خبير تصميم تعليمي (Instru
         "فخ اختباري شائع يقع فيه الطلاب"
       ],
       "activeRecall": {
-        "prompt": "سؤال ورقة بيضاء يطلب شرح أفكار المجموعة مع ذكر المصطلحات الإنجليزية",
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم هذه المجموعة:",
+        "questions": [
+          {
+            "id": "q1",
+            "conceptTitle": "المفهوم 1 (Concept Name)",
+            "question": "ماذا تعرف عن المفهوم 1 وكيف يعمل؟",
+            "requiredTerms": ["Term1", "Term2"],
+            "referenceAnswer": "Concise English model answer for concept 1"
+          }
+        ],
         "minWords": 15,
         "requiredTerms": ["Term1", "Term2", "Term3"],
-        "referenceAnswer": "Concise English model answer covering all key points for AI grading",
-        "checkpoints": ["نقطة تحقق 1", "نقطة تحقق 2", "نقطة تحقق 3"]
+        "referenceAnswer": "Concise English model answer covering all key points for AI grading"
       },
       "quiz": [
         {
@@ -140,8 +148,27 @@ export function validateCurriculum(data) {
         }
       });
     }
-    if (!c.activeRecall || !c.activeRecall.prompt || !c.activeRecall.referenceAnswer) {
-      errors.push(`${label}: قسم 'activeRecall' (prompt + referenceAnswer) مطلوب.`);
+    if (!c.activeRecall) {
+      errors.push(`${label}: قسم 'activeRecall' مطلوب.`);
+    } else {
+      const hasQuestions = Array.isArray(c.activeRecall.questions) && c.activeRecall.questions.length > 0;
+      if (hasQuestions) {
+        c.activeRecall.questions.forEach((rq, rqi) => {
+          if (!rq.id) rq.id = `${c.id}-rq${rqi + 1}`;
+          if (!rq.question) errors.push(`${label} ← سؤال الاسترجاع #${rqi + 1}: النص مفقود.`);
+        });
+        if (!c.activeRecall.prompt) c.activeRecall.prompt = "أجب من ذاكرتك على الأسئلة التالية لكل مفهوم في المجموعة:";
+        if (!c.activeRecall.requiredTerms || !c.activeRecall.requiredTerms.length) {
+          c.activeRecall.requiredTerms = [...new Set(c.activeRecall.questions.flatMap((q) => q.requiredTerms || []))];
+        }
+        if (!c.activeRecall.referenceAnswer) {
+          c.activeRecall.referenceAnswer = c.activeRecall.questions
+            .map((q, i) => `Q${i + 1} (${q.conceptTitle || q.id}): ${q.referenceAnswer || ""}`)
+            .join("\n");
+        }
+      } else if (!c.activeRecall.prompt || !c.activeRecall.referenceAnswer) {
+        errors.push(`${label}: قسم 'activeRecall' يجب أن يحتوي (questions) أو (prompt + referenceAnswer).`);
+      }
     }
     if (!Array.isArray(c.quiz) || c.quiz.length === 0) {
       errors.push(`${label}: قسم 'quiz' يجب أن يحتوي سؤالاً واحداً على الأقل.`);

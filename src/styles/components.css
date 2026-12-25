@@ -1824,3 +1824,65 @@
 .data-dot.red {
   background: var(--err-dot);
 }
+
+/* Multi-Question Active Recall Cards */
+.recall-q-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.recall-q-card {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recall-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.recall-q-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.recall-q-concept {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.recall-q-text {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.55;
+}
+
+.recall-editor.compact {
+  min-height: 92px;
+  font-size: 0.9rem;
+}
+
+.recall-q-eval {
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.recall-q-eval.strong { border-right: 2px solid var(--ok-dot); }
+.recall-q-eval.partial { border-right: 2px solid #D97706; }
+.recall-q-eval.missing { border-right: 2px solid var(--err-dot); }

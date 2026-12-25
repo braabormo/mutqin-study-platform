@@ -29,9 +29,23 @@ const GRADE_SCHEMA = {
     followUpQuestion: {
       type: "string",
       description: "One short Arabic+English follow-up probe targeting the weakest gap (or empty string if score >= 90)"
+    },
+    questionEvaluations: {
+      type: "array",
+      description: "Per-question evaluation when multiple recall questions are provided (empty array for single-prompt recall)",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string" },
+          score: { type: "integer", description: "0 to 100 score for this specific question" },
+          status: { type: "string", enum: ["strong", "partial", "missing"] },
+          feedback: { type: "string", description: "1-2 concise Arabic sentences evaluating this specific answer and noting any missing English terms" }
+        },
+        required: ["id", "score", "status", "feedback"]
+      }
     }
   },
-  required: ["score", "passed", "strengths", "gaps", "missingEnglishTerms", "followUpQuestion"]
+  required: ["score", "passed", "strengths", "gaps", "missingEnglishTerms", "followUpQuestion", "questionEvaluations"]
 };
 
 function extractTextFromInteraction(resp) {
@@ -61,8 +75,11 @@ function extractTextFromInteraction(resp) {
   return "";
 }
 
-export function gradeOfflineFallback({ userText, requiredTerms = [], checkpoints = [] }) {
-  const lower = (userText || "").toLowerCase();
+export function gradeOfflineFallback({ userText, requiredTerms = [], checkpoints = [], qaPairs = null }) {
+  const combined = qaPairs?.length
+    ? qaPairs.map((p) => p.answer || "").join(" ")
+    : userText || "";
+  const lower = combined.toLowerCase();
   const hitTerms = [];
   const missTerms = [];
   requiredTerms.forEach((t) => {
@@ -71,9 +88,32 @@ export function gradeOfflineFallback({ userText, requiredTerms = [], checkpoints
   });
 
   const termRatio = requiredTerms.length ? hitTerms.length / requiredTerms.length : 0.7;
-  const wordCount = (userText || "").trim().split(/\s+/).filter(Boolean).length;
+  const wordCount = combined.trim().split(/\s+/).filter(Boolean).length;
   const lengthBonus = Math.min(20, Math.round((wordCount / 30) * 20));
   const score = Math.min(100, Math.round(termRatio * 80 + lengthBonus));
+
+  const questionEvaluations = Array.isArray(qaPairs)
+    ? qaPairs.map((p) => {
+        const ans = (p.answer || "").trim();
+        const ansLower = ans.toLowerCase();
+        const req = p.requiredTerms || [];
+        const hits = req.filter((t) => ansLower.includes(t.toLowerCase()));
+        const miss = req.filter((t) => !ansLower.includes(t.toLowerCase()));
+        const wc = ans.split(/\s+/).filter(Boolean).length;
+        const qScore = wc === 0 ? 0 : Math.min(100, Math.round((req.length ? (hits.length / req.length) * 80 : 60) + Math.min(20, wc * 2)));
+        return {
+          id: p.id,
+          score: qScore,
+          status: qScore >= 75 ? "strong" : qScore >= 35 ? "partial" : "missing",
+          feedback:
+            wc === 0
+              ? "لم تكتب إجابة لهذا السؤال بعد."
+              : miss.length
+              ? `ذكرت ${hits.length}/${req.length} مصطلحات. المصطلحات الناقصة: ${miss.join(", ")}.`
+              : "تضمنت المصطلحات المطلوبة — قارن تفاصيلك بالإجابة المرجعية."
+        };
+      })
+    : [];
 
   return {
     mode: "offline",
@@ -84,43 +124,60 @@ export function gradeOfflineFallback({ userText, requiredTerms = [], checkpoints
       : ["أحسنت ببذل جهد الاسترجاع الكتابي من ذاكرتك."],
     gaps: missTerms.length
       ? [`لم تذكر المصطلحات الإنجليزية التالية: ${missTerms.join(", ")}. راجعها وقارنها بالإجابة النموذجية.`]
-      : ["قارن تفاصيلك بنقاط التحقق أدناه للتأكد من دقة الفهم (أو فعّل Gemini API للتقييم الدقيق للمعنى)."],
+      : ["قارن تفاصيلك بالإجابة المرجعية أدناه للتأكد من دقة الفهم (أو فعّل Gemini API للتقييم الدقيق للمعنى)."],
     missingEnglishTerms: missTerms,
     followUpQuestion: missTerms.length
       ? `اشرح لنفسك في سطر واحد ما معنى ${missTerms[0]} ومتى نستخدمه؟`
       : "",
+    questionEvaluations,
     checkpoints
   };
 }
 
 export async function gradeActiveRecallWithAI({
   apiKey,
-  model = "gemini-4-hydrogen",
+  model = "gemini-3.5-flash-lite",
   clusterTitle,
   prompt,
   referenceAnswer,
   requiredTerms = [],
-  userAnswer
+  userAnswer,
+  qaPairs = null
 }) {
   if (!apiKey || !apiKey.trim()) {
-    return gradeOfflineFallback({ userText: userAnswer, requiredTerms });
+    return gradeOfflineFallback({ userText: userAnswer, requiredTerms, qaPairs });
   }
 
-  const chosenModel = ALLOWED_MODELS.has(model) ? model : "gemini-4-hydrogen";
+  const chosenModel = ALLOWED_MODELS.has(model) ? model : "gemini-3.5-flash-lite";
 
   const systemInstruction =
-    "You are a strict yet encouraging cognitive-science tutor evaluating a student's blank-page Active Recall (Feynman) explanation. " +
-    "The student may write in Arabic, English, or a mix. Evaluate conceptual accuracy against the Reference Answer and check whether the student recalled the key English exam terms. " +
-    "Respond ONLY with valid JSON matching the requested schema. Write strengths, gaps, and followUpQuestion in clear, concise Arabic while keeping technical terms in English.";
+    "You are a strict yet encouraging cognitive-science tutor evaluating a student's blank-page Active Recall (Feynman) answers. " +
+    "The student may write in Arabic, English, or a mix. Evaluate conceptual accuracy against each Reference Answer and check whether the student recalled the key English exam terms. " +
+    "When multiple numbered questions (qaPairs) are provided, populate questionEvaluations with one entry per question ID in order, and compute the overall score as their weighted average. " +
+    "Respond ONLY with valid JSON matching the requested schema. Write strengths, gaps, feedback, and followUpQuestion in clear, concise Arabic while keeping technical terms in English.";
 
-  const inputPrompt = [
-    `Topic: ${clusterTitle}`,
-    `Recall Prompt: ${prompt}`,
-    `Required English Exam Terms: ${requiredTerms.join(", ")}`,
-    `Reference Answer: ${referenceAnswer}`,
-    `---`,
-    `Student's Blank-Page Answer:\n${userAnswer}`
-  ].join("\n\n");
+  const inputPrompt = qaPairs?.length
+    ? [
+        `Topic: ${clusterTitle}`,
+        `Overall Required English Exam Terms: ${requiredTerms.join(", ")}`,
+        `Evaluate each of the student's ${qaPairs.length} Active Recall answers below:`,
+        ...qaPairs.map(
+          (p, i) =>
+            `--- Question ${i + 1} [id="${p.id}"] (${p.conceptTitle || ""}) ---\n` +
+            `Question: ${p.question}\n` +
+            `Required Terms: ${(p.requiredTerms || []).join(", ")}\n` +
+            `Reference Answer: ${p.referenceAnswer || ""}\n` +
+            `Student Answer:\n${p.answer || "(empty)"}`
+        )
+      ].join("\n\n")
+    : [
+        `Topic: ${clusterTitle}`,
+        `Recall Prompt: ${prompt}`,
+        `Required English Exam Terms: ${requiredTerms.join(", ")}`,
+        `Reference Answer: ${referenceAnswer}`,
+        `---`,
+        `Student's Blank-Page Answer:\n${userAnswer}`
+      ].join("\n\n");
 
   const fallbackOrder = [
     chosenModel,
@@ -175,7 +232,7 @@ export async function gradeActiveRecallWithAI({
   }
 
   if (lastError || !rawText) {
-    const fallback = gradeOfflineFallback({ userText: userAnswer, requiredTerms });
+    const fallback = gradeOfflineFallback({ userText: userAnswer, requiredTerms, qaPairs });
     return {
       ...fallback,
       mode: "fallback_error",
@@ -194,10 +251,11 @@ export async function gradeActiveRecallWithAI({
       strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
       gaps: Array.isArray(parsed.gaps) ? parsed.gaps : [],
       missingEnglishTerms: Array.isArray(parsed.missingEnglishTerms) ? parsed.missingEnglishTerms : [],
-      followUpQuestion: parsed.followUpQuestion || ""
+      followUpQuestion: parsed.followUpQuestion || "",
+      questionEvaluations: Array.isArray(parsed.questionEvaluations) ? parsed.questionEvaluations : []
     };
   } catch {
-    const fallback = gradeOfflineFallback({ userText: userAnswer, requiredTerms });
+    const fallback = gradeOfflineFallback({ userText: userAnswer, requiredTerms, qaPairs });
     return {
       ...fallback,
       mode: "fallback_error",

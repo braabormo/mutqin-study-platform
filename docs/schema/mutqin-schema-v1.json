@@ -55,9 +55,22 @@
           "examTraps": { "type": "array", "items": { "type": "string" } },
           "activeRecall": {
             "type": "object",
-            "required": ["prompt", "referenceAnswer"],
             "properties": {
               "prompt": { "type": "string" },
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "question"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "conceptTitle": { "type": "string" },
+                    "question": { "type": "string" },
+                    "requiredTerms": { "type": "array", "items": { "type": "string" } },
+                    "referenceAnswer": { "type": "string" }
+                  }
+                }
+              },
               "minWords": { "type": "integer" },
               "requiredTerms": { "type": "array", "items": { "type": "string" } },
               "referenceAnswer": { "type": "string" },

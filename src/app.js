@@ -49,7 +49,8 @@ let currentStudy = {
   quizFeedback: null,
   aiGrading: false,
   aiResult: null,
-  recallDraft: ""
+  recallDraft: "",
+  recallAnswers: {}
 };
 
 let srsState = { dueOnly: true, queue: [], index: 0, revealed: false };
@@ -336,7 +337,8 @@ function startCluster(clusterId) {
     quizFeedback: null,
     aiGrading: false,
     aiResult: null,
-    recallDraft: ""
+    recallDraft: "",
+    recallAnswers: {}
   };
 
   document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
@@ -629,23 +631,73 @@ function renderStageA(cl, container) {
   });
 }
 
-// --- STAGE B: BLANK-PAGE ACTIVE RECALL ---
+// --- STAGE B: BLANK-PAGE ACTIVE RECALL (SUPPORTS PER-CONCEPT QUESTIONS & SINGLE PROMPT) ---
 function renderStageB(cl, container) {
   const ar = cl.activeRecall;
+  const hasMulti = Array.isArray(ar.questions) && ar.questions.length > 0;
   const minWords = ar.minWords || 15;
+  const minWordsPerQ = 5;
   const cfg = getSettings();
   const res = currentStudy.aiResult;
+  const evalMap = new Map((res?.questionEvaluations || []).map((ev) => [ev.id, ev]));
+
+  const editorAreaHtml = hasMulti
+    ? `
+      <p class="muted-copy" style="margin-bottom:16px;">${escapeHtml(ar.prompt || "أجب من ذاكرتك على الأسئلة التالية التي تغطي كل مفهوم في المجموعة:")}</p>
+      <div class="recall-q-stack">
+        ${ar.questions
+          .map((rq, qi) => {
+            const val = currentStudy.recallAnswers[rq.id] || "";
+            const ev = evalMap.get(rq.id);
+            const evChipClass = ev ? (ev.status === "strong" ? "chip-ok" : ev.status === "partial" ? "chip-term" : "chip-err") : "";
+            return `
+              <div class="recall-q-card">
+                <div class="recall-q-head">
+                  <div class="recall-q-meta">
+                    <span class="concept-num">${pad2(qi + 1)}</span>
+                    ${rq.conceptTitle ? `<span class="recall-q-concept">${escapeHtml(rq.conceptTitle)}</span>` : ""}
+                  </div>
+                  ${ev ? `<span class="chip ${evChipClass} tabular">${ev.score}%</span>` : `<span class="chip tabular" id="rq-wc-${escapeHtml(rq.id)}">0 كلمة</span>`}
+                </div>
+                <div class="recall-q-text">${escapeHtml(rq.question)}</div>
+                <textarea class="recall-editor compact" data-rq-id="${escapeHtml(rq.id)}" placeholder="اكتب ما تتذكره هنا (عربي مع المصطلحات الإنجليزية أو إنجليزي)...">${escapeHtml(val)}</textarea>
+                ${
+                  ev
+                    ? `<div class="recall-q-eval ${ev.status}">
+                        <p>${escapeHtml(ev.feedback)}</p>
+                        ${rq.referenceAnswer ? `<div class="en-rule" style="margin-top:8px;"><strong>Reference:</strong> ${escapeHtml(rq.referenceAnswer)}</div>` : ""}
+                      </div>`
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+      <div class="word-meter">
+        <span id="recallWordMeter">الأسئلة المُجابة: 0 / ${ar.questions.length}</span>
+        <span id="recallLockBadge" class="chip">أجب على كل سؤال (5 كلمات على الأقل)</span>
+      </div>
+    `
+    : `
+      <div class="recall-prompt-box">${escapeHtml(ar.prompt)}</div>
+      <textarea id="recallTextarea" class="recall-editor" placeholder="اكتب شرحك من ذاكرتك بالعربية مع تضمين المصطلحات الإنجليزية الأساسية، أو بالإنجليزية مباشرة...">${escapeHtml(currentStudy.recallDraft)}</textarea>
+      <div class="word-meter">
+        <span id="recallWordMeter">الكلمات: 0 / ${minWords}</span>
+        <span id="recallLockBadge" class="chip">الحد الأدنى ${minWords} كلمة</span>
+      </div>
+    `;
 
   container.innerHTML = `
     <article class="sheet">
       <div class="sheet-header">
         <div>
           <span class="eyebrow-text">المرحلة B · الاسترجاع النشط على ورقة بيضاء</span>
-          <h2 class="sheet-title">اشرح أفكار المجموعة من ذاكرتك</h2>
+          <h2 class="sheet-title">${hasMulti ? "اختبر تذكّرك لكل مفهوم من ذاكرتك" : "اشرح أفكار المجموعة من ذاكرتك"}</h2>
           <p class="page-desc" style="margin-top:4px;">
             ${
               cfg.geminiApiKey
-                ? `مقيّم Gemini (${escapeHtml(cfg.geminiModel)}) مفعّل لتشخيص الفهم والمصطلحات الإنجليزية الناقصة.`
+                ? `مقيّم Gemini (${escapeHtml(cfg.geminiModel)}) مفعّل لتقييم كل إجابة وتحديد الفجوات والمصطلحات الإنجليزية الناقصة.`
                 : `يعمل الفاحص المحلي للمصطلحات الآن. يمكنك تفعيل تقييم Gemini الذكي من الإعدادات.`
             }
           </p>
@@ -656,43 +708,61 @@ function renderStageB(cl, container) {
         </button>
       </div>
 
-      <div class="recall-prompt-box">${escapeHtml(ar.prompt)}</div>
-
-      <textarea id="recallTextarea" class="recall-editor" placeholder="اكتب شرحك من ذاكرتك بالعربية مع تضمين المصطلحات الإنجليزية الأساسية، أو بالإنجليزية مباشرة...">${escapeHtml(currentStudy.recallDraft)}</textarea>
-
-      <div class="word-meter">
-        <span id="recallWordMeter">الكلمات: 0 / ${minWords}</span>
-        <span id="recallLockBadge" class="chip">الحد الأدنى ${minWords} كلمة</span>
-      </div>
+      ${editorAreaHtml}
 
       <div class="btn-group">
         <button id="gradeRecallBtn" class="btn btn-primary btn-lg" disabled>
           ${icon("sparkles", 15)}
-          <span>${currentStudy.aiGrading ? "جاري التقييم..." : cfg.geminiApiKey ? "تقييم الإجابة بـ Gemini AI" : "فحص المصطلحات وكشف النموذج"}</span>
+          <span>${currentStudy.aiGrading ? "جاري التقييم..." : cfg.geminiApiKey ? (hasMulti ? "تقييم جميع الإجابات بـ Gemini AI" : "تقييم الإجابة بـ Gemini AI") : "فحص المصطلحات وكشف النموذج"}</span>
         </button>
         ${!cfg.geminiApiKey ? `<button class="btn btn-secondary btn-sm" id="goSettingsForAiBtn">تفعيل Gemini AI</button>` : ""}
       </div>
 
-      ${res ? renderAiGradeResult(res, ar) : ""}
+      ${res ? renderAiGradeResult(res, ar, hasMulti) : ""}
     </article>
   `;
 
-  const ta = document.getElementById("recallTextarea");
   const btn = document.getElementById("gradeRecallBtn");
 
-  function updateCount() {
-    currentStudy.recallDraft = ta.value;
-    const words = ta.value.trim().split(/\s+/).filter(Boolean).length;
-    document.getElementById("recallWordMeter").textContent = `الكلمات: ${words} / ${minWords}`;
-    const ok = words >= minWords && !currentStudy.aiGrading;
-    btn.disabled = !ok;
-    const badge = document.getElementById("recallLockBadge");
-    badge.textContent = words >= minWords ? "جاهز للتقييم" : `المطلوب ${minWords} كلمة على الأقل`;
-    badge.className = words >= minWords ? "chip chip-ok" : "chip";
+  if (hasMulti) {
+    const textareas = Array.from(container.querySelectorAll("textarea[data-rq-id]"));
+    function updateMultiCount() {
+      let readyCount = 0;
+      textareas.forEach((ta) => {
+        const qid = ta.dataset.rqId;
+        currentStudy.recallAnswers[qid] = ta.value;
+        const wc = ta.value.trim().split(/\s+/).filter(Boolean).length;
+        const wcBadge = document.getElementById(`rq-wc-${qid}`);
+        if (wcBadge) {
+          wcBadge.textContent = `${wc} كلمة`;
+          wcBadge.className = wc >= minWordsPerQ ? "chip chip-ok tabular" : "chip tabular";
+        }
+        if (wc >= minWordsPerQ) readyCount += 1;
+      });
+      document.getElementById("recallWordMeter").textContent = `الأسئلة المُجابة: ${readyCount} / ${ar.questions.length}`;
+      const allReady = readyCount >= ar.questions.length && !currentStudy.aiGrading;
+      btn.disabled = !allReady;
+      const badge = document.getElementById("recallLockBadge");
+      badge.textContent = readyCount >= ar.questions.length ? "جاهز للتقييم" : `أكمل جميع الأسئلة (${minWordsPerQ} كلمات على الأقل لكل سؤال)`;
+      badge.className = readyCount >= ar.questions.length ? "chip chip-ok" : "chip";
+    }
+    textareas.forEach((ta) => ta.addEventListener("input", updateMultiCount));
+    updateMultiCount();
+  } else {
+    const ta = document.getElementById("recallTextarea");
+    function updateSingleCount() {
+      currentStudy.recallDraft = ta.value;
+      const words = ta.value.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById("recallWordMeter").textContent = `الكلمات: ${words} / ${minWords}`;
+      const ok = words >= minWords && !currentStudy.aiGrading;
+      btn.disabled = !ok;
+      const badge = document.getElementById("recallLockBadge");
+      badge.textContent = words >= minWords ? "جاهز للتقييم" : `المطلوب ${minWords} كلمة على الأقل`;
+      badge.className = words >= minWords ? "chip chip-ok" : "chip";
+    }
+    ta.addEventListener("input", updateSingleCount);
+    updateSingleCount();
   }
-
-  ta.addEventListener("input", updateCount);
-  updateCount();
 
   document.getElementById("backToStageABtn").addEventListener("click", () => {
     currentStudy.stage = 1;
@@ -704,7 +774,18 @@ function renderStageB(cl, container) {
   btn.addEventListener("click", async () => {
     currentStudy.aiGrading = true;
     btn.disabled = true;
-    btn.innerHTML = `<span>جاري تحليل إجابتك...</span>`;
+    btn.innerHTML = `<span>جاري تحليل إجاباتك...</span>`;
+
+    const qaPairs = hasMulti
+      ? ar.questions.map((rq) => ({
+          id: rq.id,
+          conceptTitle: rq.conceptTitle,
+          question: rq.question,
+          requiredTerms: rq.requiredTerms || [],
+          referenceAnswer: rq.referenceAnswer || "",
+          answer: currentStudy.recallAnswers[rq.id] || ""
+        }))
+      : null;
 
     const result = await gradeActiveRecallWithAI({
       apiKey: cfg.geminiApiKey,
@@ -713,7 +794,8 @@ function renderStageB(cl, container) {
       prompt: ar.prompt,
       referenceAnswer: ar.referenceAnswer,
       requiredTerms: ar.requiredTerms || [],
-      userAnswer: ta.value
+      userAnswer: hasMulti ? qaPairs.map((p) => p.answer).join("\n") : currentStudy.recallDraft,
+      qaPairs
     });
 
     currentStudy.aiGrading = false;
@@ -728,9 +810,12 @@ function renderStageB(cl, container) {
   document.getElementById("proceedStageCWeak")?.addEventListener("click", () => finishStageB(cl, false));
 }
 
-function renderAiGradeResult(res, ar) {
+function renderAiGradeResult(res, ar, hasMulti = false) {
   const reqTerms = ar.requiredTerms || [];
-  const lowerDraft = (currentStudy.recallDraft || "").toLowerCase();
+  const combinedText = hasMulti
+    ? Object.values(currentStudy.recallAnswers || {}).join(" ")
+    : currentStudy.recallDraft || "";
+  const lowerDraft = combinedText.toLowerCase();
   const scoreColor = res.score >= 80 ? "var(--ok-ink)" : res.score >= 60 ? "var(--term-ink)" : "var(--err-ink)";
 
   return `
@@ -774,10 +859,14 @@ function renderAiGradeResult(res, ar) {
 
       ${res.followUpQuestion ? `<div class="callout"><strong>سؤال متابعة لإغلاق الفجوة:</strong> ${escapeHtml(res.followUpQuestion)}</div>` : ""}
 
-      <div>
-        <div class="section-label">الإجابة المرجعية (English Reference)</div>
-        <div class="en-rule" style="line-height:1.65;">${escapeHtml(ar.referenceAnswer)}</div>
-      </div>
+      ${
+        !hasMulti
+          ? `<div>
+              <div class="section-label">الإجابة المرجعية (English Reference)</div>
+              <div class="en-rule" style="line-height:1.65;">${escapeHtml(ar.referenceAnswer)}</div>
+            </div>`
+          : ""
+      }
 
       <div class="btn-group">
         <button class="btn btn-primary" id="proceedStageCStrong">
