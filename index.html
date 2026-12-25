@@ -281,6 +281,11 @@
         <button class="icon-btn" id="closeImportModalBtn" aria-label="إغلاق"></button>
       </div>
       <div class="modal-body">
+        <div class="modal-section" id="libraryCatalogSection" style="display:none;">
+          <div class="section-label">مكتبة المناهج الجاهزة (تحميل فوري)</div>
+          <div id="libraryCatalogList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
         <div class="modal-section">
           <div class="section-label">1. توليد ملف المنهج عبر أي ذكاء اصطناعي</div>
           <p class="muted-copy">انسخ الأمر القياسي وأرسله مع ملف الـ PDF أو السلايدات إلى Gemini أو Claude أو ChatGPT، ثم الصق ملف الـ JSON الناتج أدناه.</p>

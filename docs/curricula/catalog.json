@@ -1,0 +1,16 @@
+[
+  {
+    "id": "kaust-2026-day1-theory",
+    "title": "KAUST Academy 2026 — Day 1: ML Foundations (Theory)",
+    "subtitle": "7 مجموعات · 24 مفهوماً · 35 سؤالاً إنجليزياً · 34 بطاقة SM-2 · 9 محاكيات تفاعلية",
+    "path": "./curricula/kaust-2026-day1-theory.json",
+    "default": true
+  },
+  {
+    "id": "mutqin-demo-guide",
+    "title": "دليل سريع: كيف تستخدم مُتقِن (Demo)",
+    "subtitle": "مجموعة تجريبية واحدة (دقيقتان)",
+    "path": "./curricula/demo-onboarding.json",
+    "default": false
+  }
+]

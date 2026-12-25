@@ -104,14 +104,21 @@ export async function boot() {
 
   if (getCurricula().length === 0) {
     try {
-      const res = await fetch("./curricula/demo-onboarding.json");
+      const catRes = await fetch("./curricula/catalog.json");
+      let defaultPath = "./curricula/demo-onboarding.json";
+      if (catRes.ok) {
+        const cat = await catRes.json();
+        const def = Array.isArray(cat) ? cat.find((x) => x.default) || cat[0] : null;
+        if (def?.path) defaultPath = def.path;
+      }
+      const res = await fetch(defaultPath);
       if (res.ok) {
-        const demo = await res.json();
-        const check = validateCurriculum(demo);
+        const currData = await res.json();
+        const check = validateCurriculum(currData);
         if (check.valid) upsertCurriculum(check.normalized, { setActive: true, skipCloud: true });
       }
     } catch {
-      // Offline or missing demo asset — user can import JSON directly
+      // Offline or missing catalog asset — user can import JSON directly
     }
   }
 
@@ -1643,8 +1650,61 @@ function bindGlobalEvents() {
 
   // Import Modal
   const closeImport = () => document.getElementById("importModal").classList.remove("open");
+  async function loadLibraryCatalog() {
+    const sec = document.getElementById("libraryCatalogSection");
+    const listEl = document.getElementById("libraryCatalogList");
+    if (!sec || !listEl) return;
+    try {
+      const res = await fetch("./curricula/catalog.json");
+      if (!res.ok) return;
+      const items = await res.json();
+      if (!Array.isArray(items) || !items.length) return;
+      const installedIds = new Set(getCurricula().map((c) => c.id));
+      sec.style.display = "flex";
+      listEl.innerHTML = items
+        .map(
+          (item) => `
+          <div class="manage-row">
+            <div>
+              <strong>${escapeHtml(item.title)}</strong>
+              <div class="manage-row-meta">${escapeHtml(item.subtitle || "")}</div>
+            </div>
+            <button class="btn ${installedIds.has(item.id) ? "btn-secondary" : "btn-primary"} btn-xs" data-load-catalog="${escapeHtml(item.path)}">
+              ${installedIds.has(item.id) ? "تحديث" : "تحميل"}
+            </button>
+          </div>`
+        )
+        .join("");
+
+      listEl.querySelectorAll("button[data-load-catalog]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          btn.textContent = "جاري التحميل...";
+          try {
+            const r = await fetch(btn.dataset.loadCatalog);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const parsed = await r.json();
+            const check = validateCurriculum(parsed);
+            if (!check.valid) throw new Error(check.errors.join(" | "));
+            upsertCurriculum(check.normalized, { setActive: true });
+            renderCurriculumSelect();
+            closeImport();
+            switchView("dashboard");
+          } catch (err) {
+            document.getElementById("importErrorMsg").textContent = `تعذّر التحميل: ${err.message}`;
+            btn.disabled = false;
+            btn.textContent = "تحميل";
+          }
+        });
+      });
+    } catch {
+      sec.style.display = "none";
+    }
+  }
+
   document.getElementById("openImportModalBtn").addEventListener("click", () => {
     document.getElementById("importErrorMsg").textContent = "";
+    loadLibraryCatalog();
     document.getElementById("importModal").classList.add("open");
   });
   document.getElementById("closeImportModalBtn").addEventListener("click", closeImport);

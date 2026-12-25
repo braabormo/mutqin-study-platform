@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Google Identity Services for optional Google Drive Sync -->
   <script async defer src="https://accounts.google.com/gsi/client"></script>
-  <script type="module" crossorigin src="./assets/index-DZu8p_-P.js"></script>
+  <script type="module" crossorigin src="./assets/index-Bmxe4XbS.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-QlPYnce9.css">
 </head>
 <body>
@@ -283,6 +283,11 @@
         <button class="icon-btn" id="closeImportModalBtn" aria-label="إغلاق"></button>
       </div>
       <div class="modal-body">
+        <div class="modal-section" id="libraryCatalogSection" style="display:none;">
+          <div class="section-label">مكتبة المناهج الجاهزة (تحميل فوري)</div>
+          <div id="libraryCatalogList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
         <div class="modal-section">
           <div class="section-label">1. توليد ملف المنهج عبر أي ذكاء اصطناعي</div>
           <p class="muted-copy">انسخ الأمر القياسي وأرسله مع ملف الـ PDF أو السلايدات إلى Gemini أو Claude أو ChatGPT، ثم الصق ملف الـ JSON الناتج أدناه.</p>

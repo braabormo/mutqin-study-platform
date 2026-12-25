@@ -1,0 +1,2003 @@
+{
+  "schemaVersion": "1.0",
+  "id": "kaust-2026-day1-theory",
+  "title": "KAUST Academy 2026 — Day 1: Machine Learning Foundations (Theory)",
+  "shortTitle": "KAUST Day 1: ML Foundations",
+  "examLanguage": "en",
+  "explanationLanguage": "ar",
+  "description": "المنهج النظري الكامل لليوم الأول في أكاديمية كاوست (Stage 2 — 69 سلايد + 7 صفحات ملاحظات المحاضر، دون اللابات): إطار تعلم الآلة، الأعمدة الثلاثة وحلقة Gradient Descent، مشاكل البيانات، التعميم ومنحنيات الخسارة، استراتيجيات التقسيم (Stratified K-Fold)، المقاييس وخطوط الأساس، ومعالجة Overfitting وتجهيز البيانات.",
+  "alertNote": "تصحيح خطأين في ملف الملخص (Day 1 Summary.pdf): (1) في صفحة 4 تحت Underfitting كُتب خطأً 'Train error and test error low' — الصحيح من السلايدات الرسمية (Slides 28 & 63) أن كليهما مرتفع (Train HIGH, Val HIGH). (2) في صفحة 3 تكرر عنوان '1- hypothesis' مكان العمود الثالث، والصحيح هو '3- The Optimizer'.",
+  "clusters": [
+    {
+      "id": "d1-c1",
+      "number": 1,
+      "title": "ما هو تعلم الآلة؟ أنواع البيانات وأنواع التعلّم",
+      "enTitle": "What is Machine Learning? Data Types & Learning Paradigms",
+      "bigPicture": "هذه المجموعة تبني الخريطة الذهنية الأولى لمقرر كاوست: كيف يختلف تعلم الآلة عن البرمجة التقليدية، ما الفرق بين البيانات المنظمة وغير المنظمة، وكيف نصنّف أي مسألة واقعية إلى Supervised أو Unsupervised أو Reinforcement Learning.",
+      "estimatedMinutes": 16,
+      "concepts": [
+        {
+          "id": "d1-c1-k1",
+          "title": "البرمجة التقليدية مقابل تعلم الآلة",
+          "enTerm": "Traditional Programming vs. Machine Learning",
+          "tag": "Slide 4",
+          "story": "تخيّل أنك تريد كتابة برنامج يكشف رسائل الاحتيال (Spam). في البرمجة التقليدية تجلس وتكتب مئات شروط if يدوياً: إذا وجدت كلمة 'ربحت' أو 'مجاني' احذفها — لكن المحتال يغيّر الكلمة فيفشل البرنامج. في تعلم الآلة نعكس المعادلة تماماً: نعطي الحاسوب آلاف الرسائل مع إجاباتها (Spam / Not Spam)، وهو يكتشف القواعد بنفسه دون أن نبرمجها له صراحةً.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Approach", "Core Equation (Memorize)", "كيف يعمل عملياً بالعربي"],
+              "rows": [
+                ["Traditional Programming", "Rules + Data = Answers", "الإنسان يكتب القواعد (Write rules) يدوياً، والبرنامج يطبّقها على البيانات ليُخرج الإجابات."],
+                ["Machine Learning", "Data + Answers = Rules", "نُدخل البيانات مع الإجابات لخوارزمية التدريب، فتستنتج القواعد (النموذج) تلقائياً دون برمجة صريحة."]
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Machine Learning Definition",
+                  "enSub": "Learn (using data) without being explicitly programmed",
+                  "ar": "التعريف الرسمي في السلايد: منح الحاسوب القدرة على التعلّم باستخدام البيانات دون برمجته بشكل صريح."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Which equation accurately summarizes the Machine Learning paradigm compared to traditional programming?",
+            "options": [
+              "Rules + Data = Answers",
+              "Data + Answers = Rules",
+              "Rules + Answers = Data",
+              "Algorithms + Hardware = Data"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Traditional: Rules + Data = Answers | Machine Learning: Data + Answers = Rules.",
+            "arExplanation": "في البرمجة التقليدية تكتب القواعد بنفسك لتنتج الإجابات، أما في تعلم الآلة فتقدّم البيانات والإجابات ليقوم النموذج باستنتاج القواعد تلقائياً."
+          }
+        },
+        {
+          "id": "d1-c1-k2",
+          "title": "أنواع البيانات: المنظمة مقابل غير المنظمة",
+          "enTerm": "Structured vs. Unstructured Data",
+          "tag": "Slide 5",
+          "story": "فكّر في جدول Excel لأسعار المنازل: كل صف يمثل منزلاً (Sample) وكل عمود يمثل خاصية مثل المساحة أو عدد الغرف (Feature) — هذه بيانات منظمة يسهل على الحاسوب قراءتها. أما صورة أشعة طبية أو مقطع صوتي أو تغريدة فهي بيانات خام غير مقسّمة إلى صفوف وأعمدة ثابتة، وتُسمى بيانات غير منظمة.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Data Type", "Examples & Structure", "أي تقنية تتفوق عليها؟ (قاعدة اختبار)"],
+              "rows": [
+                ["Structured Data", "Tabular Data (Spreadsheets, SQL: Columns = Features, Rows = Samples) & Time-Series Data (Stocks, Weather, IoT sensors indexed by time)", "Machine Learning excels at Structured Data (تعلّم الآلة التقليدي يتفوق هنا)."],
+                ["Unstructured Data", "Text/NLP (Emails, Tweets, Documents), Images & Video/CV (Medical imaging, Surveillance, Face ID), Audio (Voice commands, Music)", "Deep Learning dominates Unstructured Data (التعلم العميق يسيطر هنا)."]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "In Tabular (Structured) Data, what do Columns and Rows represent respectively, and which approach generally dominates Unstructured Data?",
+            "options": [
+              "Columns = Samples, Rows = Features; Traditional ML dominates Unstructured Data",
+              "Columns = Features, Rows = Samples; Deep Learning dominates Unstructured Data",
+              "Columns = Labels only, Rows = Time steps; Traditional ML dominates Unstructured Data",
+              "Columns = Features, Rows = Samples; Traditional ML dominates Unstructured Data"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Tabular: Columns = Features, Rows = Samples. ML excels at Structured; Deep Learning dominates Unstructured.",
+            "arExplanation": "الأعمدة هي الخصائص (Features) والصفوف هي العينات (Samples). وتنص ملاحظة السلايد 5 صراحةً على تفوق ML في البيانات المنظمة وهيمنة Deep Learning على غير المنظمة."
+          }
+        },
+        {
+          "id": "d1-c1-k3",
+          "title": "الأنواع الثلاثة لتعلّم الآلة (مقارنة Classification و Clustering)",
+          "enTerm": "Supervised, Unsupervised & Reinforcement Learning",
+          "tag": "Slides 6–8 + Notes p.8",
+          "story": "تخيّل ثلاثة طرق لتعليم طفل: (1) تعطيه بطاقات صور مكتوب خلفها 'قطة' أو 'كلب' (Supervised — توجد إجابات Labels). (2) تعطيه 5 صور بلا أسماء وتطلب منه وضع المتشابه معاً، فيضع {1,3,4} في دائرة و{2,5} في دائرة دون أن يعرف اسمها (Unsupervised — Clustering بلا Labels). (3) تتركه يلعب الشطرنج فيكسب نقاطاً عند الحركات الصحيحة ويخسر عند الخاطئة ليعظّم مجموع المكافآت (Reinforcement Learning).",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Paradigm", "Input & Goal", "Subtypes & KAUST Exam Examples"],
+              "rows": [
+                ["Supervised Learning", "Input X + Target Labels y. Goal: learn mapping f(x) ≈ y", "A. Regression: continuous values (e.g., Price). B. Classification: discrete categories/labels (e.g., Spam, Cat vs Dog)."],
+                ["Unsupervised Learning", "Input X ONLY (No labels). Goal: discover hidden structures/patterns", "A. Clustering (Grouping): customer segmentation, grouping unlabeled images {1,3,4} & {2,5}. B. Dimensionality Reduction: reduce features (100D → 2D visualization, PC1, Face recognition)."],
+                ["Reinforcement Learning", "Trial & error: Agent takes Action (A_t) in Environment → gets State (S_t) & Reward (R_t) to maximize cumulative reward over time", "Chess engines (AlphaZero), Robot navigation, Stock trading bots, LLMs Preference Finetuning (RLHF)."]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "تطبيق تفاعلي: صنّف المسألة إلى نوع التعلّم الصحيح",
+              "config": {
+                "instruction": "اقرأ كل سيناريو وحدد النوع الأدق كما يأتي في اختبار كاوست:",
+                "choices": ["Regression", "Classification", "Clustering", "Dim. Reduction", "Reinforcement Learning"],
+                "items": [
+                  {
+                    "text": "Predict exact house price in dollars from size and location (with historical prices).",
+                    "answer": "Regression",
+                    "why": "توجد إجابات (Supervised) والقيمة المطلوبة رقم مستمر (Continuous value)."
+                  },
+                  {
+                    "text": "Group 10,000 bank customers into segments with NO pre-existing segment labels.",
+                    "answer": "Clustering",
+                    "why": "لا توجد Labels، والهدف تجميع المتشابهات (Unsupervised → Clustering)."
+                  },
+                  {
+                    "text": "Compress 100 facial features down to 2 principal axes (PC1, PC2) for visualization.",
+                    "answer": "Dim. Reduction",
+                    "why": "تقليل الأبعاد من 100D إلى 2D بدون Labels هو Dimensionality Reduction."
+                  },
+                  {
+                    "text": "Train a robot or fine-tune an LLM using rewards and penalties (RLHF) to maximize total score.",
+                    "answer": "Reinforcement Learning",
+                    "why": "وكيل يتفاعل مع بيئة عبر مكافآت وعقوبات لتعظيم المكافأة التراكمية (RL)."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "You have 5 unlabeled animal photos and an algorithm groups photos {1, 3, 4} together and {2, 5} together based on visual similarity without knowing the words 'cat' or 'dog'. What task is this?",
+            "options": [
+              "Supervised Classification",
+              "Supervised Regression",
+              "Unsupervised Clustering",
+              "Reinforcement Learning"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "With labels = Classification (Supervised); No labels = Clustering (Unsupervised).",
+            "arExplanation": "هذا مثال السبورة الذي رسمه المحاضر خصيصاً (ص8): وجود أسماء (cat/dog) يعني Classification، أما التجميع بدون Labels فيعني Clustering."
+          }
+        }
+      ],
+      "examTraps": [
+        "لا تخلط بين Classification و Clustering: كلاهما يوزّع البيانات إلى فئات، لكن الفارق الحاسم هو وجود Labels مسبقاً (Classification = Supervised) مقابل عدم وجود Labels (Clustering = Unsupervised).",
+        "تذكّر أن RLHF (تحسين نماذج اللغة بتفضيلات البشر) هو مثال صريح في السلايد 8 على Reinforcement Learning وليس Supervised Learning.",
+        "Time-Series Data (مثل أسعار الأسهم وحساسات IoT) تُصنّف ضمن Structured Data وليست Unstructured."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الثلاثة التالية التي تغطي كل مفاهيم المجموعة الأولى:",
+        "questions": [
+          {
+            "id": "d1-c1-rq1",
+            "conceptTitle": "Traditional vs. Machine Learning",
+            "question": "ما الفرق الجوهري بين البرمجة التقليدية وتعلم الآلة من حيث المعادلة (Rules, Data, Answers)؟",
+            "requiredTerms": ["Rules", "Data", "Answers", "explicitly programmed"],
+            "referenceAnswer": "In traditional programming, humans provide Rules + Data to get Answers. In Machine Learning, computers learn without being explicitly programmed by taking Data + Answers to automatically discover the Rules."
+          },
+          {
+            "id": "d1-c1-rq2",
+            "conceptTitle": "Structured vs. Unstructured Data",
+            "question": "قارن بين Structured Data و Unstructured Data مع مثالين لكل نوع، وأيّ منهما يتفوق فيه ML وأيّهما يهيمن عليه Deep Learning؟",
+            "requiredTerms": ["Structured", "Unstructured", "Features", "Samples", "Deep Learning"],
+            "referenceAnswer": "Structured data is organized in rows (Samples) and columns (Features), including Tabular data and Time-Series data, where traditional Machine Learning excels. Unstructured data includes complex formats like Text (NLP), Images/Video (CV), and Audio, where Deep Learning dominates."
+          },
+          {
+            "id": "d1-c1-rq3",
+            "conceptTitle": "Types of ML (Supervised / Unsupervised / RL)",
+            "question": "ما الفرق بين Supervised (Regression vs Classification) و Unsupervised (Clustering vs Dimensionality Reduction) و Reinforcement Learning؟",
+            "requiredTerms": ["Supervised", "Regression", "Classification", "Unsupervised", "Clustering", "Reinforcement Learning", "Reward"],
+            "referenceAnswer": "Supervised learning uses labeled data (X, y) for Regression (continuous values) or Classification (discrete labels). Unsupervised learning uses unlabeled data X for Clustering (grouping similar items) or Dimensionality Reduction (reducing features e.g. 100D to 2D). Reinforcement Learning has an Agent taking Actions in an Environment to maximize cumulative Reward over time (e.g., AlphaZero, RLHF)."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d1-c1-q1",
+          "question": "A hospital stores patient records in an SQL table (Age, Blood Pressure, Cholesterol) and also collects MRI brain scans. According to Day 1 slides, which pairing is correct?",
+          "options": [
+            "SQL table is Structured (ML excels); MRI scans are Unstructured (Deep Learning dominates)",
+            "Both SQL table and MRI scans are Structured Data",
+            "SQL table is Unstructured; MRI scans are Time-Series Data",
+            "Traditional ML dominates MRI scans while Deep Learning is only for SQL tables"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "SQL/Tabular = Structured (ML excels); Medical Imaging = Unstructured (DL dominates).",
+          "arExplanation": "قواعد بيانات SQL بيانات جدوليّة منظمة يتفوق فيها ML، بينما صور الرنين المغناطيسي (Medical imaging) بيانات غير منظمة يهيمن عليها Deep Learning."
+        },
+        {
+          "id": "d1-c1-q2",
+          "question": "Weather sensor readings recorded every minute over a year are classified as which type of data?",
+          "options": [
+            "Unstructured Audio Data",
+            "Structured Time-Series Data",
+            "Unstructured Tabular Data",
+            "Reinforcement State Data"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Time-Series Data (stocks, weather, IoT sensors) is a subtype of Structured Data.",
+          "arExplanation": "في السلايد 5، تندرج Time-Series Data (مثل الطقس والأسهم وحساسات IoT) تحت Structured Data لأنها مفهرسة بالزمن ومنظمة."
+        },
+        {
+          "id": "d1-c1-q3",
+          "question": "Which of the following is an example of Supervised Learning — Classification?",
+          "options": [
+            "Predicting tomorrow's exact temperature in Celsius",
+            "Grouping website visitors into behavioral clusters without labels",
+            "Classifying incoming emails as 'Spam' or 'Not Spam' using labeled past emails",
+            "Training a chess agent via win/loss rewards"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Classification predicts discrete categories/labels using labeled training data.",
+          "arExplanation": "تصنيف البريد إلى Spam أو Not Spam يتنبأ بفئات منفصلة (discrete categories) اعتماداً على بيانات مُعنونة سابقاً."
+        },
+        {
+          "id": "d1-c1-q4",
+          "question": "Reducing a dataset from 100 features (100D) down to 2 features (2D) for visualization without using target labels is called:",
+          "options": [
+            "Regression",
+            "Dimensionality Reduction (Unsupervised Learning)",
+            "Classification",
+            "Reinforcement Learning"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Dimensionality Reduction is Unsupervised Learning (e.g., 100D → 2D, PC1).",
+          "arExplanation": "تقليل عدد الخصائص بدون Labels هو Dimensionality Reduction ويتبع Unsupervised Learning (Slide 7)."
+        },
+        {
+          "id": "d1-c1-q5",
+          "question": "In Reinforcement Learning, what feedback does the Environment send back to the Agent after an Action A_t?",
+          "options": [
+            "The exact ground-truth label y and loss gradient",
+            "A new State (S_t) and a Reward (R_t)",
+            "A reduced 2D feature vector PC1",
+            "A table of SQL rows and columns"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "RL loop: Agent → Action (A_t) → Environment → State (S_t), Reward (R_t).",
+          "arExplanation": "في حلقة التعلّم المعزّز (Slide 8)، ينفّذ الوكيل فعلاً A_t فتُرجع البيئة الحالة الجديدة S_t والمكافأة أو العقوبة R_t."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c1-1",
+          "front": "Traditional Programming vs. Machine Learning (core formulas)?",
+          "back": "Traditional: Rules + Data = Answers\nMachine Learning: Data + Answers = Rules",
+          "arHint": "البرمجة التقليدية تكتب القواعد؛ تعلم الآلة يستنتج القواعد من البيانات والإجابات."
+        },
+        {
+          "id": "fc-d1-c1-2",
+          "front": "Which paradigm excels at Structured Data vs. Unstructured Data?",
+          "back": "Machine Learning excels at Structured Data (Tabular, Time-Series).\nDeep Learning dominates Unstructured Data (Text/NLP, Images/CV, Audio).",
+          "arHint": "ML للمنظمة (جداول وزمن)، وDL لغير المنظمة (نصوص وصور وصوت)."
+        },
+        {
+          "id": "fc-d1-c1-3",
+          "front": "Supervised Learning: Regression vs. Classification?",
+          "back": "Both use input X and target labels y to learn f(x) ≈ y.\nRegression → continuous values (e.g., Price).\nClassification → discrete categories (e.g., Spam).",
+          "arHint": "الفرق في نوع المخرج y: رقم متصل (Regression) أم فئة محددة (Classification)."
+        },
+        {
+          "id": "fc-d1-c1-4",
+          "front": "Unsupervised Learning: Two main tasks & difference from Classification?",
+          "back": "No labels (X only):\n1) Clustering (grouping similar examples)\n2) Dimensionality Reduction (e.g., 100D → 2D).\nUnlike Classification, Clustering has NO ground-truth labels.",
+          "arHint": "بدون Labels: تجميع المتشابهات (Clustering) أو تقليل الأبعاد (Dimensionality Reduction)."
+        },
+        {
+          "id": "fc-d1-c1-5",
+          "front": "Define Reinforcement Learning and give 4 slide examples.",
+          "back": "Trial-and-error: Agent takes Actions (A_t) in Environment, receives State (S_t) & Reward (R_t) to maximize cumulative reward.\nExamples: AlphaZero (Chess), Robot navigation, Stock trading bots, LLM RLHF.",
+          "arHint": "تعلّم بالتجربة والخطأ لتعظيم المكافأة التراكمية (بما فيها RLHF لنماذج اللغة)."
+        }
+      ]
+    },
+    {
+      "id": "d1-c2",
+      "number": 2,
+      "title": "الأعمدة الثلاثة للتعلّم وحلقة Gradient Descent",
+      "enTitle": "The Three Pillars of Learning & Gradient Descent Loop",
+      "bigPicture": "أي خوارزمية تعلّم مُشرَف في العالم (من الانحدار الخطي حتى الشبكات العصبية العميقة) مبنية على ثلاثة أعمدة فقط: النموذج الذي يتوقع (Hypothesis)، الناقد الذي يقيس الخطأ (Loss Function)، والمعلّم الذي يُعدّل الأوزان (Optimizer). هنا تفهمها من الصفر وتجرّبها بيدك.",
+      "estimatedMinutes": 20,
+      "concepts": [
+        {
+          "id": "d1-c2-k1",
+          "title": "العمود الأول: الفرضية أو النموذج (The Hypothesis)",
+          "enTerm": "The Hypothesis (Model) & Parameters (w, b, θ)",
+          "tag": "Slides 9–10",
+          "story": "تخيّل أنك تشتري شقة وتريد معادلة سريعة لتقدير سعرها من مساحتها x. تقترح قاعدة: السعر المتوقع = (سعر المتر w × المساحة x) + رسوم ثابتة b. هذه المعادلة هي الـ Hypothesis! والأرقمان (w, b) هما الـ Parameters (أو الأوزان Weights): في البداية نختارها عشوائياً، وعندما نُعدّلها لتناسب البيانات نقول إن النموذج «تدرّب» (Trained).",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\hat{y} = f_\\theta(x) \\quad\\text{e.g.}\\quad \\hat{y} = wx + b",
+              "symbols": [
+                { "sym": "x", "name": "Input / Feature", "ar": "المُدخل (مثل مساحة المنزل)" },
+                { "sym": "\\hat{y}", "name": "Prediction (y-hat)", "ar": "التوقع الذي يخرجه النموذج" },
+                { "sym": "w, b \\;(\\text{or } \\theta)", "name": "Parameters / Weights", "ar": "المعاملات القابلة للتحديث أثناء التدريب لتحديد سلوك النموذج" }
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Linear Models (Simple)",
+                  "enSub": "ŷ = wx + b (Linear Reg, Logistic Reg, SVM)",
+                  "ar": "نماذج خطية بسيطة — أضاف المحاضر بخط يده Logistic Regression و SVM كمثالين بجانب Linear Regression."
+                },
+                {
+                  "en": "Decision Tree (Non-linear)",
+                  "enSub": "ŷ = tree(x)",
+                  "ar": "شجرة قرارات تقسّم البيانات بسلسلة أسئلة متفرعة (غير خطية)."
+                },
+                {
+                  "en": "Neural Network (Complex Non-linear)",
+                  "enSub": "ŷ = σ(W₂ σ(W₁ x))",
+                  "ar": "طبقات أوزان متتالية مع دوال تنشيط غير خطية σ لالتقاط أنماط شديدة التعقيد."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What does it mean to say a Machine Learning model (Hypothesis) has been 'trained'?",
+            "options": [
+              "Its input features x were manually rewritten into if-else rules",
+              "Its internal parameters (weights θ) have been updated to fit the data",
+              "Its test dataset was copied into memory",
+              "Its loss function was replaced with Accuracy"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Hypothesis ŷ = f(x) contains parameters (weights); a model is 'trained' when parameters are updated to fit data.",
+            "arExplanation": "النموذج يتدرّب عندما تُحدَّث معاملاته الداخلية (Parameters / Weights) لتتوافق توقعاته مع البيانات (Slide 10)."
+          }
+        },
+        {
+          "id": "d1-c2-k2",
+          "title": "العمود الثاني: دالة الخسارة — الناقد (The Loss Function)",
+          "enTerm": "The Loss Function (The Critic) J(θ)",
+          "tag": "Slide 11 + Notes p.13",
+          "story": "بعد أن يتوقع النموذج سعر الشقة ŷ، كيف نعرف هل توقعه ممتاز أم كارثي؟ نحتاج «ناقداً رياضياً» يقيس المسافة بين السعر الحقيقي y وتوقع النموذج ŷ ويجمع هذه الأخطاء في رقم واحد اسمه Loss J(θ). كلما صغر هذا الرقم كان النموذج أفضل — وبشرط حاسم: يجب أن تكون دالة الخسارة قابلة للاشتقاق (Differentiable) حتى نتمكن من حساب اتجاه التحسين.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\text{MSE} = \\frac{1}{N} \\sum_{i=1}^{N} (y_i - \\hat{y}_i)^2",
+              "symbols": [
+                { "sym": "J(\\theta)", "name": "Loss / Cost Function", "ar": "دالة قابلة للاشتقاق تقيس تكلفة أخطاء النموذج (هدفنا تصغيرها)" },
+                { "sym": "y_i - \\hat{y}_i", "name": "Error / Residual", "ar": "الفرق (المسافة الحمراء) بين القيمة الحقيقية والتوقع" },
+                { "sym": "N", "name": "Number of Samples", "ar": "عدد الأمثلة في مجموعة التدريب" }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": ["Task Type", "Common Loss Function", "متى نستخدمها؟"],
+              "rows": [
+                ["Regression Tasks", "Mean Squared Error (MSE)", "للتنبؤ بالأرقام المستمرة (مجموع مربعات المسافات الحمراء)."],
+                ["Classification Tasks", "Cross-Entropy Loss (Logloss)", "لتصنيف الفئات (تقيس بُعد احتمالات النموذج عن الفئة الصحيحة)."]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Which pair correctly matches the two common Loss Functions from Slide 11 to their tasks, and what mathematical property MUST a Loss Function have?",
+            "options": [
+              "MSE for Classification, Cross-Entropy for Regression; must be discrete",
+              "MSE for Regression, Cross-Entropy (Logloss) for Classification; must be differentiable",
+              "Accuracy for Classification, MAE for Regression; must be non-differentiable",
+              "F1-Score for Classification, RMSE for Regression; must be linear"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Loss J(θ) must be differentiable. Regression → MSE; Classification → Cross-Entropy (Logloss). Lower loss = Better model.",
+            "arExplanation": "دالة الخسارة يجب أن تكون قابلة للاشتقاق (Differentiable)، وأشهرها MSE للانحدار و Cross-Entropy (Logloss) للتصنيف."
+          }
+        },
+        {
+          "id": "d1-c2-k3",
+          "title": "العمود الثالث: المُحسِّن — المعلّم (Closed-Form vs. Gradient Descent)",
+          "enTerm": "The Optimizer & Gradient Descent",
+          "tag": "Slides 12–13",
+          "story": "تخيّل نفسك واقفاً على منحدر جبل وسط ضباب كثيف وتريد الوصول إلى أخفض نقطة في الوادي (أقل Loss). الحل المباشر (Closed-Form) يشبه امتلاك خريطة فورية تحل معادلة الميل=صفر وتضعك في القاع فوراً — لكنه مستحيل للشبكات العصبية المعقدة! أما Gradient Descent فيشبه تحسّس ميل الأرض بقدمك (Gradient) وأخذ خطوة بحجم α عكس اتجاه الصعود، ثم التكرار حتى تصل للقاع.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Optimizer Method", "Pros (+)", "Cons (−) & Usage"],
+              "rows": [
+                ["Closed-Form Solution (∂J/∂θ = 0)", "Finds exact solution θ* instantly", "Only works for simple problems; IMPOSSIBLE for Neural Networks."],
+                ["Gradient Descent (Iterative)", "Works for ANY model; Universal for ML & Deep Learning", "Requires many iterations; depends on step size (Learning Rate α)."]
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "\\theta_{t+1} = \\theta_t - \\alpha \\nabla J(\\theta_t) \\quad\\text{where}\\quad \\nabla J(\\theta_t) = \\frac{\\partial J}{\\partial \\theta}",
+              "symbols": [
+                { "sym": "\\theta_t", "name": "Current Parameters", "ar": "قيم الأوزان الحالية في الخطوة t" },
+                { "sym": "\\alpha \\;(\\text{or } \\eta)", "name": "Learning Rate (Step Size)", "ar": "حجم الخطوة في كل تحديث (أمثلة المحاضر: 0.01 أو 0.001)" },
+                { "sym": "\\nabla J(\\theta_t)", "name": "Gradient (Slope)", "ar": "المشتقة التي تشير لاتجاه صعود الخسارة — لذلك نطرحها (−) لنهبط!" },
+                { "sym": "\\theta_{t+1}", "name": "Updated Parameters", "ar": "الأوزان الجديدة الأفضل؛ نتوقف عند التقارب (∇J ≈ 0)" }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "lineFitter",
+              "heading": "مختبر تفاعلي: جرّب الـ Hypothesis و الـ Loss و الـ Gradient Descent بيدك",
+              "config": {
+                "xLabel": "Size (x)",
+                "yLabel": "Price (y)"
+              }
+            },
+            {
+              "type": "widget",
+              "widgetType": "lrSim",
+              "heading": "محاكي معدل التعلّم (Learning Rate α): بطيء vs مثالي vs منفجر",
+              "config": {}
+            }
+          ],
+          "microCheck": {
+            "question": "In the Gradient Descent update rule θ_{t+1} = θ_t − α∇J(θ_t), why is there a MINUS sign (−) before α∇J(θ_t)?",
+            "options": [
+              "Because the gradient points uphill (increasing loss), so moving opposite to it reduces loss",
+              "Because weights θ must always become negative numbers",
+              "Because learning rate α is always negative",
+              "Because subtraction makes Closed-Form equations work on neural networks"
+            ],
+            "correctIndex": 0,
+            "enTakeaway": "Move OPPOSITE to the gradient (−α∇J) to descend toward minimum loss θ*.",
+            "arExplanation": "المشتقة (Gradient) تشير دائماً لاتجاه زيادة الخسارة (صعوداً)، ولأننا نريد تقليل الخسارة نتحرك في الاتجاه المعاكس بإشارة الطرح."
+          }
+        },
+        {
+          "id": "d1-c2-k4",
+          "title": "حلقة التعلّم الكاملة: Forward Pass مقابل Backward Pass",
+          "enTerm": "The Learning Loop: Forward Pass & Backward Pass",
+          "tag": "Slide 14 + Notes p.16",
+          "story": "اربط الأعمدة الثلاثة معاً في دورة واحدة متكررة كما كتبها المحاضر في 5 خطوات على السبورة (ص16): في «المسار الأمامي» (Forward Pass) نبدأ بوزن عشوائي w، نمرّر البيانات للنموذج ليحسب التوقع ŷ، ثم نحسب الخسارة. وفي «المسار الخلفي» (Backward Pass) نعود للخلف لحساب التدرّج ∂J/∂w وتحديث الأوزان w_new — ثم نكرر الدورة حتى تستقر الخسارة (Convergence).",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                { "num": "Forward · 1", "en": "Init random w → Predict ŷ = f_θ(x)", "ar": "البداية بأوزان عشوائية وتمرير x عبر النموذج لإنتاج التوقع ŷ." },
+                { "num": "Forward · 2", "en": "Compute Loss J(θ)", "ar": "مقارنة التوقع ŷ مع الحقيقة y لحساب مقدار الخطأ." },
+                { "num": "Backward · 3", "en": "Calculate Gradients ∂J/∂w", "ar": "حساب ميل الخسارة لمعرفة مسؤولية كل وزن عن الخطأ." },
+                { "num": "Backward · 4", "en": "Update Weights & Repeat", "ar": "تحديث w_new = w_old − η(∂J/∂w) وتكرار الحلقة حتى التقارب." }
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "w_{\\text{new}} = w_{\\text{old}} - \\eta \\cdot \\frac{\\partial J}{\\partial w} \\quad (\\text{e.g. } \\eta = 0.01,\\; 0.001)",
+              "symbols": [
+                { "sym": "w_{\\text{new}}", "name": "Updated Weight", "ar": "الوزن الجديد بعد خطوة Backward Pass" },
+                { "sym": "\\eta", "name": "Learning Rate", "ar": "معدل التعلّم (رمز آخر لـ α كتبه المحاضر على السبورة ص16)" }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Which actions belong strictly to the Backward Pass in the ML Learning Loop (Slide 14)?",
+            "options": [
+              "Pass Data → Model → Predictions and Compute Loss",
+              "Calculate gradients (∇J) and Update parameters (θ)",
+              "Split the dataset into Train and Test sets",
+              "Collect raw data and remove missing values"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Forward Pass = Predict + Compute Loss | Backward Pass = Calculate Gradients + Update Parameters.",
+            "arExplanation": "المسار الأمامي ينتج التوقع ويحسب الخسارة، أما المسار الخلفي فيحسب التدرّجات (Gradients) ويحدّث الأوزان (Update parameters)."
+          }
+        }
+      ],
+      "examTraps": [
+        "لا تخلط بين Closed-Form و Gradient Descent: الحل المغلق (Closed-Form) يعطي الحل الدقيق فوراً لكنه مستحيل للشبكات العصبية، بينما Gradient Descent تكراري ويعمل مع كل نماذج ML/DL.",
+        "في ملف الملخص (Summary PDF ص3) يوجد خطأ مطبعي يكرر '1- hypothesis' مكان العمود الثالث — تذكّر دائماً أن الأعمدة الثلاثة هي: Hypothesis (Model) + Loss Function (Critic) + Optimizer (Teacher).",
+        "حساب الخسارة (Compute Loss) جزء من Forward Pass، وليس Backward Pass!"
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الأربعة التالية لتثبيت الأعمدة الثلاثة وحلقة التعلّم:",
+        "questions": [
+          {
+            "id": "d1-c2-rq1",
+            "conceptTitle": "Pillar 1 — Hypothesis",
+            "question": "ما هي الـ Hypothesis (النموذج)، وما معنى أن النموذج قد تدرّب (Trained)؟ اذكر مثالاً خطياً وآخر غير خطي.",
+            "requiredTerms": ["Hypothesis", "Parameters", "Weights", "Linear", "Non-linear"],
+            "referenceAnswer": "The Hypothesis is the mathematical function ŷ = f(x) mapping inputs to predictions using internal parameters (weights w, b). A model is trained when its parameters are updated to fit data. Linear example: Linear Regression (ŷ = wx + b); Non-linear examples: Decision Tree or Neural Network."
+          },
+          {
+            "id": "d1-c2-rq2",
+            "conceptTitle": "Pillar 2 — Loss Function",
+            "question": "ما وظيفة الـ Loss Function (الناقد)، وما الشرط الرياضي الأساسي فيها؟ وما الدالة الشائعة للـ Regression مقابل الـ Classification؟",
+            "requiredTerms": ["Loss Function", "Differentiable", "MSE", "Cross-Entropy"],
+            "referenceAnswer": "The Loss Function J(θ) is a differentiable function quantifying the cost of model errors; the goal is to minimize J(θ). MSE is commonly used for Regression, and Cross-Entropy Loss (Logloss) is used for Classification."
+          },
+          {
+            "id": "d1-c2-rq3",
+            "conceptTitle": "Pillar 3 — Optimizer & Gradient Descent",
+            "question": "قارن بين Closed-Form Solution و Gradient Descent، واكتب/اشرح معادلة تحديث الأوزان ودور Learning Rate (α).",
+            "requiredTerms": ["Optimizer", "Closed-Form", "Gradient Descent", "Learning Rate"],
+            "referenceAnswer": "Closed-Form solves ∂J/∂θ = 0 directly for an exact answer but only works for simple problems (impossible for neural networks). Gradient Descent is iterative and universal: θ_{t+1} = θ_t − α∇J(θ_t), moving opposite to the gradient by step size α (Learning Rate) until convergence."
+          },
+          {
+            "id": "d1-c2-rq4",
+            "conceptTitle": "Forward vs. Backward Pass",
+            "question": "ما الخطوات التي تحدث في Forward Pass مقابل Backward Pass داخل حلقة التعلّم؟",
+            "requiredTerms": ["Forward Pass", "Backward Pass", "Predictions", "Gradients", "Update"],
+            "referenceAnswer": "Forward Pass feeds Data x through the Model to generate Predictions ŷ and computes the Loss J(θ). Backward Pass calculates the Gradients ∇J (∂J/∂w) and uses the Optimizer to update parameters θ, repeating until convergence."
+          }
+        ],
+        "minWords": 24
+      },
+      "quiz": [
+        {
+          "id": "d1-c2-q1",
+          "question": "Which list names the Three Pillars of every supervised learning algorithm (Slide 9)?",
+          "options": [
+            "Data Cleaning, Feature Scaling, One-Hot Encoding",
+            "The Hypothesis (Model), The Loss Function, The Optimizer",
+            "Accuracy, Precision, Recall",
+            "Train Set, Validation Set, Test Set"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Three Pillars of Supervised Learning: 1) Hypothesis (Model), 2) Loss Function (Critic), 3) Optimizer (Teacher).",
+          "arExplanation": "الأعمدة الثلاثة في السلايد 9 هي: الفرضية (النموذج)، دالة الخسارة، والمُحسّن."
+        },
+        {
+          "id": "d1-c2-q2",
+          "question": "Why is Gradient Descent preferred over a Closed-Form Solution when training Neural Networks?",
+          "options": [
+            "Closed-Form Solution is impossible for complex models like Neural Networks, whereas Gradient Descent is universal for ML/DL",
+            "Closed-Form Solution always diverges when Learning Rate is 0.01",
+            "Gradient Descent finds the exact minimum in exactly 1 step",
+            "Closed-Form Solution does not use a Loss Function"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Closed-Form = instant exact answer for simple problems only; Gradient Descent = iterative & universal for ML/DL.",
+          "arExplanation": "الحل المغلق ينجح للمسائل البسيطة فقط ويستحيل تطبيقه على الشبكات العصبية، بينما Gradient Descent عام لجميع نماذج ML و DL."
+        },
+        {
+          "id": "d1-c2-q3",
+          "question": "If the current gradient ∂J/∂w is POSITIVE (+4.0) and learning rate α = 0.1, how does Gradient Descent update the weight w?",
+          "options": [
+            "Increases w by 0.4",
+            "Decreases w by 0.4 (w_new = w_old − 0.4)",
+            "Sets w directly to 0",
+            "Multiplies w by 4.0"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "w_new = w_old − α(∂J/∂w) = w_old − (0.1)(4.0) = w_old − 0.4.",
+          "arExplanation": "بالتعويض المباشر في معادلة التحديث: نطرح حاصل ضرب معدل التعلّم في المشتقة (0.1 × 4.0 = 0.4) من الوزن القديم."
+        },
+        {
+          "id": "d1-c2-q4",
+          "question": "In the Learning Loop (Slide 14), computing the loss J(θ) after obtaining predictions ŷ happens during:",
+          "options": [
+            "The Forward Pass",
+            "The Backward Pass",
+            "Hyperparameter Tuning",
+            "Data Stratification"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Forward Pass: Data → Model → Predictions → Compute Loss.",
+          "arExplanation": "حسب السلايد 14 وسبورة المحاضر ص16، خطوات المسار الأمامي هي: التوقع ŷ ثم حساب الخسارة Compute Loss."
+        },
+        {
+          "id": "d1-c2-q5",
+          "question": "You are training a binary classification model to detect fraud. Which Loss Function from Slide 11 is standard for training it?",
+          "options": [
+            "Cross-Entropy Loss (Logloss)",
+            "Mean Squared Error (MSE)",
+            "Accuracy",
+            "Median Baseline"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Classification training loss → Cross-Entropy Loss (Logloss); Regression → MSE.",
+          "arExplanation": "دالة Cross-Entropy Loss (Logloss) هي دالة الخسارة القياسية لمهام التصنيف."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c2-1",
+          "front": "What are the Three Pillars of Supervised Learning and their nicknames?",
+          "back": "1) Hypothesis (The Model): ŷ = f(x)\n2) Loss Function (The Critic): differentiable J(θ)\n3) Optimizer (The Teacher): updates θ to minimize J(θ)",
+          "arHint": "النموذج يتوقع، الخسارة تنتقد، المُحسّن يُعلّم ويُعدّل الأوزان."
+        },
+        {
+          "id": "fc-d1-c2-2",
+          "front": "Closed-Form Solution vs. Gradient Descent?",
+          "back": "Closed-Form (∂J/∂θ = 0): exact & instant, simple problems only, impossible for NNs.\nGradient Descent: iterative, works for any model, universal for ML/DL.",
+          "arHint": "Closed-Form مباشر للبسيط فقط؛ Gradient Descent تكراري شامل لـ ML/DL."
+        },
+        {
+          "id": "fc-d1-c2-3",
+          "front": "Write the 4 steps & update formula of Gradient Descent.",
+          "back": "1) Compute Loss J(θ_t)\n2) Calculate Gradient ∇J(θ_t) = ∂J/∂θ\n3) Update opposite to gradient: θ_{t+1} = θ_t − α∇J(θ_t)\n4) Repeat until convergence (∇J ≈ 0)",
+          "arHint": "احسب الخسارة ← احسب الميل ← تحرك عكس الميل بحجم α ← كرر حتى التقارب."
+        },
+        {
+          "id": "fc-d1-c2-4",
+          "front": "What happens in the Forward Pass vs. Backward Pass?",
+          "back": "Forward Pass: Data → Model → Predictions ŷ → Compute Loss.\nBackward Pass: Calculate gradients (∂J/∂w) → Update parameters (w_new = w_old − η ∂J/∂w).",
+          "arHint": "الأمامي: توقع وخسارة. الخلفي: مشتقات وتحديث أوزان."
+        },
+        {
+          "id": "fc-d1-c2-5",
+          "front": "Common Loss Functions for Regression vs. Classification?",
+          "back": "Regression → Mean Squared Error (MSE)\nClassification → Cross-Entropy Loss (Logloss)",
+          "arHint": "MSE للأرقام المستمرة، Cross-Entropy لتصنيف الفئات."
+        }
+      ]
+    },
+    {
+      "id": "d1-c3",
+      "number": 3,
+      "title": "التحديات الرئيسية في تعلم الآلة: مشاكل البيانات",
+      "enTitle": "Main Challenges of ML: Bad Data",
+      "bigPicture": "عندما يفشل نموذج تعلم الآلة فالمشكلة إما في البيانات (Bad Data) أو في الخوارزمية (Bad Algorithm). في هذه المجموعة نغوص في مشاكل البيانات الأربع (نقص البيانات، انحياز العينة، رداءة الجودة، والخصائص غير المفيدة) وكيف نعالج كل واحدة.",
+      "estimatedMinutes": 14,
+      "concepts": [
+        {
+          "id": "d1-c3-k1",
+          "title": "مصدرا الفشل ومشكلة نقص البيانات (Insufficient Data)",
+          "enTerm": "Two Sources of Failure & Insufficient Data (Reality Gap)",
+          "tag": "Slides 15–16",
+          "story": "يرى طفل صغير زرافة مرة واحدة فقط في حديقة الحيوان، وبعدها يتعرف على أي زرافة في حياته (Zero-shot generalization) لأن لديه معرفة مسبقة بالعالم! أما الآلة فتبدأ من الصفر وتحتاج آلاف الأمثلة لتمييز الإشارة الحقيقية وسط الضوضاء — وبلا بيانات كافية ستحفظ النماذج المعقدة الضوضاء فقط.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Failure Source", "Specific Problems", "ملاحظة اختبارية"],
+              "rows": [
+                ["1. Bad Data", "Not enough data · Non-representative data · Poor quality (Noise/Outliers/Missing) · Irrelevant features", "أربع مشاكل أساسية في البيانات (Slides 15–18)."],
+                ["2. Bad Algorithm", "Overfitting · Underfitting", "مشكلتان في قدرة النموذج على التعميم (المجموعة 4)."]
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Traditional ML vs. Deep Learning Curve",
+                  "enSub": "Traditional ML plateaus early | Deep Learning keeps improving with more data",
+                  "ar": "في البيانات الصغيرة (Small Data) قد يتفوق ML التقليدي، ثم يستقر أداؤه مبكراً (Plateaus early)، بينما يستمر Deep Learning بالتحسن كلما زادت البيانات."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "According to the Performance vs. Amount of Data curve (Slide 16), how do Traditional ML and Deep Learning compare as data size grows very large?",
+            "options": [
+              "Traditional ML keeps improving forever while Deep Learning plateaus early",
+              "Traditional ML plateaus early, whereas Deep Learning keeps improving with more data",
+              "Both stop improving after 100 samples",
+              "Deep Learning requires only 1 example (Zero-shot) like humans"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Traditional ML plateaus early; Deep Learning keeps improving as data grows. Without enough data, complex models memorize noise.",
+            "arExplanation": "منحنى السلايد 16 يوضح أن أداء Traditional ML يصل لسقف مبكراً (Plateaus early) بينما يواصل Deep Learning التحسّن مع تضاعف البيانات."
+          }
+        },
+        {
+          "id": "d1-c3-k2",
+          "title": "البيانات غير الممثّلة (Sampling Bias)",
+          "enTerm": "Non-Representative Data (Sampling Bias)",
+          "tag": "Slide 17",
+          "story": "لو أردت بناء نموذج يتنبأ بـ «السعادة» بناءً على «الثروة»، لكنك جمعت الاستبيانات من الطبقة المتوسطة فقط (Middle Class)، سيتعلم النموذج قاعدة خطية: «مال أكثر = سعادة أكثر». وعند تطبيقه في الواقع سينهار تماماً على المليارديرات (حيث لا تصنع الزيادة فرقاً) وعلى الفقراء (حيث تختلف التحديات كلياً) — هذا هو Sampling Bias.",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Sampling Bias",
+                  "enSub": "Training data does not accurately reflect the real world you want to predict",
+                  "ar": "عندما لا تعكس عينة التدريب الواقع الحقيقي الذي سيُستخدم فيه النموذج لاحقاً (مثال كاوست: The 'Happiness' Model)."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "A model predicting Happiness from Wealth is trained exclusively on Middle Class respondents and then fails catastrophically on Billionaires and people in Poverty. What data problem is this?",
+            "options": [
+              "Missing Values (NaN)",
+              "Sampling Bias (Non-Representative Data)",
+              "Irrelevant Features",
+              "Curse of Dimensionality"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Sampling Bias = training data fails to represent the real-world target population.",
+            "arExplanation": "تدريب النموذج على شريحة واحدة (Middle Class) لا تمثل المجتمع الكامل هو التعريف الدقيق لـ Sampling Bias (Slide 17)."
+          }
+        },
+        {
+          "id": "d1-c3-k3",
+          "title": "رداءة جودة البيانات والخصائص غير المهمة",
+          "enTerm": "Poor Quality Data & Irrelevant Features",
+          "tag": "Slide 18 + Notes p.21",
+          "story": "انظر لجدول أسعار المنازل الذي كتبه المحاضر على السبورة (ص21): لدينا المساحة وعدد الغرف والموقع — وفجأة عمود «الطقس» (Weather) الذي لا علاقة له بسعر المنزل (Irrelevant Feature؛ المفروض وزنه w₄ ≈ 0)، وصفّ فيه عدد الغرف فارغ (NA = Missing Value)، ومنزل عادي مساحته 150م مسعّر خطأً بـ $2,000K (Outlier)! تذكّر القاعدة الذهبية: Garbage In, Garbage Out.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Problem", "Exact Components (Slide 18)", "الحل الرسمي (Solution)"],
+              "rows": [
+                ["Poor Quality Data", "Noise (random errors) · Outliers (extreme values distorting patterns) · Missing Values (empty cells / NA)", "Data Cleaning (takes ~80% of a Data Scientist's time)."],
+                ["Irrelevant Features", "'Garbage In, Garbage Out' — e.g., predicting Car Price from Seat Color, or House Price from Weather", "Feature Engineering (Feature Selection & Feature Extraction)."]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "مختبر تشخيص مشاكل البيانات (Bad Data)",
+              "config": {
+                "instruction": "اربط كل مشكلة بالحل أو التشخيص الدقيق من سلايدات كاوست:",
+                "choices": ["Data Cleaning", "Feature Engineering", "Fix Sampling Bias", "Collect More Data"],
+                "items": [
+                  {
+                    "text": "House table has empty cells (NA) and one house priced at $2,000K (Outlier).",
+                    "answer": "Data Cleaning",
+                    "why": "القيم المفقودة والشاذة والضوضاء تندرج تحت Poor Quality Data وحلها Data Cleaning."
+                  },
+                  {
+                    "text": "Dataset includes 'Seat Color' and 'Weather' columns to predict Car/House price.",
+                    "answer": "Feature Engineering",
+                    "why": "الخصائص غير المرتبطة (Irrelevant Features) تُعالج بـ Feature Engineering (Selection & Extraction)."
+                  },
+                  {
+                    "text": "Survey trained only on Middle Class fails on Poverty and Billionaires.",
+                    "answer": "Fix Sampling Bias",
+                    "why": "بيانات غير ممثّلة للواقع (Sampling Bias)."
+                  },
+                  {
+                    "text": "Complex deep network only has 40 images and memorizes background noise.",
+                    "answer": "Collect More Data",
+                    "why": "مشكلة نقص البيانات (Insufficient Data)."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "Which solution addresses Poor Quality Data (noise, outliers, missing values) vs. Irrelevant Features ('Garbage In, Garbage Out')?",
+            "options": [
+              "Poor Quality → Data Cleaning (80% of time); Irrelevant Features → Feature Engineering (Selection & Extraction)",
+              "Poor Quality → Feature Extraction; Irrelevant Features → Adding more noise",
+              "Poor Quality → Stratified Split; Irrelevant Features → Closed-Form Optimizer",
+              "Both are solved purely by increasing Learning Rate α"
+            ],
+            "correctIndex": 0,
+            "enTakeaway": "Poor Quality Data → Data Cleaning (80% of time). Irrelevant Features → Feature Engineering (Selection & Extraction).",
+            "arExplanation": "رداءة الجودة تُعالج بـ Data Cleaning، بينما الخصائص غير المفيدة تُعالج بـ Feature Engineering (الانتقاء والاستخراج)."
+          }
+        }
+      ],
+      "examTraps": [
+        "انتبه للفرق بين الحلّين في Slide 18: مشاكل Noise/Outliers/Missing Values حلّها Data Cleaning (80% من وقت عالم البيانات)، بينما Irrelevant Features حلّها Feature Engineering (Selection & Extraction).",
+        "لا تخلط بين Insufficient Data (عدد العينات قليل جداً) و Non-Representative Data / Sampling Bias (قد تكون العينات كثيرة لكنها من شريحة واحدة غير ممثلة للواقع)."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الثلاثة التالية عن تحديات البيانات:",
+        "questions": [
+          {
+            "id": "d1-c3-rq1",
+            "conceptTitle": "Failure Sources & Insufficient Data",
+            "question": "ما هما مصدرا الفشل الرئيسيان في ML؟ وكيف يختلف منحنى أداء Traditional ML عن Deep Learning مع زيادة حجم البيانات؟",
+            "requiredTerms": ["Bad Data", "Bad Algorithm", "plateaus", "Deep Learning"],
+            "referenceAnswer": "The two sources of failure are Bad Data (insufficient, non-representative, poor quality, irrelevant features) and Bad Algorithm (overfitting, underfitting). As data grows, Traditional ML plateaus early while Deep Learning keeps improving."
+          },
+          {
+            "id": "d1-c3-rq2",
+            "conceptTitle": "Sampling Bias",
+            "question": "عرّف Sampling Bias واشرح مثال 'Happiness Model' الذي ورد في السلايدات.",
+            "requiredTerms": ["Sampling Bias", "Non-Representative", "Middle Class"],
+            "referenceAnswer": "Sampling Bias occurs when training data does not accurately reflect the real-world population. In the Happiness Model, collecting data only from the Middle Class makes the model learn 'more money = more happy', failing catastrophically on billionaires and poverty."
+          },
+          {
+            "id": "d1-c3-rq3",
+            "conceptTitle": "Poor Quality vs. Irrelevant Features",
+            "question": "ما العناصر الثلاثة لـ Poor Quality Data وما حلها؟ وما معنى Irrelevant Features وما حلها؟",
+            "requiredTerms": ["Noise", "Outliers", "Missing Values", "Data Cleaning", "Feature Engineering"],
+            "referenceAnswer": "Poor Quality Data consists of Noise, Outliers, and Missing Values, solved by Data Cleaning (80% of a data scientist's time). Irrelevant Features ('Garbage In, Garbage Out', e.g., seat color for car price) are solved by Feature Engineering (Selection & Extraction)."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d1-c3-q1",
+          "question": "Which of the following is NOT listed as a 'Bad Data' problem in Slide 15?",
+          "options": [
+            "Not enough data",
+            "Non-representative data",
+            "Overfitting",
+            "Irrelevant features"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Overfitting & Underfitting are 'Bad Algorithm' problems, not 'Bad Data' problems.",
+          "arExplanation": "في السلايد 15، يندرج Overfitting و Underfitting تحت Bad Algorithm، بينما الأربعة الأخرى تحت Bad Data."
+        },
+        {
+          "id": "d1-c3-q2",
+          "question": "According to Slide 18, which activity takes roughly 80% of a Data Scientist's time?",
+          "options": [
+            "Tuning Neural Network layers",
+            "Data Cleaning (handling noise, outliers, and missing values)",
+            "Drawing Loss Curves",
+            "Running Closed-Form algebra"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Data Cleaning takes ~80% of a Data Scientist's time.",
+          "arExplanation": "ينص السلايد 18 صراحةً على أن Data Cleaning يستغرق 80% من وقت عالم البيانات."
+        },
+        {
+          "id": "d1-c3-q3",
+          "question": "A car-price dataset includes a column 'Color of the seats'. Including such columns illustrates which challenge?",
+          "options": [
+            "Sampling Bias",
+            "Irrelevant Features ('Garbage In, Garbage Out')",
+            "Insufficient Data",
+            "Underfitting"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Seat color for car price = classic Irrelevant Feature ('Garbage In, Garbage Out').",
+          "arExplanation": "مثال لون مقاعد السيارة لتوقع سعرها هو المثال المباشر في السلايد 18 لـ Irrelevant Features."
+        },
+        {
+          "id": "d1-c3-q4",
+          "question": "In the instructor's house-price whiteboard example (p.21), a standard 150m² house listed at $2,000K alongside $100K–$300K houses is an example of:",
+          "options": [
+            "An Outlier (extreme value distorting the pattern)",
+            "A Missing Value (NA)",
+            "Zero-shot generalization",
+            "Stratification"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Outliers are extreme values that distort the learned pattern.",
+          "arExplanation": "قيمة متطرفة بعيدة جداً عن بقية الأسعار تُسمّى Outlier وتشوه النمط الذي يتعلمه النموذج."
+        },
+        {
+          "id": "d1-c3-q5",
+          "question": "What happens when you train a very complex model without enough training data (Slide 16)?",
+          "options": [
+            "It achieves zero-shot human generalization automatically",
+            "It simply memorizes the noise",
+            "Its training MSE remains permanently high",
+            "It removes irrelevant features on its own"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Without enough data, complex models just memorize the noise.",
+          "arExplanation": "عند نقص البيانات، تقوم النماذج المعقدة بحفظ الضوضاء (memorize the noise) بدلاً من اكتشاف الإشارة الحقيقية."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c3-1",
+          "front": "What are the two main sources of failure in Machine Learning?",
+          "back": "1) Bad Data: Not enough data, Non-representative (Sampling Bias), Poor quality (Noise/Outliers/Missing), Irrelevant features.\n2) Bad Algorithm: Overfitting, Underfitting.",
+          "arHint": "بيانات سيئة (4 أنواع) أو خوارزمية سيئة (Overfit / Underfit)."
+        },
+        {
+          "id": "fc-d1-c3-2",
+          "front": "Define Sampling Bias and give the slide example.",
+          "back": "When training data does not reflect the real-world population.\nExample: Happiness Model trained only on Middle Class fails on Billionaires and Poverty.",
+          "arHint": "عينة التدريب لا تمثّل الواقع الكامل (مثال الطبقة المتوسطة والسعادة)."
+        },
+        {
+          "id": "fc-d1-c3-3",
+          "front": "Poor Quality Data components & solution vs. Irrelevant Features solution?",
+          "back": "Poor Quality = Noise, Outliers, Missing Values → Solution: Data Cleaning (80% of time).\nIrrelevant Features ('Garbage In, Garbage Out') → Solution: Feature Engineering (Selection & Extraction).",
+          "arHint": "رداءة الجودة ← Data Cleaning؛ الخصائص غير المهمة ← Feature Engineering."
+        },
+        {
+          "id": "fc-d1-c3-4",
+          "front": "Traditional ML vs. Deep Learning as Amount of Data increases?",
+          "back": "Traditional ML plateaus early (may be better on small data); Deep Learning keeps improving as data size grows.",
+          "arHint": "ML يستقر مبكراً، بينما DL يستمر بالتحسن مع البيانات الضخمة."
+        }
+      ]
+    },
+    {
+      "id": "d1-c4",
+      "number": 4,
+      "title": "التعميم وفرط/نقص التخصيص ومنحنيات الخسارة",
+      "enTitle": "Generalization, Underfitting vs. Overfitting & Loss Curves",
+      "bigPicture": "الهدف الحقيقي من تعلم الآلة ليس حفظ أمثلة التدريب بل «التعميم» (Generalization) على بيانات جديدة لم يرها النموذج من قبل. هنا تتقن التفريق بين Underfitting و Good Fit و Overfitting، وتكتشف الاختصارات الوهمية (Shortcuts)، وتقرأ منحنيات الخسارة (Loss Curves) كخبير.",
+      "estimatedMinutes": 16,
+      "concepts": [
+        {
+          "id": "d1-c4-k1",
+          "title": "التعميم (Generalization) ولماذا دقة التدريب العالية ≠ التعلّم",
+          "enTerm": "Generalization, Memorization & Shortcuts",
+          "tag": "Slides 20, 23–24",
+          "story": "تخيّل طالباً حفظ أسئلة الكتاب بأرقامها وصفحاتها (دقة تدريب 100%) لكنه رسب في الاختبار النهائي لأن الأسئلة جديدة! هذا بالضبط سبب مقولة كاوست: High Training Accuracy ≠ Learning. قد يحقق النموذج دقة عالية بالتدريب لسببين خادعين: إما الحفظ الحرفي (Memorization) مثل جدول بحث، أو الكسل والاختصارات (Shortcuts) كأن يميز صورة الذئب من وجود الثلج في الخلفية بدلاً من شكل الذئب!",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Generalization",
+                  "enSub": "Ability of a model to perform well on data it has NEVER seen before",
+                  "ar": "المعيار الحقيقي لنجاح النموذج: الأداء الجيد على بيانات جديدة غير مرئية."
+                },
+                {
+                  "en": "Memorization (Capacity)",
+                  "enSub": "Acting like a 'lookup table' rather than a learner",
+                  "ar": "النماذج الحديثة عالية السعة تستطيع حفظ كامل مجموعة التدريب عن ظهر قلب دون فهم."
+                },
+                {
+                  "en": "Shortcuts (Laziness)",
+                  "enSub": "Learning a simple noise correlation instead of the true signal",
+                  "ar": "التقاط علامة زائفة سهلة بدلاً من النمط الحقيقي المعقّد."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": ["Domain", "Intended Pattern", "Shortcut Reality (Slide 24 — Memorize!)"],
+              "rows": [
+                ["Vision", "Recognizes animal features (ears, snout)", "Learns that snow background = Wolf."],
+                ["Tabular", "Evaluates financial history (income, debt)", "Learns that Application Font/ID = High Risk."],
+                ["NLP", "Analyzes sentence semantics and sentiment", "Memorizes specific names (e.g., 'Spielberg')."],
+                ["RL", "Learns strategy to win the game/level", "Finds a glitch or loops indefinitely to farm points."]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "A computer-vision model achieves 99% accuracy distinguishing wolves from dogs on training photos, but fails whenever a wolf is photographed on grass because it actually learned 'snow background = Wolf'. This is an example of:",
+            "options": [
+              "Underfitting (High Bias)",
+              "Shortcut Learning (Laziness — capturing spurious noise instead of true signal)",
+              "Good Generalization",
+              "Stratified Splitting"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "High Training Accuracy ≠ Learning due to Memorization (lookup table) and Shortcuts (e.g., snow = Wolf).",
+            "arExplanation": "تعلم خلفية الثلج بدلاً من ملامح الذئب هو مثال Slide 24 الشهير على Shortcuts (التقاط الضوضاء الزائفة)."
+          }
+        },
+        {
+          "id": "d1-c4-k2",
+          "title": "المقارنة الثلاثية: Underfitting مقابل Good Fit مقابل Overfitting",
+          "enTerm": "Underfitting (High Bias) vs. Good Fit vs. Overfitting (High Variance)",
+          "tag": "Slides 19–22",
+          "story": "قارن بين ثلاثة نماذج ترى نفس النقاط السوداء: Model A (خط مستقيم جامد) أبسط من اللازم فيخطئ حتى في التدريب (Underfitting — High Bias). Model C (منحنى متعرج بجنون) يمر بكل نقطة سوداء بخطأ 0.00 لكنه ينهار على النقاط الحمراء الجديدة لأنه حفظ الضوضاء (Overfitting — High Variance). أما Model B فمرن بالقدر الكافي لالتقاط المنحنى الحقيقي ويبقى قريباً من النقاط الجديدة (Good Fit).",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["State", "Bias / Variance & Flexibility", "السلوك على التدريب مقابل البيانات الجديدة"],
+              "rows": [
+                ["Underfitting (Model A)", "Too Simple · High Bias (Low Variance)", "يتجاهل النمط الحقيقي؛ خطأ التدريب مرتفع (0.20) ولا ينخفض حتى مع بيانات كثيرة."],
+                ["Good Fit (Model B)", "Balanced · Just enough flexibility", "يلتقط البنية الحقيقية (Train MSE ≈ 0.06) ويتصرف بشكل متقارب على البيانات المرئية وغير المرئية."],
+                ["Overfitting (Model C)", "Too Complex/Flexible · High Variance (Low Bias)", "يحفظ ضوضاء التدريب (Train MSE ≈ 0.00) لكنه غير مستقر ويفشل بشدة على النقاط الجديدة."]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "curveCompare",
+              "heading": "مختبر تفاعلي: قارن Model A و B و C ثم اكشف النقاط الحمراء (Unseen Data)!",
+              "config": {}
+            }
+          ],
+          "microCheck": {
+            "question": "Model C achieves Train MSE ≈ 0.00 by wiggling through every training point, while Model B achieves Train MSE ≈ 0.06 with a smooth curve. Which model is Overfitting (High Variance)?",
+            "options": [
+              "Model B, because its Train MSE is not zero",
+              "Model C, because it is overly complex (High Variance) and memorizes noise instead of generalizing",
+              "Model A, because it is a straight line",
+              "Neither, because lower Train MSE always means a better model"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Underfit = Too Simple (High Bias); Overfit = Too Complex (High Variance, memorizes noise).",
+            "arExplanation": "خطأ التدريب الصفري لـ Model C علامة حفظ للضوضاء (Overfitting / High Variance)، أما Model B فهو الأفضل في التعميم على البيانات غير المرئية."
+          }
+        },
+        {
+          "id": "d1-c4-k3",
+          "title": "تشخيص الفشل من منحنيات الخسارة (Loss Curves) وخارطة المعالجة",
+          "enTerm": "Loss Curves Diagnosis & 3-Step Validation Roadmap",
+          "tag": "Slides 25–26, 28",
+          "story": "أثناء التدريب نرسم خطّين مع كل دورة (Epoch): خط خسارة التدريب (Train Loss) وخط خسارة التحقق (Val Loss). إذا ظلّ الخطان مرتفعين معاً فالنموذج أعمى (Underfitting). إذا هبطا معاً وبقيا متلاصقين فالنموذج ممتاز (Good Fit). أما اللحظة التي يواصل فيها Train الهبوط بينما يرتد Val صعوداً (Diverging Gap) فهي جرس الإنذار القاطع لـ Overfitting!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Diagnosis", "Train Loss vs. Val Loss (Slide 28 & 63)", "المعنى الدقيق في الاختبار"],
+              "rows": [
+                ["Underfitting", "Both remain HIGH (Train High, Val High)", "النموذج بسيط جداً (تنبّه: ملخص الطلاب ص4 كتبها خطأً low والصحيح HIGH!)."],
+                ["Good Fit", "Both are LOW (Curves track down closely)", "توازن مثالي وتعميم ممتاز على البيانات الجديدة."],
+                ["Overfitting", "Train Loss ↓ (Low), Val Loss ↑ (High — Diverging!)", "الفجوة المتسعة بين خسارة التدريب والتحقق تكشف بداية Overfitting."]
+              ]
+            },
+            {
+              "type": "flowSteps",
+              "steps": [
+                { "num": "Step 1 · Detect", "en": "Splitting Data (Holdout, K-Fold)", "ar": "محاكاة البيانات غير المرئية لاكتشاف Overfitting." },
+                { "num": "Step 2 · Measure", "en": "Metrics (Accuracy, MSE, F1, AUC)", "ar": "قياس جودة الأداء بمقياس يفهمه البشر." },
+                { "num": "Step 3 · Mitigate", "en": "Strategies (Regularization, More Data, Better Features)", "ar": "تطبيق حلول عملية لعلاج الفجوة." }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "On a Loss vs. Epochs plot, Training Loss keeps decreasing smoothly while Validation Loss reaches a minimum and then starts rising (diverging). What does this diagnose?",
+            "options": [
+              "Underfitting",
+              "Good Fit",
+              "Overfitting (the gap between train and validation loss reveals overfitting)",
+              "Sampling Bias only"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Underfit: Train HIGH, Val HIGH | Good Fit: Train LOW, Val LOW | Overfit: Train ↓, Val ↑ (diverging gap).",
+            "arExplanation": "انخفاض خسارة التدريب مع ارتفاع خسارة التحقق (التباعد / الفجوة) هو التوقيع الكلاسيكي لـ Overfitting (Slide 28)."
+          }
+        }
+      ],
+      "examTraps": [
+        "تحذير حاسم: ملف Summary.pdf ص4 يحتوي خطأً مطبعياً يقول إن Underfitting له 'Train error and test error low' — الصحيح المؤكد في السلايدات (28 و 63) هو أن كليهما HIGH!",
+        "ربط المصطلحات مهم جداً في الاختبار: Underfitting = High Bias (Too Simple)، و Overfitting = High Variance (Too Complex).",
+        "النموذج المصاب بـ Underfitting لا يستطيع الوصول لخطأ منخفض حتى لو أعطيته بيانات كثيرة جداً (Slide 22)؛ الحل هنا زيادة التعقيد أو إضافة خصائص."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الثلاثة التالية حول التعميم ومنحنيات الخسارة:",
+        "questions": [
+          {
+            "id": "d1-c4-rq1",
+            "conceptTitle": "Generalization, Memorization & Shortcuts",
+            "question": "عرّف Generalization، ولماذا لا تعني High Training Accuracy أن النموذج تعلّم فعلاً؟ اذكر مثالاً على Shortcuts.",
+            "requiredTerms": ["Generalization", "unseen data", "Memorization", "Shortcuts"],
+            "referenceAnswer": "Generalization is the ability to perform well on new unseen data. High training accuracy does not equal learning because a model may use Memorization (acting like a lookup table) or Shortcuts (learning spurious noise correlations like snow background = Wolf or font/ID = High Risk)."
+          },
+          {
+            "id": "d1-c4-rq2",
+            "conceptTitle": "Underfit vs. Good Fit vs. Overfit",
+            "question": "قارن بين Underfitting و Overfitting من حيث البساطة/التعقيد و Bias/Variance والأداء على البيانات الجديدة.",
+            "requiredTerms": ["Underfitting", "High Bias", "Overfitting", "High Variance", "noise"],
+            "referenceAnswer": "Underfitting occurs when a model is too simple (High Bias), ignores patterns, and performs poorly on both training and unseen data. Overfitting occurs when a model is too complex/flexible (High Variance), memorizes noise in training data, and is unstable on unseen data."
+          },
+          {
+            "id": "d1-c4-rq3",
+            "conceptTitle": "Loss Curves & 3-Step Roadmap",
+            "question": "كيف تميّز بين Underfitting و Good Fit و Overfitting من رسمة Loss Curves؟ وما الخطوات الثلاث لمعالجة Overfitting؟",
+            "requiredTerms": ["Train High", "Val High", "Train Low", "diverging", "Detect", "Measure", "Mitigate"],
+            "referenceAnswer": "On loss curves: Underfitting shows both Train and Val losses high; Good Fit shows both low and tracking closely; Overfitting shows Train loss decreasing while Val loss increases (diverging gap). The 3-step roadmap is 1) Detect (Data Splitting), 2) Measure (Metrics), 3) Mitigate (Strategies)."
+          }
+        ],
+        "minWords": 22
+      },
+      "quiz": [
+        {
+          "id": "d1-c4-q1",
+          "question": "Which statement correctly matches Underfitting and Overfitting with Bias and Variance?",
+          "options": [
+            "Underfitting = High Variance; Overfitting = High Bias",
+            "Underfitting = High Bias (too simple); Overfitting = High Variance (too complex)",
+            "Both Underfitting and Overfitting mean High Bias",
+            "Good Fit means High Bias and High Variance"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Underfit = Too Simple = High Bias | Overfit = Too Complex = High Variance.",
+          "arExplanation": "نقص التخصيص يعني تحيّزاً عالياً (High Bias) لبساطة النموذج، وفرط التخصيص يعني تبايناً عالياً (High Variance) لحساسيته الشديدة للضوضاء."
+        },
+        {
+          "id": "d1-c4-q2",
+          "question": "In Slide 28's Loss Curves, what do the Train and Validation losses look like when a model is Underfitting?",
+          "options": [
+            "Both Train loss and Validation loss remain HIGH",
+            "Both Train loss and Validation loss are LOW",
+            "Train loss is very LOW while Validation loss is HIGH",
+            "Train loss is HIGH while Validation loss is ZERO"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Underfitting → Both Train Loss and Val Loss remain HIGH.",
+          "arExplanation": "النموذج البسيط يفشل في التدريب والتحقق معاً فتظل الخسارتان مرتفعتين (عكس الخطأ المطبعي في ملف الملخص)."
+        },
+        {
+          "id": "d1-c4-q3",
+          "question": "In a tabular loan-risk dataset, a model ignores income and debt and instead learns 'Application Font/ID = High Risk'. What failure mode is this?",
+          "options": [
+            "Shortcut Learning (Laziness)",
+            "Underfitting",
+            "Data Scaling",
+            "Closed-Form convergence"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Tabular Shortcut example (Slide 24): learning Application Font/ID = High Risk instead of income/debt.",
+          "arExplanation": "هذا هو مثال Tabular في جدول السلايد 24 لظاهرة Shortcuts (الكسل والتقاط إشارة زائفة)."
+        },
+        {
+          "id": "d1-c4-q4",
+          "question": "A model is too simple to capture the underlying curve (Underfitting). Will simply adding more training samples alone fix it (Slide 22)?",
+          "options": [
+            "Yes, more data always fixes Underfitting",
+            "No — an underfitting model cannot reach low error even with a lot of data",
+            "Yes, as long as you shuffle the data",
+            "Yes, if you switch from MSE to RMSE"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Underfitting cannot reach low error even with a lot of data; you must increase model complexity or add features.",
+          "arExplanation": "حسب السلايد 22، النموذج البسيط أكثر من اللازم لن يخفض خطأه حتى مع بيانات ضخمة؛ بل يحتاج زيادة تعقيد أو خصائص أفضل."
+        },
+        {
+          "id": "d1-c4-q5",
+          "question": "What are the three systematic steps for addressing Overfitting introduced in Slides 25–26?",
+          "options": [
+            "1) Detect (Splitting Data), 2) Measure (Metrics), 3) Mitigate (Strategies)",
+            "1) Encode, 2) Scale, 3) Predict",
+            "1) Cluster, 2) Reduce, 3) Reward",
+            "1) Memorize, 2) Shortcut, 3) Launch"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Addressing Overfitting: 1. Detect (Splits) → 2. Measure (Metrics) → 3. Mitigate (Strategies).",
+          "arExplanation": "الخارطة المنهجية في اليوم الأول: اكتشف الفشل بالتقسيم، قِسْه بالمقاييس، ثم عالجه بالاستراتيجيات."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c4-1",
+          "front": "Define Generalization and why High Training Accuracy ≠ Learning.",
+          "back": "Generalization = performing well on unseen data.\nHigh training accuracy can come from:\n1) Memorization (Capacity / lookup table)\n2) Shortcuts (Laziness — spurious noise correlations).",
+          "arHint": "التعميم على بيانات جديدة؛ دقة التدريب قد تكون حفظاً أو اختصارات زائفة."
+        },
+        {
+          "id": "fc-d1-c4-2",
+          "front": "Give the 4 Shortcut Learning examples from Slide 24.",
+          "back": "Vision: snow background = Wolf\nTabular: Application Font/ID = High Risk\nNLP: specific names like 'Spielberg'\nRL: glitch / infinite loop to farm points",
+          "arHint": "الثلج=ذئب، الخط/المعرّف=مخاطرة، اسم سبيلبرغ، وثغرة تجميع النقاط."
+        },
+        {
+          "id": "fc-d1-c4-3",
+          "front": "Loss Curves diagnosis for Underfitting, Good Fit, and Overfitting?",
+          "back": "Underfitting: Train HIGH, Val HIGH (High Bias)\nGood Fit: Train LOW, Val LOW (track closely)\nOverfitting: Train ↓ (LOW), Val ↑ (HIGH — diverging gap, High Variance)",
+          "arHint": "Underfit كلاهما عالٍ؛ Good Fit كلاهما منخفض؛ Overfit تباعد وفجوة."
+        },
+        {
+          "id": "fc-d1-c4-4",
+          "front": "What are the 3 systematic steps to address Overfitting?",
+          "back": "1) Detect: Splitting Data (Holdout, K-Fold)\n2) Measure: Metrics (Accuracy, MSE, F1, AUC)\n3) Mitigate: Strategies (Regularization, More Data, Better Features)",
+          "arHint": "اكتشف (تقسيم) ← قِس (مقاييس) ← عالِج (استراتيجيات)."
+        }
+      ]
+    },
+    {
+      "id": "d1-c5",
+      "number": 5,
+      "title": "استراتيجيات تقسيم البيانات (Holdout و K-Fold و Stratified)",
+      "enTitle": "Data Splitting Strategies: Holdout, K-Fold & Stratified K-Fold",
+      "bigPicture": "كيف نختبر النموذج على «المستقبل» قبل إطلاقه؟ نخفي جزءاً من بياناتنا لنحاكي البيانات غير المرئية! في هذه المجموعة نتدرج عبر 3 مشاكل حقيقية تواجه التقسيم (البيانات المرتّبة، البيانات الصغيرة، والبيانات غير المتوازنة) ونصل للحل الذهبي: Stratified K-Fold.",
+      "estimatedMinutes": 16,
+      "concepts": [
+        {
+          "id": "d1-c5-k1",
+          "title": "تقسيم Holdout الثلاثي ومشكلة البيانات المرتّبة (Ordered Data)",
+          "enTerm": "Holdout Split (Train / Val / Test) & Shuffling",
+          "tag": "Slides 27, 29–32",
+          "story": "تخيّل أنك تستعد لاختبار نهائي: تقرأ كتاب الشرح لتتعلّم (Training Set)، ثم تحل نماذج تجريبية لتعدّل طريقة مذاكرتك (Validation Set)، وأخيراً تدخل الامتحان الرسمي مرة واحدة فقط لتقيس مستواك الحقيقي (Test Set — Used Once!). لكن ماذا لو كانت البيانات مرتّبة حسب الفئة مثل [1,1,1,1,1,2,2 | 3,3] كما رسم المحاضر ص33؟ حينها لن يرى التدريب الفئة 3 ولن يرى الاختبار 1 و 2! الحل: اخلط البيانات (Shuffle) قبل التقسيم.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Split Subset", "Typical Share (Slide 27)", "الوظيفة الدقيقة لكل قسم"],
+              "rows": [
+                ["Training Set", "60%", "Updates Parameters (w, b) — يدرّب أوزان النموذج."],
+                ["Validation Set (Val)", "20%", "Tunes Hyperparams & Selects Model — يضبط الإعدادات ويختار أفضل نموذج."],
+                ["Test Set", "20%", "Final Check (Used Once!) — فحص نهائي محايد يُستخدم مرة واحدة فقط!"]
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Ordered Data Bias → Fix: Shuffle",
+                  "enSub": "Real-world data is often ordered by date, time, or class",
+                  "ar": "التقسيم المباشر لبيانات مرتّبة يعطي Train كل Class A و Test كل Class B (انحياز قاتل). الحل الأول: خلط البيانات (Shuffle) قبل التقسيم."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "In a 60% / 20% / 20% Holdout Split (Slide 27), what is the exact role of the Validation Set vs. the Test Set?",
+            "options": [
+              "Validation updates weights (w, b); Test tunes hyperparameters",
+              "Validation tunes hyperparameters and selects the model; Test is the final unbiased check used ONCE",
+              "Validation is used once at the end; Test is used repeatedly during training",
+              "Both Validation and Test are used to compute gradients during Backward Pass"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Train (60%) updates w, b | Val (20%) tunes hyperparameters & selects model | Test (20%) = Final Check (Used Once).",
+            "arExplanation": "التدريب لتحديث الأوزان، التحقق لضبط Hyperparameters واختيار النموذج، والاختبار للفحص النهائي مرة واحدة فقط."
+          }
+        },
+        {
+          "id": "d1-c5-k2",
+          "title": "البيانات الصغيرة وحل K-Fold Cross Validation",
+          "enTerm": "Law of Small Numbers & K-Fold Cross Validation",
+          "tag": "Slides 32–36",
+          "story": "لو كان لديك 50 عينة فقط وأخذت 20% للاختبار (10 عينات فقط)، فقد يقع حظك في اختبار سهل جداً (Lucky Split → دقة 98% وهمية!) أو اختبار كله حالات صعبة (Unlucky Split → دقة 65% ظالمة!) رغم أنها نفس البيانات. الحل العبقري: K-Fold Cross Validation — نقسّم البيانات إلى K أجزاء (مثلاً 5)، نختبر على جزء وندرب على البقية، ونُدوّر 5 جولات حتى تُختبر 100% من البيانات ثم نأخذ المتوسط!",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                { "num": "Step 1", "en": "Split into K equal folds (e.g., K = 5)", "ar": "تقسيم البيانات المخلوطة إلى K أجزاء متساوية." },
+                { "num": "Step 2", "en": "Train on K − 1, Validate on 1", "ar": "التدريب على K−1 أجزاء والاختبار على الجزء المتبقي." },
+                { "num": "Step 3", "en": "Rotate K times", "ar": "تدوير جزء التحقق حتى يُختبر كل جزء (وكل نقطة) مرة واحدة بالضبط." },
+                { "num": "Step 4", "en": "Average the K scores", "ar": "حساب متوسط الدرجات لإزالة عامل الحظ (تقييم 100% من البيانات بدلاً من 20%)." }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why does K-Fold Cross Validation solve the 'Lucky vs. Unlucky Split' problem on small datasets?",
+            "options": [
+              "Because it deletes hard cases from the dataset",
+              "Because every data point serves as a test sample exactly once (evaluating on 100% of data) and scores are averaged",
+              "Because it doubles the number of training rows by duplicating them",
+              "Because it eliminates the need for a Loss Function"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "K-Fold evaluates on 100% of the data across K rounds (each point tested once) and averages scores, removing luck.",
+            "arExplanation": "كل نقطة بيانات تعمل كعينة اختبار مرة واحدة بالضبط عبر الجولات، وبأخذ المتوسط يختفي أثر التقسيم المحظوظ أو غير المحظوظ."
+          }
+        },
+        {
+          "id": "d1-c5-k3",
+          "title": "البيانات غير المتوازنة وحل Stratified K-Fold",
+          "enTerm": "Imbalanced Data & Stratified K-Fold",
+          "tag": "Slides 37–38 + Notes p.42–43",
+          "story": "تخيّل بيانات طبية فيها 90% سليم (Class A) و10% مريض (Class B) كما كتب المحاضر على السبورة (ص42). لو استخدمت K-Fold العادي قد تقع طيّة فيها 100% سليم و0% مريض! عندها يستحيل حساب Recall أو F1 لأن الفئة النادرة اختفت! الحل: Stratification (التقسيم الطبقي) الذي يُجبر كل طيّة على حفظ نفس النسبة بالضبط (90% A و10% B في كل طيّة). وعند دمجها مع K-Fold نحصل على الأفضل من العالمين: Stratified K-Fold.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Method (Dataset: 90% A, 10% B)", "Fold 1 / Fold 2 / Fold 3 Ratios (Notes p.42)", "النتيجة"],
+              "rows": [
+                ["Regular K-Fold", "Fold 1: 100% A, 0% B · Fold 2: 95% A, 5% B · Fold 3: 85% A, 15% B", "خطر اختفاء الفئة النادرة في بعض الطيّات وتعذّر حساب Recall/F1."],
+                ["Stratified K-Fold", "Fold 1: 90% A, 10% B · Fold 2: 90% A, 10% B · Fold 3: 90% A, 10% B", "يحفظ نسبة الفئات بدقة في كل طيّة + يقيّم 100% من البيانات (Best of both worlds!)."]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "splitSim",
+              "heading": "محاكي التقسيم التفاعلي: قارن Ordered vs Random vs Stratified",
+              "config": {}
+            }
+          ],
+          "microCheck": {
+            "question": "You have a small dataset with 30 samples (24 Class 1 = 80%, 6 Class 0 = 20%). Which splitting strategy guarantees that EVERY validation fold preserves the exact 80%/20% class ratio while evaluating all 30 samples?",
+            "options": [
+              "Ordered Holdout Split",
+              "Single Random 80/20 Split",
+              "Regular K-Fold Cross Validation",
+              "Stratified K-Fold Cross Validation"
+            ],
+            "correctIndex": 3,
+            "enTakeaway": "Stratified K-Fold = best of both worlds (small data + imbalanced classes): preserves exact class ratios in every fold.",
+            "arExplanation": "هذا هو مثال سبورة المحاضر (ص43: 24 عينة و6 عينات) — Stratified K-Fold يضمن الحفاظ على نسبة 80%/20% في كل طيّة وتقييم 100% من البيانات."
+          }
+        }
+      ],
+      "examTraps": [
+        "لا تستخدم Test Set لضبط Hyperparameters أو اختيار النموذج — هذا دور Validation Set؛ أما Test Set فيُستخدم مرة واحدة فقط في النهاية (Used Once).",
+        "الخلط العشوائي (Shuffling) يحل مشكلة البيانات المرتّبة (Ordered Data)، لكنه لا يضمن وجود الفئة النادرة في Test عند البيانات غير المتوازنة؛ لذلك نحتاج Stratification.",
+        "عندما يجتمع شرطان في السؤال (بيانات صغيرة + فئات غير متوازنة) فالإجابة المثالية دائماً هي Stratified K-Fold."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الثلاثة التالية حول استراتيجيات تقسيم البيانات:",
+        "questions": [
+          {
+            "id": "d1-c5-rq1",
+            "conceptTitle": "Holdout Split & Ordered Data",
+            "question": "ما وظيفة كل من Training و Validation و Test في Holdout Split؟ وما مشكلة Ordered Data وكيف نصلحها؟",
+            "requiredTerms": ["Training", "Validation", "Hyperparameters", "Test", "Used Once", "Shuffle"],
+            "referenceAnswer": "Training (60%) updates parameters (w, b); Validation (20%) tunes hyperparameters and selects the model; Test (20%) is the final unbiased check used once. Ordered data causes biased splits where Train/Test miss classes; the fix is to shuffle data before splitting."
+          },
+          {
+            "id": "d1-c5-rq2",
+            "conceptTitle": "Small Data & K-Fold CV",
+            "question": "لماذا يفشل التقسيم الفردي العشوائي مع البيانات الصغيرة (Law of Small Numbers)، وكيف يحل K-Fold Cross Validation هذه المشكلة؟",
+            "requiredTerms": ["Lucky", "Unlucky", "K-Fold", "100%", "Average"],
+            "referenceAnswer": "On small datasets, a single 20% test split is tiny and can be 'Lucky' (easy cases) or 'Unlucky' (hard cases). K-Fold splits data into K folds, trains on K−1, validates on 1, rotates until every point is tested once (100% evaluated), and averages the K scores."
+          },
+          {
+            "id": "d1-c5-rq3",
+            "conceptTitle": "Imbalanced Data & Stratified K-Fold",
+            "question": "ما مشكلة K-Fold العادي مع البيانات غير المتوازنة (Imbalanced Data)، وكيف يحلها Stratified K-Fold؟",
+            "requiredTerms": ["Imbalanced", "Stratification", "class ratios", "Stratified K-Fold", "Recall", "F1"],
+            "referenceAnswer": "With imbalanced data, random or regular K-Fold may produce a fold with zero rare-class samples, making Recall/F1 impossible to compute. Stratified K-Fold forces every fold to preserve the exact original class ratios while still evaluating 100% of data."
+          }
+        ],
+        "minWords": 22
+      },
+      "quiz": [
+        {
+          "id": "d1-c5-q1",
+          "question": "A dataset is sorted chronologically so all Class A samples come first and all Class B samples come last. If you split 80/20 without shuffling, what happens?",
+          "options": [
+            "The model generalizes better to future time periods",
+            "Ordered Split Bias: the model trains mostly/only on Class A and never learns Class B",
+            "Class ratios are preserved automatically",
+            "K-Fold runs automatically"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Splitting ordered data directly causes Ordered Bias — shuffle before splitting!",
+          "arExplanation": "التقسيم المباشر للبيانات المرتّبة يجعل التدريب خالياً من الفئة B أو الاختبار خالياً من الفئة A (Slide 30)."
+        },
+        {
+          "id": "d1-c5-q2",
+          "question": "On a small dataset, random split #1 gives 98% accuracy while random split #2 on the exact same data gives 65% accuracy. What phenomenon is this (Slide 33)?",
+          "options": [
+            "The Law of Small Numbers ('Lucky' vs. 'Unlucky' splits)",
+            "The Accuracy Paradox",
+            "Data Leakage",
+            "Curse of Dimensionality"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Law of Small Numbers: tiny 20% samples fluctuate wildly between Lucky and Unlucky splits → use K-Fold.",
+          "arExplanation": "تباين النتيجة بين 98% و 65% على نفس البيانات الصغيرة هو بالضبط مثال السلايد 33 لـ Lucky vs Unlucky Split."
+        },
+        {
+          "id": "d1-c5-q3",
+          "question": "In 5-Fold Cross Validation, how many times does each individual data point serve as part of the validation/test fold?",
+          "options": [
+            "Zero times",
+            "Exactly once (100% of data is evaluated across the 5 rounds)",
+            "Five times",
+            "Only 20% of points are ever tested"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "In K-Fold CV, every data point is tested exactly once and trained on K−1 times.",
+          "arExplanation": "في K-Fold، تدور طيّة التحقق K مرات بحيث تُختبر كل نقطة بيانات مرة واحدة بالضبط (Slide 35)."
+        },
+        {
+          "id": "d1-c5-q4",
+          "question": "Why does a random split on 95% Blue / 5% Red data threaten metrics like Recall and F1-Score?",
+          "options": [
+            "The test split might accidentally contain ZERO Red samples, making Recall/F1 impossible to evaluate properly",
+            "Random splits always convert Red samples into Blue",
+            "Stratification increases training MSE",
+            "Recall can only be computed on regression problems"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Stratification guarantees the minority ('Red x') class is present in Test with the same ratio so Recall & F1 are valid.",
+          "arExplanation": "بدون Stratification قد يخلو الاختبار تماماً من العينات النادرة ('Where is the Red x?') فيتعذر قياس Recall و F1."
+        },
+        {
+          "id": "d1-c5-q5",
+          "question": "Which subset of the Holdout Split is strictly reserved for tuning hyperparameters and selecting the winning model?",
+          "options": [
+            "Training Set",
+            "Validation Set",
+            "Test Set",
+            "Raw Uncleaned Set"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Validation Set tunes hyperparameters & selects the model; Test Set is untouched until the final check.",
+          "arExplanation": "مجموعة التحقق (Validation Set) مخصصة لضبط Hyperparameters واختيار النموذج، للحفاظ على حيادية Test Set."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c5-1",
+          "front": "Roles of Train (60%), Val (20%), and Test (20%) in Holdout Split?",
+          "back": "Train: Updates parameters (w, b).\nVal: Tunes hyperparameters & selects model.\nTest: Final unbiased check (Used Once).",
+          "arHint": "التدريب للأوزان، التحقق للـ Hyperparameters، والاختبار فحص نهائي لمرة واحدة."
+        },
+        {
+          "id": "fc-d1-c5-2",
+          "front": "Problem → Fix progression for Data Splitting (Ordered, Small, Imbalanced)?",
+          "back": "Ordered data → Shuffle before splitting.\nSmall dataset (Lucky/Unlucky splits) → K-Fold Cross Validation.\nImbalanced classes → Stratified Splitting / Stratified K-Fold.",
+          "arHint": "مرتبة←خلط، صغيرة←K-Fold، غير متوازنة←Stratified K-Fold."
+        },
+        {
+          "id": "fc-d1-c5-3",
+          "front": "Why does K-Fold Cross Validation work better than a single 80/20 split on small data?",
+          "back": "Every data point serves as a test sample exactly once (evaluates 100% of data across K rounds) and averages the K scores, removing the luck factor.",
+          "arHint": "يقيّم 100% من البيانات بدل 20% ويزيل عامل الحظ بمتوسط الدرجات."
+        },
+        {
+          "id": "fc-d1-c5-4",
+          "front": "What does Stratification guarantee in Stratified K-Fold?",
+          "back": "Every fold preserves the exact same class ratios as the original dataset (e.g., 90% A / 10% B in every fold), ensuring minority samples appear for valid Recall & F1.",
+          "arHint": "يحافظ على نفس نسب الفئات في كل طيّة دون استثناء."
+        }
+      ]
+    },
+    {
+      "id": "d1-c6",
+      "number": 6,
+      "title": "مقاييس الأداء (Metrics) وخطوط الأساس (Baselines)",
+      "enTitle": "Performance Measurements (Metrics) & Dummy Baselines",
+      "bigPicture": "بعد تقسيم البيانات بنزاهة، كيف نختار المقياس المناسب لمسألتنا؟ هنا تفرّق بوضوح بين Loss و Metric، وتتقن مقاييس الانحدار (MAE / MSE / RMSE) ومقاييس التصنيف (Accuracy Paradox / Confusion Matrix / Precision / Recall / F1)، وتعرف متى تكون درجتك جيدة فعلاً عبر Dummy Baselines.",
+      "estimatedMinutes": 20,
+      "concepts": [
+        {
+          "id": "d1-c6-k1",
+          "title": "دالة الخسارة (Loss) مقابل مقياس الأداء (Metric)",
+          "enTerm": "Loss Function vs. Metric (Differentiable vs. Interpretable)",
+          "tag": "Slides 40–41, 45–46",
+          "story": "الـ Loss يتحدث بلغة «الآلة» أثناء التدريب، لذا يشترط أن يكون أملساً وقابلاً للاشتقاق (Differentiable) لحساب المشتقات (مثل Cross-Entropy و MSE). أما الـ Metric فيتحدث بلغة «الإنسان ومدير العمل» أثناء التقييم (Validation/Test)، لذا يجب أن يكون قابلاً للتفسير (Interpretable) مثل الدقة أو F1 أو الدولار. لذلك إجابة السؤال الشهير في السلايد 46: هل نستخدم Accuracy كـ Loss؟ لا! لأنها غير قابلة للاشتقاق (Non-differentiable).",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Dimension", "Loss Function (For the Machine)", "Metric (For the Human)"],
+              "rows": [
+                ["When Used", "During Training", "During Evaluation (Validation / Test)"],
+                ["Key Requirement", "MUST be Differentiable (smooth) for gradients", "MUST be Interpretable by humans (business value)"],
+                ["Examples", "Cross-Entropy (Logloss), MSE", "Accuracy, F1-Score, Dollar Amount (MAE/RMSE)"]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Can we use Classification Accuracy directly as a Loss Function for Gradient Descent? Why or why not (Slide 46)?",
+            "options": [
+              "Yes, because Accuracy is always smooth and differentiable",
+              "No, because Accuracy is non-differentiable (we cannot compute smooth gradients from step counts)",
+              "Yes, whenever the dataset is balanced",
+              "No, because Accuracy can only be calculated on Regression tasks"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Loss = Training + Differentiable (Machine). Metric = Evaluation + Interpretable (Human). Accuracy cannot be a Loss because it is non-differentiable.",
+            "arExplanation": "إجابة السلايد 46 الحرفية: No, non-differentiable — الدقة تعتمد على عدّ الإجابات الصحيحة (دالة متقطعة بلا مشتقة مفيدة)."
+          }
+        },
+        {
+          "id": "d1-c6-k2",
+          "title": "مقاييس الانحدار: MAE مقابل MSE مقابل RMSE",
+          "enTerm": "Regression Metrics: MAE, MSE & RMSE",
+          "tag": "Slides 42–43",
+          "story": "لو كنت تتنبأ بأسعار المنازل وكان MAE = 10,000 فهذا يعني ببساطة: «في المتوسط أخطئ بـ $10,000» — سهل الشرح ومقاوم للقيم الشاذة. أما MSE = 100,000,000 فوحدته «دولار مربع ($²)» يصعب شرحها، لكنه يعاقب الأخطاء الضخمة بقسوة (خطأ 10 يصبح 10²=100!). وللجمع بين الميزتين نأخذ الجذر التربيعي (RMSE = √MSE) فيُعيد الوحدة للدولار مع إبقاء العقوبة القاسية على الأخطاء الفادحة.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\text{MAE} = \\frac{1}{n}\\sum |y - \\hat{y}|, \\qquad \\text{MSE} = \\frac{1}{n}\\sum (y - \\hat{y})^2, \\qquad \\text{RMSE} = \\sqrt{\\text{MSE}}",
+              "symbols": [
+                { "sym": "\\text{MAE}", "name": "Mean Absolute Error", "ar": "خطّي ومقاوم للشواذ (Robust)، وحدته نفس وحدة الهدف ($)" },
+                { "sym": "\\text{MSE}", "name": "Mean Squared Error", "ar": "حساس جداً للشواذ (10²=100)، سهل الاشتقاق، وحدته مربّعة ($²)" },
+                { "sym": "\\text{RMSE}", "name": "Root Mean Squared Error", "ar": "جذر MSE — يُعيد الوحدة للأصل ($) ويبقى حساساً للأخطاء الضخمة" }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "outlierLab",
+              "heading": "مختبر القيم الشاذة: شاهد كيف يفجّر Outlier واحد قيمة RMSE بينما يصمد MAE",
+              "config": {}
+            }
+          ],
+          "microCheck": {
+            "question": "Why do practitioners take the square root of MSE to compute RMSE when predicting House Prices (Slide 43)?",
+            "options": [
+              "To make the metric completely insensitive to outliers",
+              "To bring the units back from Dollars Squared ($²) to interpretable Dollars while still punishing large errors heavily",
+              "Because MSE cannot be differentiated",
+              "To convert a Regression task into a Classification task"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "MAE = robust, original units | MSE = penalizes big errors, squared units ($²) | RMSE = √MSE brings units back to dollars.",
+            "arExplanation": "MSE وحدته دولار مربّع ($²) يصعب تفسيرها، وأخذ الجذر التربيعي (RMSE) يُعيد الوحدة إلى الدولار مع الحفاظ على حساسية الأخطاء الكبيرة."
+          }
+        },
+        {
+          "id": "d1-c6-k3",
+          "title": "مقاييس التصنيف: مفارقة الدقة، مصفوفة الارتباك، Precision و Recall و F1",
+          "enTerm": "Accuracy Paradox, Confusion Matrix, Precision, Recall & F1-Score",
+          "tag": "Slides 44, 47–52",
+          "story": "لو 99% من المرضى أصحاء و1% مصابون، فالنموذج الكسول الذي يقول للجميع «سليم!» يحقق 99% Accuracy لكنه فاشل تماماً (Accuracy Paradox)! هنا نفتح «مصفوفة الارتباك» (Confusion Matrix): هل يهمك ألا تحذف إيميلاً حقيقياً مهماً (تقليل False Positives → استخدم Precision مثل Spam Filter)؟ أم يهمك ألا تفوّت مريض سرطان أبداً (تقليل False Negatives → استخدم Recall مثل Cancer/Fraud)؟ وإن أردت التوازن بينهما فاستخدم F1-Score (المتوسط التوافقي Harmonic Mean) الذي يُعاقب أي صفر فوراً!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\text{Precision} = \\frac{TP}{TP + FP}, \\qquad \\text{Recall} = \\frac{TP}{TP + FN}, \\qquad F_1 = 2 \\times \\frac{\\text{Precision} \\times \\text{Recall}}{\\text{Precision} + \\text{Recall}}",
+              "symbols": [
+                { "sym": "TP / TN", "name": "True Positive / True Negative", "ar": "التوقعات الصحيحة (موجب صحيح وسالب صحيح)؛ Accuracy = (TP+TN)/Total" },
+                { "sym": "FP", "name": "False Positive (False Alarm)", "ar": "إنذار كاذب (حذف إيميل عمل حقيقي كأنه Spam) ← يضرب Precision" },
+                { "sym": "FN", "name": "False Negative (Missed Case)", "ar": "تفويت حالة حقيقية (إخبار مريض سرطان أنه سليم!) ← يضرب Recall" },
+                { "sym": "F_1", "name": "Harmonic Mean", "ar": "متوسط توافقي (وليس حسابياً!): إذا كانت P=100% و R=0% فالمتوسط 50% لكن F1 = 0!" }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": ["Metric", "Core Question (Slides 50–52)", "متى نستخدمه؟ (أمثلة كاوست)"],
+              "rows": [
+                ["Precision", "Of all times the model predicted YES, how often was it right?", "عندما يكون False Positive مكلفاً/مزعجاً → Spam Filter."],
+                ["Recall", "Of all Real YES cases in the world, how many did we find?", "عندما يكون False Negative خطيراً/قاتلاً → Cancer / Fraud Detection."],
+                ["F1-Score", "Harmonic mean balancing Precision & Recall (Precision-Recall Tradeoff)", "للبيانات غير المتوازنة عندما نحتاج جودة عالية في كليهما معاً."]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "confusionMatrix",
+              "heading": "مختبر مصفوفة الارتباك: حرّك TP/FP/FN/TN وجرّب فخ 99% و Spam و Cancer",
+              "config": {}
+            }
+          ],
+          "microCheck": {
+            "question": "Why does F1-Score use the Harmonic Mean instead of the regular Arithmetic Mean of Precision and Recall (Slide 52)?",
+            "options": [
+              "Harmonic Mean is always larger than Arithmetic Mean",
+              "It forces the model to be good at BOTH — if Precision = 100% and Recall = 0%, the arithmetic average is 50%, but F1-Score is 0",
+              "Arithmetic Mean cannot be computed on percentages",
+              "Harmonic Mean ignores True Positives"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "F1 = Harmonic Mean: forces high performance on BOTH Precision & Recall (P=100%, R=0% → Avg=50%, F1=0).",
+            "arExplanation": "المتوسط التوافقي يفضح النموذج الذي يتفوق في مقياس واحد ويخفق في الآخر؛ فإذا كان أحدهما صفراً يصبح F1 صفراً فوراً."
+          }
+        },
+        {
+          "id": "d1-c6-k4",
+          "title": "خطوط الأساس الغبية (Dummy Baselines): كيف تعرف أن درجتك جيدة؟",
+          "enTerm": "Dummy Baselines (Mode, Mean, Median)",
+          "tag": "Slides 53–54",
+          "story": "لو قلت لك إن نموذجك حقق F1 = 40% — هل هذا ممتاز أم سيئ؟ لا يمكنك الحكم من الرقم وحده! يجب مقارنته بـ «نموذج غبي» (Dummy Baseline) لا يتعلم شيئاً: في التصنيف يتوقع دائماً الفئة الأكثر تكراراً (Majority Class / Mode)، وفي الانحدار يتوقع دائماً المتوسط (Mean لـ MSE) أو الوسيط (Median لـ MAE). إذا لم يهزم نموذجك هذا التوقع الغبي، فهو لم يتعلم شيئاً بعد!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Task / Metric", "Dummy Baseline Rule (Slide 54 + Notes)", "ماذا يعني الفشل في هزيمته؟"],
+              "rows": [
+                ["Classification Baseline", "Always predict the Majority Class (Mode)", "نموذجك لم يتعلم أي نمط حقيقي من الخصائص."],
+                ["Regression — MSE Baseline", "Always predict the Mean (Average)", "أداؤك أسوأ من مجرد تخمين المتوسط الحسابي!"],
+                ["Regression — MAE Baseline", "Always predict the Median", "أداؤك أسوأ من مجرد تخمين الوسيط!"]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "According to Slide 54, which Dummy Baselines should you compare against for Classification, Regression (MSE), and Regression (MAE) respectively?",
+            "options": [
+              "Majority Class (Mode), Mean, Median",
+              "Minority Class, Median, Mean",
+              "Random Guess, Mode, Variance",
+              "Mean, Mode, Standard Deviation"
+            ],
+            "correctIndex": 0,
+            "enTakeaway": "Baselines: Classification → Majority Class (Mode) | Regression MSE → Mean | Regression MAE → Median.",
+            "arExplanation": "قاعدة السلايد 54 مع ملاحظات المحاضر: التصنيف ← Majority Class (Mode)، الانحدار بـ MSE ← Mean، الانحدار بـ MAE ← Median."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع جداً: الخلط بين Precision و Recall! تذكّر: Precision مقامه (TP + FP) ويحمي من False Positives (مثل Spam)، بينما Recall مقامه (TP + FN) ويحمي من False Negatives (مثل Cancer/Fraud).",
+        "انتبه لثنائية Dummy Baselines في Regression: مع MSE نستخدم Mean (المتوسط)، ومع MAE نستخدم Median (الوسيط) — لا تعكس بينهما!",
+        "تذكّر أن Accuracy لا تصلح لسببين مختلفين: (1) لا تصلح كـ Loss لأنها غير قابلة للاشتقاق، (2) وتضللنا كـ Metric في البيانات غير المتوازنة (Accuracy Paradox)."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الأربعة التالية لتثبيت جميع المقاييس وخطوط الأساس:",
+        "questions": [
+          {
+            "id": "d1-c6-rq1",
+            "conceptTitle": "Loss vs. Metric",
+            "question": "ما الفرق بين Loss Function و Metric؟ ولماذا لا نستطيع استخدام Accuracy كـ Loss؟",
+            "requiredTerms": ["Differentiable", "Interpretable", "Training", "Evaluation", "non-differentiable"],
+            "referenceAnswer": "Loss is for the machine during Training and must be differentiable (e.g., MSE, Cross-Entropy). Metric is for humans during Evaluation and must be interpretable (e.g., Accuracy, F1, Dollars). Accuracy cannot be used as a Loss because it is non-differentiable."
+          },
+          {
+            "id": "d1-c6-rq2",
+            "conceptTitle": "MAE vs. MSE vs. RMSE",
+            "question": "قارن بين MAE و MSE و RMSE من حيث الحساسية للقيم الشاذة (Outliers) والوحدة (Units).",
+            "requiredTerms": ["MAE", "Robust", "MSE", "Outliers", "RMSE"],
+            "referenceAnswer": "MAE averages |y − ŷ|, is robust to outliers, and stays in original units. MSE averages (y − ŷ)², heavily punishes outliers and is easy to differentiate, but has squared units ($²). RMSE = √MSE restores original units while preserving heavy penalty on big errors."
+          },
+          {
+            "id": "d1-c6-rq3",
+            "conceptTitle": "Precision, Recall & F1-Score",
+            "question": "متى نركز على Precision (مع مثال)؟ ومتى نركز على Recall (مع مثال)؟ ولماذا يستخدم F1 المتوسط التوافقي (Harmonic Mean)؟",
+            "requiredTerms": ["Precision", "False Positives", "Spam", "Recall", "False Negatives", "Cancer", "Harmonic Mean"],
+            "referenceAnswer": "Precision = TP/(TP+FP) is prioritized when False Positives are costly (e.g., Spam filter — don't delete real emails). Recall = TP/(TP+FN) is prioritized when False Negatives are fatal/dangerous (e.g., Cancer/Fraud detection). F1 uses the Harmonic Mean so a model must excel at BOTH (if P=100% and R=0%, F1=0)."
+          },
+          {
+            "id": "d1-c6-rq4",
+            "conceptTitle": "Dummy Baselines",
+            "question": "ما هي الـ Dummy Baselines الثلاثة (للتصنيف، ولانحدار MSE، ولانحدار MAE) ولماذا نحتاجها؟",
+            "requiredTerms": ["Baseline", "Majority Class", "Mean", "Median"],
+            "referenceAnswer": "Baselines tell us if a score is actually good. Classification baseline predicts the Majority Class (Mode); Regression MSE baseline predicts the Mean; Regression MAE baseline predicts the Median. If a model cannot beat the baseline, it has not learned anything."
+          }
+        ],
+        "minWords": 24
+      },
+      "quiz": [
+        {
+          "id": "d1-c6-q1",
+          "question": "A fraud-detection system misses 40% of real fraudulent transactions (high False Negatives) though its alerts are rarely false alarms. Which metric will expose this danger most directly?",
+          "options": [
+            "Recall = TP / (TP + FN)",
+            "Precision = TP / (TP + FP)",
+            "Accuracy",
+            "MSE"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Missing real positives = False Negatives (FN) → directly lowers Recall.",
+          "arExplanation": "تفويت حالات احتيال حقيقية هو False Negatives، والمقياس الذي يضع FN في المقام ويفضح هذا الفشل هو Recall."
+        },
+        {
+          "id": "d1-c6-q2",
+          "question": "In an email Spam Filter, marking a crucial job-offer email as Spam is an expensive mistake. Which error is this, and which metric should you prioritize?",
+          "options": [
+            "False Negative → prioritize Recall",
+            "False Positive → prioritize Precision",
+            "True Negative → prioritize MAE",
+            "True Positive → prioritize MSE"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Marking a real email as Spam = False Positive → prioritize Precision.",
+          "arExplanation": "تصنيف رسالة حقيقية كأنها Spam هو إنذار كاذب (False Positive)، وتقليله يتطلب رفع Precision (Slide 50)."
+        },
+        {
+          "id": "d1-c6-q3",
+          "question": "A classifier achieves Precision = 100% (1.0) and Recall = 0% (0.0) on an imbalanced dataset. What are its Arithmetic Mean vs. F1-Score?",
+          "options": [
+            "Arithmetic Mean = 50%, F1-Score = 50%",
+            "Arithmetic Mean = 50%, F1-Score = 0%",
+            "Arithmetic Mean = 0%, F1-Score = 100%",
+            "Arithmetic Mean = 100%, F1-Score = 50%"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "F1 = 2(P×R)/(P+R): if either P or R is 0, F1 = 0!",
+          "arExplanation": "المتوسط الحسابي (100+0)/2 = 50%، لكن في المتوسط التوافقي البسط (100 × 0 = 0) فيكون F1 = 0% (Slide 52)."
+        },
+        {
+          "id": "d1-c6-q4",
+          "question": "Your regression dataset contains several extreme price outliers that you do NOT want to dominate your evaluation score. Which metric is more robust to outliers?",
+          "options": [
+            "MAE (Mean Absolute Error)",
+            "MSE (Mean Squared Error)",
+            "RMSE (Root Mean Squared Error)",
+            "Cross-Entropy Loss"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "MAE treats all errors linearly (robust to outliers), while MSE/RMSE square errors and amplify outliers.",
+          "arExplanation": "MAE يعامل الأخطاء خطياً دون تربيع فهو أكثر مقاومة للقيم الشاذة مقارنة بـ MSE و RMSE."
+        },
+        {
+          "id": "d1-c6-q5",
+          "question": "You evaluate a house-price regression model using MAE. Which Dummy Baseline must your model beat to prove it learned anything?",
+          "options": [
+            "Always predicting the Median house price",
+            "Always predicting the Mode (most frequent category)",
+            "Always predicting 0",
+            "Always predicting the maximum house price"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "MAE baseline → Median | MSE baseline → Mean | Classification baseline → Majority Class (Mode).",
+          "arExplanation": "خط الأساس لمقياس MAE في الانحدار هو الوسيط (Median)، بينما لمقياس MSE هو المتوسط (Mean)."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c6-1",
+          "front": "Loss Function vs. Metric (key differences + why Accuracy isn't a Loss)?",
+          "back": "Loss: Training, must be Differentiable (for Machine: MSE, Cross-Entropy).\nMetric: Evaluation, must be Interpretable (for Human: Accuracy, F1, Dollars).\nAccuracy cannot be a Loss because it is non-differentiable.",
+          "arHint": "Loss للتدريب وقابل للاشتقاق؛ Metric للتقييم وقابل للتفسير."
+        },
+        {
+          "id": "fc-d1-c6-2",
+          "front": "MAE vs. MSE vs. RMSE (formulas, outliers, units)?",
+          "back": "MAE = (1/n)Σ|y−ŷ| → robust to outliers, original units.\nMSE = (1/n)Σ(y−ŷ)² → sensitive to outliers, differentiable, squared units ($²).\nRMSE = √MSE → original units + punishes large errors.",
+          "arHint": "MAE مقاوم للشواذ؛ MSE يعاقب بتربيع الوحدة؛ RMSE يعيد الوحدة الأصلية."
+        },
+        {
+          "id": "fc-d1-c6-3",
+          "front": "What is the Accuracy Paradox?",
+          "back": "On 99% Class A / 1% Class B data, a 'Lazy Model' always predicting Class A gets 99% Accuracy while finding 0% of Class B.",
+          "arHint": "دقة 99% خادعة لنموذج كسول يتجاهل الفئة النادرة تماماً."
+        },
+        {
+          "id": "fc-d1-c6-4",
+          "front": "Precision vs. Recall (formulas, error penalized, and slide examples)?",
+          "back": "Precision = TP/(TP+FP): minimizes False Positives (e.g., Spam Filter).\nRecall = TP/(TP+FN): minimizes False Negatives (e.g., Cancer / Fraud Detection).",
+          "arHint": "Precision يقلل FP (سبام)؛ Recall يقلل FN (سرطان/احتيال)."
+        },
+        {
+          "id": "fc-d1-c6-5",
+          "front": "F1-Score formula & why Harmonic Mean?",
+          "back": "F1 = 2 × (Precision × Recall) / (Precision + Recall).\nHarmonic mean forces the model to be good at BOTH (P=100%, R=0% → F1 = 0).",
+          "arHint": "المتوسط التوافقي يجبر النموذج على الإجادة في Precision و Recall معاً."
+        },
+        {
+          "id": "fc-d1-c6-6",
+          "front": "What are the Dummy Baselines for Classification, MSE, and MAE?",
+          "back": "Classification → Majority Class (Mode)\nRegression (MSE) → Mean (Average)\nRegression (MAE) → Median",
+          "arHint": "تصنيف: الأغلبية Mode | انحدار MSE: المتوسط Mean | انحدار MAE: الوسيط Median."
+        }
+      ]
+    },
+    {
+      "id": "d1-c7",
+      "number": 7,
+      "title": "معالجة فرط التخصيص وتجهيز البيانات (Data Preparation)",
+      "enTitle": "Overfitting Mitigation & Data Preparation Pipeline",
+      "bigPicture": "الخطوة الأخيرة في اليوم الأول تحوّل النظرية إلى ممارسة عملية منظّمة: كيف نضبط Hyperparameters ونكسر «لعنة الأبعاد» (Curse of Dimensionality)، ثم كيف نُعدّ البيانات الخام الفوضوية عبر 4 خطوات متسلسلة (EDA ← Cleaning & Scaling ← Encoding & Feature Engineering ← Fit the Model).",
+      "estimatedMinutes": 20,
+      "concepts": [
+        {
+          "id": "d1-c7-k1",
+          "title": "المعاملات الفائقة (Hyperparameters) وزيادة البيانات وجدول المعالجة",
+          "enTerm": "Hyperparameters (Structural vs. Optimization) & Mitigation Table",
+          "tag": "Slides 55–58, 63",
+          "story": "الـ Parameters (مثل w و b) يتعلمها النموذج بنفسه أثناء التدريب، أما الـ Hyperparameters فهي «مفاتيح الضبط» التي تختارها أنت **قبل** بدء التدريب! نوعان: هيكلية (Structural) تتحكم في مرونة النموذج (درجة كثيرة الحدود، عمق الشجرة، عدد طبقات الشبكة)، وتحسينية (Optimization) مثل Learning Rate. كما أن زيادة حجم البيانات تملأ الفراغات بين النقاط فتمنع المنحنى المتعرج من حفظ الضوضاء.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Hyperparameter Type", "Rigid (Risk: Underfitting)", "Flexible (Risk: Overfitting)"],
+              "rows": [
+                ["Structural (Capacity)", "Poly Degree = 1 (Line) · Tree Depth = 1 (Stump) · NN Layers = 1 (Shallow)", "Poly Degree = 20 (Wiggly) · Tree Depth = 100 (Deep) · NN Layers = 20 (Deep)"],
+                ["Optimization (LR α)", "Too Low → Slow / Stuck", "Just Right → Converges | Too High → Unstable / Diverges"]
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": ["Problem (Slide 63 Master Table)", "Diagnosis (Loss)", "Mitigation (Fix)"],
+              "rows": [
+                ["Underfitting", "Train High, Val High", "↑ Increase Complexity · ↑ Add Features"],
+                ["Overfitting", "Train Low, Val High", "↓ Reduce Complexity · ↓ Remove Noise/Features · ↑ More Data · → Regularization (Next Days)"],
+                ["Good Fit", "Train Low, Val Low", "All good!"]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Which of the following are Structural Hyperparameters that push a model toward Overfitting (too flexible) vs. Underfitting (too rigid)?",
+            "options": [
+              "Rigid (Underfit): Tree Depth = 1, Poly Degree = 1 | Flexible (Overfit): Tree Depth = 100, Poly Degree = 20",
+              "Rigid (Underfit): Tree Depth = 100 | Flexible (Overfit): Tree Depth = 1",
+              "Weights (w, b) are Structural Hyperparameters chosen before training",
+              "Learning Rate is a Structural Hyperparameter controlling tree depth"
+            ],
+            "correctIndex": 0,
+            "enTakeaway": "Hyperparameters are chosen BEFORE training: Structural (Depth/Degree/Layers) control capacity; Optimization (LR) controls training updates.",
+            "arExplanation": "القيم المنخفضة جداً (عمق 1 / درجة 1 / طبقة 1) تسبب جموداً و Underfitting، والقيم المرتفعة جداً (عمق 100 / درجة 20) تسبب مرونة زائدة و Overfitting."
+          }
+        },
+        {
+          "id": "d1-c7-k2",
+          "title": "لعنة الأبعاد (Curse of Dimensionality) وانتقاء الخصائص",
+          "enTerm": "Curse of Dimensionality & Feature Selection",
+          "tag": "Slides 59–62",
+          "story": "تخيّل 10 نقاط موضوعة على خط مستقيم (1D): تغطي الخط بكثافة ممتازة! ضع نفس النقاط العشر في مربع (2D) فتظهر فجوات واضحة. ضعها في مكعب (3D) فتصبح تائهة في فضاء فارغ هائل! كلما أضفت خصائص (أبعاداً) يتضخم الحجم أسّياً (Volume grows exponentially)، وتصبح البيانات متناثرة وتفقد المسافات معناها (كما كتب المحاضر ص64)، فيبدأ النموذج بهلوسة أنماط وهمية لملء الفراغات. الحل: Feature Selection لإزالة الضوضاء وإعادة الكثافة.",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                { "num": "1D", "en": "10 points densely cover the line", "ar": "تغطية كثيفة ممتازة للبيانات." },
+                { "num": "2D", "en": "Same 10 points spread thin → gaps appear", "ar": "تتباعد النقاط وتبدأ الفجوات بالظهور." },
+                { "num": "3D+", "en": "Huge empty space → model hallucinates fake patterns", "ar": "فضاء فارغ ضخم، المسافات تفقد معناها، ويزداد Overfitting." },
+                { "num": "The Fix", "en": "Feature Selection (Remove noise, keep signals)", "ar": "إزالة الخصائص غير المفيدة للعودة لأبعاد أقل وكثافة أعلى." }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What happens as you keep adding more features (dimensions) while keeping the number of samples fixed (Curse of Dimensionality)?",
+            "options": [
+              "Data becomes denser and distances become more reliable",
+              "Space volume grows exponentially, data becomes sparse, distances lose meaning, and the model hallucinates fake patterns",
+              "Overfitting disappears completely",
+              "Validation loss drops to zero automatically"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Curse of Dimensionality: volume grows exponentially → sparse data → hallucinated patterns → Fix: Feature Selection.",
+            "arExplanation": "بزيادة الأبعاد يتضخم الفضاء أسّياً فتتناثر نفس العينات وتظهر فجوات فارغة تدفع النموذج لحفظ الضوضاء؛ والحل هو Feature Selection."
+          }
+        },
+        {
+          "id": "d1-c7-k3",
+          "title": "تجهيز البيانات (الخطوتان 1 و 2): EDA، تسرب البيانات، التنظيف والتقييس",
+          "enTerm": "EDA, Data Leakage, Imputation & Feature Scaling",
+          "tag": "Slides 64–66 + Notes p.71, 75–76",
+          "story": "البيانات الخام مثل ['NaN', 'N/A', -500, 'Cat'] تُسقط النموذج فوراً! قبل التدريب تصبح «محققاً» في خطوة EDA: تفحص توازن الفئات، وتصطاد القيم المستحيلة (عمر = -5 خطأ، عمر = 200 شاذ)، والأخطر «تسرب البيانات» (Data Leakage: وجود عمود محسوب من الإجابة y مثل TransactionID يكشف الـ Label!). ثم تعالج القيم المفقودة (Drop أو Impute بـ Mean/Median للأرقام و Mode للفئات)، وتُقيّس الأرقام (Scaling) حتى لا يبتلع الدخل ($100k) عمود العمر (50) أو الجنس (0-1)!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Prep Step", "Techniques & Exact Rules (Slides 65–66 + Notes)", "متى ولماذا؟"],
+              "rows": [
+                ["Step 1: EDA (Exploratory Data Analysis)", "1) Check Target Distribution (Imbalanced? → Stratified Split & F1). 2) Sanity Checks: Impossible Values (Age: -5 error, 200 outlier) & Data Leakage (feature computed using label y).", "قبل التدريب: اكتشاف الأخطاء الخفية وتسرب الإجابة."],
+                ["Step 2A: Missing Values (NaN)", "1) Drop row (only if lots of data). 2) Impute: Mean/Median for numbers ([10, ?, 30] → 20); Majority (Mode) for categories (Notes p.71: male/female).", "النماذج لا تستطيع إجراء عمليات حسابية على خلايا فارغة."],
+                ["Step 2B: Feature Scaling", "Min-Max Scaler → [0, 1] | Standard Scaler → μ = 0, σ = 1.", "يمنع الخاصية ذات الأرقام الضخمة (Income 100k / Price $1000) من الهيمنة غير العادلة على Age (50) أو Gender (0-1) (Notes p.75–76)."]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "During EDA, you discover a feature column 'TransactionID' that embeds the fraud label inside its digits, giving 100% validation accuracy that fails in production. What is this red flag called?",
+            "options": [
+              "Feature Scaling",
+              "Data Leakage (feature computed using or containing the label y)",
+              "Underfitting",
+              "Label Encoding"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Data Leakage = a feature X contains or is computed from the target label y (e.g., TransactionID containing label).",
+            "arExplanation": "وجود خاصية تتضمن الإجابة y أو حُسبت منها هو Data Leakage (Slide 65 + ملاحظة المحاضر: feature computed using label)."
+          }
+        },
+        {
+          "id": "d1-c7-k4",
+          "title": "تجهيز البيانات (الخطوتان 3 و 4): الترميز، هندسة الخصائص وتدريب النموذج",
+          "enTerm": "Encoding (Label vs. One-Hot), Feature Engineering & Fit Model",
+          "tag": "Slides 67–68",
+          "story": "النماذج تتحدث الرياضيات لا الإنجليزية! لتحويل النصوص إلى أرقام ننتبه لسؤال واحد: هل يوجد ترتيب طبيعي بين الفئات؟ إذا نعم (Ordinal مثل Low / High) نستخدم Label Encoding ([0, 1]). وإذا لا يوجد ترتيب (Nominal مثل Cat / Dog أو A, B, C) نستخدم One-Hot Encoding ([1,0], [0,1]) حتى لا يظن النموذج أن Dog > Cat! ثم نستخرج إشارات جديدة (Feature Engineering) كتحويل تاريخ '2023-12-25' إلى Is_Weekend و Month و Days_To_Holiday — وأخيراً ندرّب النموذج المناسب!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": ["Step", "Options & Examples (Slides 67–68)", "القاعدة الفاصلة للحفظ"],
+              "rows": [
+                ["Label Encoding (Ordinal)", "['Low', 'High'] → [0, 1]", "Use ONLY if natural order matters!"],
+                ["One-Hot Encoding (Nominal)", "['Cat', 'Dog'] → Cat: [1, 0], Dog: [0, 1] (Notes p.72: A=[1,0,0], B=[0,1,0], C=[0,0,1])", "Use when NO order exists (prevents fake numeric ordering)."],
+                ["Feature Engineering", "Date '2023-12-25' → Is_Weekend=0, Month=12 (Winter), Days_To_Holiday=0", "Creating NEW signals from existing raw data."],
+                ["Step 4: Fit the Model", "Regression: Linear Regression, Random Forest Regressor | Classification: Logistic Regression, SVM, Neural Networks", "الخطوة الأخيرة بعد تنظيف البيانات وتقسيمها واختيار المقاييس."]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "dataTableSteps",
+              "heading": "مختبر خط أنابيب البيانات: شاهد تحوّل الجدول الخام خطوة بخطوة إلى مصفوفة جاهزة للـ ML",
+              "config": {
+                "steps": [
+                  {
+                    "label": "0. Raw Data",
+                    "headers": ["Age", "Income($)", "City", "Level", "TxID_Leak", "Target"],
+                    "rows": [
+                      ["-5 (Err!)", "100000", "Riyadh", "High", "FRAUD_01", "1"],
+                      ["30", "NaN", "Jeddah", "Low", "OK_02", "0"],
+                      ["50", "50000", "Riyadh", "High", "OK_03", "0"]
+                    ],
+                    "caption": "البيانات الخام: تحتوي قيمة مستحيلة (-5)، قيمة مفقودة (NaN)، عمود تسرب (TxID_Leak)، ونصوصاً غير رقمية — النموذج سيتعطل عليها!",
+                    "isError": true
+                  },
+                  {
+                    "label": "1. After EDA",
+                    "headers": ["Age", "Income($)", "City", "Level", "Target"],
+                    "rows": [
+                      ["25 (Fixed)", "100000", "Riyadh", "High", "1"],
+                      ["30", "NaN", "Jeddah", "Low", "0"],
+                      ["50", "50000", "Riyadh", "High", "0"]
+                    ],
+                    "caption": "بعد EDA (Step 1): صحّحنا القيمة المستحيلة (-5) وحذفنا عمود Data Leakage (TxID_Leak) قبل التدريب."
+                  },
+                  {
+                    "label": "2. Clean & Scale",
+                    "headers": ["Age [0-1]", "Income [0-1]", "City", "Level", "Target"],
+                    "rows": [
+                      ["0.00", "1.00", "Riyadh", "High", "1"],
+                      ["0.20", "0.50 (Imp)", "Jeddah", "Low", "0"],
+                      ["1.00", "0.00", "Riyadh", "High", "0"]
+                    ],
+                    "caption": "بعد Step 2: عوّضنا NaN بالمتوسط (75,000) ثم طبّقنا Min-Max Scaling [0, 1] حتى لا يطغى الدخل على العمر!"
+                  },
+                  {
+                    "label": "3. Encode (Ready!)",
+                    "headers": ["Age_sc", "Inc_sc", "City_Riyadh", "City_Jeddah", "Level_Ord", "Target"],
+                    "rows": [
+                      ["0.00", "1.00", "1", "0", "1", "1"],
+                      ["0.20", "0.50", "0", "1", "0", "0"],
+                      ["1.00", "0.00", "1", "0", "1", "0"]
+                    ],
+                    "caption": "بعد Step 3: استخدمنا One-Hot لـ City (Nominal بلا ترتيب) و Label Encoding لـ Level (Ordinal بترتيب). المصفوفة رقمية 100% وجاهزة لـ Step 4: Fit the Model!"
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "You need to encode two categorical columns: 'Education_Level' (Low, Medium, High) and 'Pet_Type' (Cat, Dog, Bird). Which encoding should you apply to each?",
+            "options": [
+              "Label Encoding for Pet_Type; One-Hot Encoding for Education_Level",
+              "Label Encoding (Ordinal) for Education_Level; One-Hot Encoding (Nominal) for Pet_Type",
+              "One-Hot Encoding for numerical ages; Min-Max Scaling for Pet_Type",
+              "Drop both columns permanently"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Order matters (Ordinal) → Label Encoding | No order exists (Nominal) → One-Hot Encoding.",
+            "arExplanation": "المستوى التعليمي له ترتيب طبيعي (Ordinal) فيناسبه Label Encoding، أما نوع الحيوان فبلا ترتيب (Nominal) فيناسبه One-Hot Encoding."
+          }
+        }
+      ],
+      "examTraps": [
+        "لا تخلط بين Parameters (تُتعلّم أثناء التدريب مثل w, b) و Hyperparameters (تُختار قبل التدريب مثل Tree Depth و Learning Rate).",
+        "انتبه لنوع القيم المفقودة عند Imputation: للأرقام نستخدم Mean أو Median، أما للفئات النصية (مثل male/female — ملاحظة المحاضر ص71) فنستخدم Majority / Mode!",
+        "تذكّر نطاق كل Scaler بدقة: Min-Max Scaler يُحوّل إلى [0, 1]، بينما Standard Scaler يُحوّل إلى μ = 0, σ = 1."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة الأربعة التالية لتثبيت معالجة Overfitting وخطوات تجهيز البيانات:",
+        "questions": [
+          {
+            "id": "d1-c7-rq1",
+            "conceptTitle": "Hyperparameters & Mitigation Table",
+            "question": "ما الفرق بين Structural و Optimization Hyperparameters؟ واذكر 3 حلول لـ Overfitting وحلّين لـ Underfitting.",
+            "requiredTerms": ["Hyperparameters", "Structural", "Optimization", "Learning Rate", "Regularization"],
+            "referenceAnswer": "Hyperparameters are set before training: Structural (Tree Depth, Poly Degree, NN Layers) control capacity/complexity, while Optimization (Learning Rate) controls training updates. Fix Underfitting: increase complexity, add features. Fix Overfitting: reduce complexity, remove noise/features, add more data, apply regularization."
+          },
+          {
+            "id": "d1-c7-rq2",
+            "conceptTitle": "Curse of Dimensionality",
+            "question": "اشرح Curse of Dimensionality (ماذا يحدث من 1D إلى 2D إلى 3D) وما الحل؟",
+            "requiredTerms": ["Curse of Dimensionality", "exponentially", "sparse", "Feature Selection"],
+            "referenceAnswer": "As features/dimensions increase, space volume grows exponentially, making data sparse so distances lose meaning and models hallucinate fake patterns in empty gaps. The fix is Feature Selection: remove irrelevant noise features to restore density in lower dimensions."
+          },
+          {
+            "id": "d1-c7-rq3",
+            "conceptTitle": "EDA, Missing Values & Scaling",
+            "question": "ماذا نفحص في EDA (مع مثال على Data Leakage)؟ وكيف نعالج Missing Values؟ وما الفرق بين Min-Max و Standard Scaler؟",
+            "requiredTerms": ["EDA", "Data Leakage", "Impute", "Min-Max", "Standard Scaler"],
+            "referenceAnswer": "EDA checks target distribution (imbalance) and sanity checks for impossible values (Age -5) and Data Leakage (a feature computed from label y like TransactionID). Missing values are handled by dropping rows or imputing with Mean/Median (numeric) or Mode (categorical). Min-Max scales to [0, 1]; Standard Scaler scales to μ=0, σ=1 so large numbers don't dominate."
+          },
+          {
+            "id": "d1-c7-rq4",
+            "conceptTitle": "Encoding & Feature Engineering",
+            "question": "متى نستخدم Label Encoding مقابل One-Hot Encoding؟ وأعط مثالاً على Feature Engineering من السلايدات.",
+            "requiredTerms": ["Label Encoding", "Ordinal", "One-Hot Encoding", "Nominal", "Feature Engineering"],
+            "referenceAnswer": "Use Label Encoding for Ordinal features where order matters (Low/High → 0/1), and One-Hot Encoding for Nominal features with no order (Cat: [1,0], Dog: [0,1]). Feature Engineering creates new signals from existing data, e.g., extracting Is_Weekend, Month, and Days_To_Holiday from a raw Date string."
+          }
+        ],
+        "minWords": 24
+      },
+      "quiz": [
+        {
+          "id": "d1-c7-q1",
+          "question": "Your Validation Loss is HIGH and your Training Loss is LOW (Overfitting). According to Slide 63, which set of actions are valid mitigations?",
+          "options": [
+            "Increase complexity and add more polynomial degrees",
+            "Reduce complexity, remove noise/irrelevant features, add more data, or apply Regularization",
+            "Switch from Stratified K-Fold to an Ordered Split",
+            "Replace Standard Scaler with Label Encoding on target labels"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Fix Overfitting: ↓ Complexity, ↓ Noise/Features, ↑ More Data, Regularization.",
+          "arExplanation": "حسب جدول Slide 63 الشامل: علاج Overfitting هو تقليل التعقيد، إزالة الضوضاء والخصائص، زيادة البيانات، و Regularization."
+        },
+        {
+          "id": "d1-c7-q2",
+          "question": "What happens during Gradient Descent if the Optimization Hyperparameter Learning Rate (LR) is set 'Too High' vs. 'Too Low' (Slide 57)?",
+          "options": [
+            "Too High → Slow/Stuck; Too Low → Unstable/Diverges",
+            "Too High → Unstable/Diverges; Too Low → Slow/Stuck",
+            "Both converge identically in 5 steps",
+            "Too High causes Underfitting by forcing Tree Depth = 1"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "LR Too Low → Slow/Stuck | Just Right → Converges | Too High → Unstable/Diverges.",
+          "arExplanation": "معدل التعلّم المنخفض جداً بطيء وعالق، والمرتفع جداً يقفز فوق القاع فيصبح غير مستقر وينفجر (Diverges)."
+        },
+        {
+          "id": "d1-c7-q3",
+          "question": "Why does Feature Scaling matter when one feature is Income (0–100,000) and another is Age (0–50) or Gender (0–1)?",
+          "options": [
+            "Without scaling, the large-scale feature unfairly dominates the learning process",
+            "Scaling converts text categories into dates",
+            "Scaling removes missing values automatically",
+            "Models crash whenever numbers are above 100"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Scaling ensures no large-scale variable unfairly outweighs smaller-scale variables (Notes p.75–76).",
+          "arExplanation": "بدون Scaling تهيمن الخاصية ذات القيم الكبيرة (مثل Income أو Price) على التعلّم بشكل غير عادل مقابل Age أو Gender."
+        },
+        {
+          "id": "d1-c7-q4",
+          "question": "Which scaler transforms numerical features to have mean μ = 0 and standard deviation σ = 1 (Slide 66)?",
+          "options": [
+            "Min-Max Scaler",
+            "Standard Scaler",
+            "One-Hot Encoder",
+            "Label Encoder"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Min-Max Scaler → [0, 1] | Standard Scaler → μ = 0, σ = 1.",
+          "arExplanation": "Standard Scaler يجعل المتوسط μ=0 والانحراف المعياري σ=1، بينما Min-Max يحصر القيم في المجال [0, 1]."
+        },
+        {
+          "id": "d1-c7-q5",
+          "question": "Extracting 'Is_Weekend = 0', 'Month = 12 (Winter)', and 'Days_To_Holiday = 0' from the raw string '2023-12-25' is an example of:",
+          "options": [
+            "Data Leakage",
+            "Feature Engineering (creating new signals from existing data)",
+            "Label Encoding",
+            "Underfitting"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Feature Engineering = creating new informative signals hidden inside raw features (e.g., Date extraction).",
+          "arExplanation": "استخراج ميزات ذات معنى من نص تاريخ خام هو المثال المباشر لـ Feature Engineering في Slide 67."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d1-c7-1",
+          "front": "Structural vs. Optimization Hyperparameters (examples & risks)?",
+          "back": "Chosen BEFORE training:\nStructural (Capacity): Poly Degree, Tree Depth, NN Layers (Rigid → Underfit; Flexible → Overfit).\nOptimization: Learning Rate (Too Low → Slow/Stuck; Too High → Diverges).",
+          "arHint": "تُختار قبل التدريب: هيكلية للسعة، وتحسينية لسرعة التحديث."
+        },
+        {
+          "id": "fc-d1-c7-2",
+          "front": "Master Diagnosis & Mitigation Table (Slide 63)?",
+          "back": "Underfitting (Train High, Val High) → ↑ Complexity, ↑ Add Features.\nOverfitting (Train Low, Val High) → ↓ Complexity, ↓ Remove Noise/Features, ↑ More Data, Regularization.\nGood Fit (Train Low, Val Low) → All good!",
+          "arHint": "Underfit: زِد التعقيد/الخصائص | Overfit: قلّل التعقيد/الضوضاء + زِد البيانات + Regularization."
+        },
+        {
+          "id": "fc-d1-c7-3",
+          "front": "Explain the Curse of Dimensionality and its fix.",
+          "back": "Adding features expands volume exponentially → data becomes sparse, distances lose meaning, model hallucinates patterns in gaps.\nFix: Feature Selection (keep meaningful signals only).",
+          "arHint": "الأبعاد الكثيرة تشتت البيانات في فضاء فارغ؛ الحل Feature Selection."
+        },
+        {
+          "id": "fc-d1-c7-4",
+          "front": "What are the 2 main checks in Step 1: EDA?",
+          "back": "1) Target Distribution (Imbalanced? → Stratified Split & F1).\n2) Sanity Checks: Impossible Values (Age -5 error, 200 outlier) & Data Leakage (feature computed from label y).",
+          "arHint": "فحص توازن الهدف + فحص القيم المستحيلة وتسرب البيانات (Leakage)."
+        },
+        {
+          "id": "fc-d1-c7-5",
+          "front": "Missing Values strategies & Feature Scaling methods (Slide 66)?",
+          "back": "Missing Values: Drop (if lots of data) or Impute (Mean/Median for numeric, Mode for categorical).\nScaling: Min-Max [0, 1] or Standard Scaler (μ=0, σ=1).",
+          "arHint": "حذف أو تعويض (Mean/Median/Mode) + تقييس Min-Max أو Standard."
+        },
+        {
+          "id": "fc-d1-c7-6",
+          "front": "Label Encoding vs. One-Hot Encoding?",
+          "back": "Label Encoding (Ordinal): order matters (Low/High → 0/1).\nOne-Hot Encoding (Nominal): no order exists (Cat: [1,0], Dog: [0,1]).",
+          "arHint": "يوجد ترتيب ← Label | لا يوجد ترتيب ← One-Hot."
+        }
+      ]
+    }
+  ]
+}
