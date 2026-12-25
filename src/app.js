@@ -27,6 +27,7 @@ import {
 import {
   setDriveStatusListener,
   isDriveConnected,
+  restoreDriveSession,
   signInGoogleDrive,
   signOutGoogleDrive,
   pullFromGoogleDrive,
@@ -138,6 +139,19 @@ export async function boot() {
   bindGlobalEvents();
   renderCurriculumSelect();
   switchView("dashboard");
+
+  // Restore Drive session across refreshes without forcing re-login
+  if (restoreDriveSession()) {
+    pullFromGoogleDrive()
+      .then((remote) => {
+        if (remote) {
+          mergeCloudState(remote);
+          renderCurriculumSelect();
+          renderDashboard();
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 function applyTheme(isDark) {

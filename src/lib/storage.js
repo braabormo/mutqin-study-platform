@@ -17,8 +17,9 @@ const DEFAULT_STATE = () => ({
 
 const DEFAULT_SETTINGS = () => ({
   geminiApiKey: "",
-  geminiModel: "gemini-4-hydrogen",
-  googleClientId: "",
+  geminiModel: "gemini-3.5-flash-lite",
+  // Public Google OAuth Web Client ID (safe in frontend; restricted by origins + test users)
+  googleClientId: "412239917874-rmqkt0e4avh4ipbk1783df26oh9416p5.apps.googleusercontent.com",
   darkMode: false
 });
 
