@@ -396,13 +396,13 @@
         <p>لا تتجاوز أي مجموعة إلا بإتمام <strong>Stage A</strong> (فهم من الصفر + محاكيات + Micro-Checks) ثم <strong>Stage B</strong> (الاسترجاع النشط مع تقييم Gemini) ثم <strong>Stage C</strong> (اختبار المجموعة + معايرة الثقة).</p>
       </div>
       <div class="rule-card">
-        <h3>3. قاعدة اللابات العملية (Labs)</h3>
-        <p>لا تنسخ الكود وتضغط Run فقط — توقّع ناتج كل خلية قبل تشغيلها، واربط كل دالة (مثل <code>StratifiedKFold</code> أو <code>StandardScaler</code>) بالمفهوم النظري، ثم عدّل معاملاً واحداً ولاحظ الأثر.</p>
+        <h3>3. قاعدة اللابات العملية (Open-Docs)</h3>
+        <p>الاختبار العملي مفتوح اللابات والمراجع — لا تحفظ الـ Syntax! ركّز على فهم <strong>لماذا ومتى</strong> نستخدم كل خطوة، وطبّقها تصاعدياً بيدك بمساعدة ملف المرجع. واترك واجبات <code>Exercises</code> للختمة الثانية كاختبارات محاكاة جديدة!</p>
       </div>
     </div>
 
     <div class="science-note">
-      <strong>قاعدة اللغة للاختبار (Transfer-Appropriate Processing):</strong> افهم الفكرة بعمق بالعربية، لكن ثبّت <strong>المصطلحات الإنجليزية</strong> وحلّ جميع أسئلة الـ MCQ والبطاقات بالإنجليزية لأن اختبار كاوست باللغة الإنجليزية. وتذكّر: <strong>الختمة الثانية ليست إعادة قراءة للشرح</strong>، بل استرجاع نقي + اختبارات متداخلة + كتابة الكود من الذاكرة.
+      <strong>قاعدة اللغة للاختبار + تذكيرات التقويم (<code>+1 / +3 / +7 / +14</code>):</strong> افهم الفكرة بعمق بالعربية، لكن ثبّت <strong>المصطلحات الإنجليزية</strong> وحلّ جميع أسئلة الـ MCQ والبطاقات بالإنجليزية. وعند إنهاء أي شابتر، اضغط زر <strong>التقويم (.ics)</strong> في مُتقِن لإضافة تذكيرات المراجعة المتباعدة تلقائياً إلى تقويمك.
     </div>
 
     <!-- Section 2: Master Daily Schedule -->
@@ -416,93 +416,93 @@
             <th class="check-cell">تم</th>
             <th>اليوم والتاريخ</th>
             <th>الدراسة الجديدة / العملي</th>
-            <th>المراجعة والاختبار (SM-2 &amp; Interleaving)</th>
+            <th>مراجعة التقويم و SM-2 (<code>+1 / +3 / +7 / +14</code>)</th>
           </tr>
         </thead>
         <tbody>
           <tr data-day="d01">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الجمعة</strong><span class="day-date">2026-12-25</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 1 (الجزء 1):</strong> المجموعات 1 إلى 4 في مُتقِن (<code>A + B + C</code>)</td>
-            <td>بداية بناء بطاقات SM-2 + تصدير تذكيرات <code>.ics</code></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 1 (الجزء 1):</strong> المجموعات 1 إلى 3 في مُتقِن (<code>A + B + C</code>)</td>
+            <td>بناء بطاقات Day 1 + تصدير تذكيرات التقويم <code>.ics</code></td>
           </tr>
           <tr data-day="d02">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>السبت</strong><span class="day-date">2026-12-26</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 1 (الجزء 2):</strong> المجموعات 5 إلى 7 في مُتقِن (<code>A + B + C</code>)</td>
-            <td>SM-2 المستحقة (مجموعات 1–4) + <strong>اختبار متداخل Day 1</strong></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 1 (الجزء 2):</strong> المجموعات 4 إلى 7 في مُتقِن (<code>A + B + C</code>)</td>
+            <td><strong>تقويم (+1 Day 1 ج1)</strong> + اختبار متداخل Day 1 + تصدير <code>.ics</code> لـ Day 1</td>
           </tr>
           <tr data-day="d03">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الأحد</strong><span class="day-date">2026-12-27</span></td>
-            <td><span class="badge badge-lab">عملي</span> <strong>Day 1 Labs:</strong> تطبيق لابات اليوم الأول بيدك في Colab/Jupyter</td>
-            <td>SM-2 (Day 1) + معالجة أي «وهم إتقان» في لوحة التشخيص</td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 1 Labs:</strong> فهم Lab 1 + بناء Lab 2 من 5 بلوكات + تطبيق مستقل على <code>apartments.csv</code></td>
+            <td><strong>تقويم (+1 Day 1 ج2)</strong> + SM-2 المستحقة لـ Day 1</td>
           </tr>
           <tr data-day="d04">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الاثنين</strong><span class="day-date">2026-12-28</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 2 (الجزء 1):</strong> النصف الأول من <code>ML Algorithms</code> (<code>A + B + C</code>)</td>
-            <td>SM-2 المستحقة <em>(تثبيت +3 أيام لـ Day 1)</em></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 2 (الجزء 1):</strong> المجموعات <strong>1 إلى 4</strong> من <code>ML Algorithms</code> (Loss, Models, Linear, Ridge/Lasso)</td>
+            <td><strong>تقويم (+3 Day 1 ج1)</strong> — SM-2 بطاقات Day 1 + تصدير <code>.ics</code> لـ Day 2 ج1</td>
           </tr>
           <tr data-day="d05">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الثلاثاء</strong><span class="day-date">2026-12-29</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 2 (الجزء 2):</strong> النصف الثاني من <code>ML Algorithms</code> (<code>A + B + C</code>)</td>
-            <td>SM-2 المستحقة + <strong>اختبار متداخل Day 2</strong></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 2 (الجزء 2):</strong> المجموعات <strong>5 إلى 8</strong> من <code>ML Algorithms</code> (Logistic, k-NN, SVM, Trees/Ensembles)</td>
+            <td><strong>تقويم (+3 Day 1 ج2) + (+1 Day 2 ج1)</strong> + اختبار متداخل Day 2 + تصدير <code>.ics</code></td>
           </tr>
           <tr data-day="d06">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الأربعاء</strong><span class="day-date">2026-12-30</span></td>
-            <td><span class="badge badge-lab">عملي</span> <strong>Day 2 Labs:</strong> تطبيق لابات الخوارزميات بيدك</td>
-            <td>SM-2 (Days 1–2) + تصفير أوهام الإتقان</td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 2 Labs:</strong> فهم لابات الخوارزميات + بناء مرجع نظيف وتطبيق عملي تصاعدي</td>
+            <td><strong>تقويم (+1 Day 2 ج2)</strong> + SM-2 (Days 1–2) + تصفير أوهام الإتقان</td>
           </tr>
           <tr data-day="d07">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الخميس</strong><span class="day-date">2026-12-31</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 3 (الجزء 1):</strong> النصف الأول من <code>Deep Learning</code> (<code>A + B + C</code>)</td>
-            <td>SM-2 المستحقة <em>(تثبيت +7 أيام لـ Day 1 و +3 أيام لـ Day 2)</em></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 3 (الجزء 1):</strong> النصف الأول من <code>Deep Learning</code> (Neurons, Activations, Architecture)</td>
+            <td><strong>تقويم (+3 Day 2 ج1)</strong> + SM-2 المستحقة + تصدير <code>.ics</code> لـ Day 3 ج1</td>
           </tr>
           <tr data-day="d08">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الجمعة</strong><span class="day-date">2027-01-01</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 3 (الجزء 2):</strong> النصف الثاني من <code>Deep Learning</code> (Backprop &amp; Optimizers)</td>
-            <td>SM-2 المستحقة + <strong>اختبار متداخل Day 3</strong></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 3 (الجزء 2):</strong> النصف الثاني من <code>Deep Learning</code> (Backprop, Batches, SGD → AdamW)</td>
+            <td><strong>تقويم (+7 Day 1 ج1) + (+3 Day 2 ج2) + (+1 Day 3 ج1)</strong> + اختبار متداخل Day 3</td>
           </tr>
           <tr data-day="d09">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>السبت</strong><span class="day-date">2027-01-02</span></td>
-            <td><span class="badge badge-lab">عملي</span> <strong>Day 3 Labs:</strong> تطبيق لابات الشبكات العصبية بيدك</td>
-            <td>SM-2 (Days 1–3) + تصفير أوهام الإتقان</td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 3 Labs:</strong> فهم وتطبيق لابات PyTorch / الشبكات العصبية (بأسلوب المرجع)</td>
+            <td><strong>تقويم (+7 Day 1 ج2) + (+1 Day 3 ج2)</strong> + SM-2 (Days 1–3)</td>
           </tr>
           <tr data-day="d10">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الأحد</strong><span class="day-date">2027-01-03</span></td>
             <td><span class="badge badge-theory">نظري</span> <strong>Day 4 (الجزء 1):</strong> النصف الأول من <code>Unsupervised Learning</code> (K-Means &amp; PCA)</td>
-            <td>SM-2 المستحقة <em>(تثبيت +3 أيام لـ Day 3 و +7 أيام لـ Day 2)</em></td>
+            <td><strong>تقويم (+3 Day 3 ج1)</strong> + SM-2 المستحقة + تصدير <code>.ics</code> لـ Day 4 ج1</td>
           </tr>
           <tr data-day="d11">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الاثنين</strong><span class="day-date">2027-01-04</span></td>
-            <td><span class="badge badge-theory">نظري</span> <strong>Day 4 (الجزء 2):</strong> النصف الثاني (t-SNE &amp; Autoencoders)</td>
-            <td>SM-2 المستحقة + <strong>اختبار متداخل Day 4</strong></td>
+            <td><span class="badge badge-theory">نظري</span> <strong>Day 4 (الجزء 2):</strong> النصف الثاني (t-SNE &amp; Autoencoders) — أخف يوم في المنهج!</td>
+            <td><strong>تقويم (+7 Day 2 ج1) + (+3 Day 3 ج2) + (+1 Day 4 ج1)</strong> + اختبار متداخل Day 4</td>
           </tr>
           <tr data-day="d12">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الثلاثاء</strong><span class="day-date">2027-01-05</span></td>
-            <td><span class="badge badge-lab">عملي</span> <strong>Day 4 Labs:</strong> تطبيق لابات التعلّم غير المُشرَف بيدك</td>
-            <td>SM-2 (Days 1–4)</td>
+            <td><span class="badge badge-lab">عملي</span> <strong>Day 4 Labs:</strong> فهم وتطبيق لابات K-Means و PCA و Autoencoders</td>
+            <td><strong>تقويم (+7 Day 2 ج2) + (+1 Day 4 ج2)</strong> + SM-2 (Days 1–4)</td>
           </tr>
           <tr data-day="d13">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الأربعاء</strong><span class="day-date">2027-01-06</span></td>
             <td><span class="badge">راحة / تعويض</span> <strong>Buffer Day:</strong> إكمال أي لاب متأخر أو راحة ذهنية تامة</td>
-            <td>بطاقات SM-2 المستحقة فقط (20 دقيقة) — لا محتوى جديد</td>
+            <td><strong>تقويم (+3 Day 4 ج1)</strong> + بطاقات SM-2 المستحقة فقط (20 دقيقة)</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="phase-title">المرحلة الثانية: الختمة الثانية المكثّفة (استرجاع نقي + كود من الذاكرة + محاكاة)</div>
+    <div class="phase-title">المرحلة الثانية: الختمة الثانية المكثّفة (استرجاع نقي + حل واجبات كاوست Exercises + محاكاة)</div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -510,7 +510,7 @@
             <th class="check-cell">تم</th>
             <th>اليوم والتاريخ</th>
             <th>مهمة الختمة الثانية</th>
-            <th>التركيز</th>
+            <th>مراجعة التقويم + العملي (Open-Docs)</th>
           </tr>
         </thead>
         <tbody>
@@ -518,19 +518,19 @@
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الخميس</strong><span class="day-date">2027-01-07</span></td>
             <td><span class="badge badge-pass2">ختمة 2</span> <strong>استرجاع Day 1 + Day 2:</strong> إعادة المرحلة B (مع Gemini) لأصعب المجموعات + اختبار متداخل شامل لهما</td>
-            <td>إعادة كتابة أهم خلايا كود لابات 1–2 من الذاكرة دون النظر للحل</td>
+            <td><strong>تقويم (+7 Day 3 ج1) + (+3 Day 4 ج2)</strong> + حل <code>Day1_exercise.ipynb</code> و <code>Day2_exercise.ipynb</code> بمراجع مفتوحة</td>
           </tr>
           <tr data-day="d15">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الجمعة</strong><span class="day-date">2027-01-08</span></td>
             <td><span class="badge badge-pass2">ختمة 2</span> <strong>استرجاع Day 3 + Day 4:</strong> إعادة المرحلة B (مع Gemini) لأصعب المجموعات + اختبار متداخل شامل لهما</td>
-            <td>إعادة كتابة أهم خلايا كود لابات 3–4 من الذاكرة دون النظر للحل</td>
+            <td><strong>تقويم (+14 Day 1 ج1) + (+7 Day 3 ج2)</strong> + حل <code>Day3_exercise.ipynb</code> و <code>Day4_exercise.ipynb</code> بمراجع مفتوحة</td>
           </tr>
           <tr data-day="d16">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>السبت</strong><span class="day-date">2027-01-09</span></td>
             <td><span class="badge badge-pass2">محاكاة</span> <strong>Full Mock Exam Day:</strong> حل نماذج الاختبار العملي الثلاثة في <code>day5.html</code> بمؤقّت حقيقي</td>
-            <td>اختبار متداخل نظري للأيام 1–4 + تصفير سجل «أوهام الإتقان»</td>
+            <td><strong>تقويم (+14 Day 1 ج2)</strong> + اختبار متداخل نظري للأيام 1–4 + تصفير «أوهام الإتقان»</td>
           </tr>
         </tbody>
       </table>
@@ -544,7 +544,7 @@
             <th class="check-cell">تم</th>
             <th>اليوم والتاريخ</th>
             <th>خلال المحاضرات واللابات الحية</th>
-            <th>المراجعة المسائية</th>
+            <th>مراجعة التقويم المسائية (15–20 د)</th>
           </tr>
         </thead>
         <tbody>
@@ -552,25 +552,25 @@
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الأحد</strong><span class="day-date">2027-01-10</span></td>
             <td><strong>كاوست Day 1 حي:</strong> حضور وتركيز على الأسئلة العميقة وملاحظات المدرب</td>
-            <td>SM-2 فقط (15 دقيقة)</td>
+            <td><strong>تقويم (+7 Day 4 ج1)</strong> + SM-2 المستحقة (15 دقيقة)</td>
           </tr>
           <tr data-day="d18">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الاثنين</strong><span class="day-date">2027-01-11</span></td>
             <td><strong>كاوست Day 2 حي:</strong> مراجعة حيّة للخوارزميات واللابات</td>
-            <td>SM-2 فقط (15 دقيقة)</td>
+            <td><strong>تقويم (+14 Day 2 ج1) + (+7 Day 4 ج2)</strong> + SM-2 (15 دقيقة)</td>
           </tr>
           <tr data-day="d19">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الثلاثاء</strong><span class="day-date">2027-01-12</span></td>
             <td><strong>كاوست Day 3 حي:</strong> مراجعة حيّة للتعلّم العميق و Backpropagation</td>
-            <td>SM-2 فقط (15 دقيقة)</td>
+            <td><strong>تقويم (+14 Day 2 ج2)</strong> + SM-2 المستحقة (15 دقيقة)</td>
           </tr>
           <tr data-day="d20">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
             <td class="day-cell"><strong>الأربعاء</strong><span class="day-date">2027-01-13</span></td>
             <td><strong>كاوست Day 4 حي:</strong> مراجعة حيّة للتعلّم غير المُشرَف</td>
-            <td>مراجعة خفيفة لسجل «أوهام الإتقان» (30 د) + <strong>نوم 8 ساعات</strong></td>
+            <td><strong>تقويم (+14 Day 3)</strong> + مراجعة خفيفة لـ «أوهام الإتقان» (30 د) + <strong>نوم 8 ساعات</strong></td>
           </tr>
           <tr data-day="d21" class="exam-row">
             <td class="check-cell"><input type="checkbox" class="day-check" /></td>
