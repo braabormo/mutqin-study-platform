@@ -30,6 +30,14 @@ export function mountWidget(containerEl, widgetType, config = {}) {
       return mountLrSim(containerEl, config);
     case "dataTableSteps":
       return mountDataTableSteps(containerEl, config);
+    case "logLossSim":
+      return mountLogLossSim(containerEl, config);
+    case "regLambdaSim":
+      return mountRegLambdaSim(containerEl, config);
+    case "svmMarginSim":
+      return mountSvmMarginSim(containerEl, config);
+    case "giniSim":
+      return mountGiniSim(containerEl, config);
     default:
       containerEl.innerHTML = `<p style="font-size:0.84rem; color:var(--ink-muted);">Widget "${esc(widgetType)}" is not supported.</p>`;
   }
@@ -487,6 +495,290 @@ function mountDataTableSteps(el, cfg) {
       <div class="lab-insight ${st.isError ? "err" : ""}">${esc(st.caption || "")}</div>
     `;
     el.querySelectorAll("button[data-i]").forEach((b) => b.addEventListener("click", () => { idx = Number(b.dataset.i); render(); }));
+  }
+  render();
+}
+
+
+// 9. BINARY CROSS-ENTROPY (LOG LOSS) VS MSE SIMULATOR
+function mountLogLossSim(el) {
+  let yTrue = 1;
+  let yHat = 0.85;
+
+  el.innerHTML = `
+    <div class="btn-row" style="margin-bottom:12px;">
+      <button class="btn btn-xs btn-primary ll-y" data-y="1">True Label y = 1</button>
+      <button class="btn btn-xs btn-secondary ll-y" data-y="0">True Label y = 0</button>
+      <button class="btn btn-xs btn-ghost ll-preset" data-p="0.99">ŷ = 0.99</button>
+      <button class="btn btn-xs btn-ghost ll-preset" data-p="0.50">ŷ = 0.50</button>
+      <button class="btn btn-xs btn-ghost ll-preset" data-p="0.01">ŷ = 0.01</button>
+    </div>
+    <div class="widget-split">
+      <div class="svg-wrapper"><svg class="ll-svg" viewBox="0 0 400 190" width="100%" height="190"></svg></div>
+      <div class="widget-controls">
+        <label>Predicted Probability <strong class="en-inline">ŷ</strong>: <strong class="ll-p-val tabular">0.85</strong>
+          <input type="range" class="ll-sl" min="0.01" max="0.99" step="0.01" value="0.85" />
+        </label>
+        <div class="widget-kpi-row">
+          <div class="mini-kpi"><span>Log Loss (BCE)</span><strong class="ll-bce tabular"></strong></div>
+          <div class="mini-kpi"><span>MSE (y - ŷ)²</span><strong class="ll-mse tabular"></strong></div>
+        </div>
+        <div class="lab-insight ll-msg"></div>
+      </div>
+    </div>
+  `;
+
+  const svg = el.querySelector(".ll-svg");
+  const sl = el.querySelector(".ll-sl");
+  const bceEl = el.querySelector(".ll-bce");
+  const mseEl = el.querySelector(".ll-mse");
+  const msgEl = el.querySelector(".ll-msg");
+
+  function draw() {
+    el.querySelector(".ll-p-val").textContent = yHat.toFixed(2);
+    sl.value = yHat;
+    el.querySelectorAll(".ll-y").forEach((b) => {
+      const active = Number(b.dataset.y) === yTrue;
+      b.classList.toggle("btn-primary", active);
+      b.classList.toggle("btn-secondary", !active);
+    });
+
+    const pCorrect = yTrue === 1 ? yHat : 1 - yHat;
+    const bce = -Math.log(pCorrect);
+    const mse = Math.pow(yTrue - yHat, 2);
+    bceEl.textContent = bce.toFixed(3);
+    bceEl.style.color = bce > 1.5 ? "var(--err-ink)" : bce < 0.25 ? "var(--ok-ink)" : "var(--accent)";
+    mseEl.textContent = mse.toFixed(3);
+
+    const toX = (p) => 42 + p * 330;
+    const toY = (l) => 168 - Math.min(l, 4.8) * 31;
+
+    let dBce = "", dMse = "";
+    for (let p = 0.01; p <= 0.991; p += 0.02) {
+      const pc = yTrue === 1 ? p : 1 - p;
+      const lb = -Math.log(pc);
+      const lm = Math.pow(yTrue - p, 2);
+      dBce += (dBce ? " L " : "M ") + `${toX(p).toFixed(1)} ${toY(lb).toFixed(1)}`;
+      dMse += (dMse ? " L " : "M ") + `${toX(p).toFixed(1)} ${toY(lm).toFixed(1)}`;
+    }
+
+    svg.innerHTML = `
+      <line x1="42" y1="168" x2="378" y2="168" stroke="var(--border-strong)" stroke-width="1.2" />
+      <line x1="42" y1="14" x2="42" y2="168" stroke="var(--border-strong)" stroke-width="1.2" />
+      <path d="${dMse}" fill="none" stroke="var(--ink-muted)" stroke-width="1.8" stroke-dasharray="4 3" />
+      <path d="${dBce}" fill="none" stroke="var(--err-dot)" stroke-width="2.4" />
+      <circle cx="${toX(yHat)}" cy="${toY(bce)}" r="5" fill="var(--err-dot)" stroke="var(--bg-surface)" stroke-width="1.8" />
+      <circle cx="${toX(yHat)}" cy="${toY(mse)}" r="4" fill="var(--ink-muted)" stroke="var(--bg-surface)" stroke-width="1.5" />
+      <text x="42" y="184" fill="var(--ink-muted)" font-size="10" font-family="IBM Plex Mono, monospace">0.0</text>
+      <text x="198" y="184" fill="var(--ink-muted)" font-size="10" font-family="IBM Plex Mono, monospace">0.5</text>
+      <text x="358" y="184" fill="var(--ink-muted)" font-size="10" font-family="IBM Plex Mono, monospace">1.0</text>
+      <text x="278" y="26" fill="var(--err-ink)" font-size="10" font-family="IBM Plex Mono, monospace">Log Loss</text>
+      <text x="278" y="42" fill="var(--ink-muted)" font-size="10" font-family="IBM Plex Mono, monospace">--- MSE</text>
+    `;
+
+    if (pCorrect >= 0.85) {
+      msgEl.innerHTML = `<strong>توقع صحيح وواثق:</strong> العقوبة شبه معدومة (<code class="en-inline">${bce.toFixed(2)}</code>).`;
+    } else if (pCorrect >= 0.4) {
+      msgEl.innerHTML = `<strong>توقع متردد (${Math.round(pCorrect * 100)}% للفئة الصحيحة):</strong> عقوبة متوسطة (<code class="en-inline">${bce.toFixed(2)}</code>) تحفّز النموذج على زيادة الثقة.`;
+    } else {
+      msgEl.innerHTML = `<strong>كارثة ثقة خاطئة!</strong> لاحظ كيف تنفجر <code class="en-inline">Log Loss = ${bce.toFixed(2)}</code> بينما <code class="en-inline">MSE = ${mse.toFixed(2)}</code> لا تتجاوز 1 أبداً.`;
+    }
+  }
+
+  sl.addEventListener("input", () => { yHat = Number(sl.value); draw(); });
+  el.querySelectorAll(".ll-y").forEach((b) => b.addEventListener("click", () => { yTrue = Number(b.dataset.y); draw(); }));
+  el.querySelectorAll(".ll-preset").forEach((b) => b.addEventListener("click", () => { yHat = Number(b.dataset.p); draw(); }));
+  draw();
+}
+
+// 10. REGULARIZATION LAMBDA: RIDGE (L2) VS LASSO (L1)
+function mountRegLambdaSim(el) {
+  let type = "l2";
+  let lam = 1.5;
+
+  el.innerHTML = `
+    <div class="btn-row" style="margin-bottom:12px;">
+      <button class="btn btn-xs btn-primary reg-t" data-t="l2">Ridge (L2 — Weight Decay)</button>
+      <button class="btn btn-xs btn-secondary reg-t" data-t="l1">Lasso (L1 — Sparsity)</button>
+    </div>
+    <div class="widget-controls">
+      <label>Regularization Strength <strong class="en-inline">λ</strong>: <strong class="reg-lam-val tabular">1.5</strong>
+        <input type="range" class="reg-sl" min="0" max="8" step="0.2" value="1.5" />
+      </label>
+      <div class="reg-bars"></div>
+      <div class="lab-insight reg-msg"></div>
+    </div>
+  `;
+
+  const sl = el.querySelector(".reg-sl");
+  const barsEl = el.querySelector(".reg-bars");
+  const msgEl = el.querySelector(".reg-msg");
+  const baseWeights = [
+    { name: "w₁ (Area — Strong)", w0: 8.5 },
+    { name: "w₂ (Location — Medium)", w0: 4.2 },
+    { name: "w₃ (Wall Color — Noise)", w0: 1.6 },
+    { name: "w₄ (House ID — Noise)", w0: 0.9 }
+  ];
+
+  function draw() {
+    el.querySelector(".reg-lam-val").textContent = lam.toFixed(1);
+    el.querySelectorAll(".reg-t").forEach((b) => {
+      const active = b.dataset.t === type;
+      b.classList.toggle("btn-primary", active);
+      b.classList.toggle("btn-secondary", !active);
+    });
+
+    const computed = baseWeights.map((item) => {
+      let w;
+      if (type === "l2") {
+        w = item.w0 / (1 + 0.45 * lam);
+      } else {
+        w = Math.max(0, item.w0 - 0.65 * lam);
+      }
+      return { ...item, w };
+    });
+
+    const zeros = computed.filter((c) => c.w === 0).length;
+    barsEl.innerHTML = computed
+      .map((c) => {
+        const pct = Math.min(100, (c.w / 9) * 100);
+        const isZero = c.w === 0;
+        return `
+          <div style="margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:3px;">
+              <span dir="ltr" style="font-family:var(--font-mono); color:${isZero ? "var(--ink-muted)" : "var(--ink-primary)"};">${esc(c.name)}</span>
+              <strong class="tabular" dir="ltr" style="color:${isZero ? "var(--err-ink)" : "var(--accent)"};">${isZero ? "0.00 (DROPPED)" : c.w.toFixed(2)}</strong>
+            </div>
+            <div style="height:8px; background:var(--bg-subtle); border-radius:4px; overflow:hidden; border:1px solid var(--border-subtle);">
+              <div style="width:${pct.toFixed(1)}%; height:100%; background:${isZero ? "transparent" : "var(--accent)"}; transition:width 0.15s;"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    if (lam === 0) {
+      msgEl.innerHTML = `<code class="en-inline">λ = 0</code>: انحدار خطي عادي بدون عقوبة — الأوزان الضوضائية تبقى كبيرة (خطر Overfitting).`;
+    } else if (lam >= 6.5) {
+      msgEl.innerHTML = `<code class="en-inline">High λ (${lam.toFixed(1)})</code>: عقوبة قاسية جداً تقلّص حتى الميزات القوية ← خطر <strong>Underfitting</strong>!`;
+    } else if (type === "l2") {
+      msgEl.innerHTML = `<strong>Ridge (L2):</strong> تقلصت كل الأوزان بنعومة نحو الصفر لكن ولا وزن وصل لصفر تام (${zeros}/4 أصفار). ممتاز عند وجود ميزات مترابطة.`;
+    } else {
+      msgEl.innerHTML = `<strong>Lasso (L1):</strong> تم تصفير <strong>${zeros} من 4</strong> ميزات بالضبط (<code class="en-inline">Sparsity / Feature Selection</code>) مع الإبقاء على الميزات الأهم فقط.`;
+    }
+  }
+
+  sl.addEventListener("input", () => { lam = Number(sl.value); draw(); });
+  el.querySelectorAll(".reg-t").forEach((b) => b.addEventListener("click", () => { type = b.dataset.t; draw(); }));
+  draw();
+}
+
+// 11. SVM SOFT MARGIN & HYPERPARAMETER C SIMULATOR
+function mountSvmMarginSim(el) {
+  let mode = "small";
+
+  const reds = [[75, 48], [105, 36], [118, 66], [150, 52]];
+  const blues = [[255, 138], [285, 165], [315, 148], [340, 126]];
+  const outlier = [242, 118]; // noisy red point sitting near blues!
+
+  function render() {
+    let boundary, m1, m2, svCoords, msg;
+    if (mode === "small") {
+      // Wide margin, ignores the single noisy red outlier (slack xi)
+      boundary = [45, 175, 355, 25];
+      m1 = [20, 140, 315, 0];
+      m2 = [85, 195, 385, 50];
+      svCoords = [[150, 52], [255, 138]];
+      msg = `<span class="chip chip-ok">Small C (Soft & Wide)</span> يسمح بانتهاك واحد <code class="en-inline">ξᵢ</code> للنقطة الشاذة ويحافظ على <strong>هامش أمان واسع</strong> ← تعميم أفضل!`;
+    } else {
+      // Large C: strict, twists hyperplane to classify outlier -> narrow margin, overfit!
+      boundary = [125, 190, 310, 10];
+      m1 = [110, 190, 295, 10];
+      m2 = [140, 190, 325, 10];
+      svCoords = [outlier, [255, 138]];
+      msg = `<span class="chip chip-err">Large C (Strict & Narrow)</span> يرفض أي خطأ فيضيق الهامش ويميل الخط لاحتواء النقطة الشاذة ← <strong>خطر Overfitting</strong>!`;
+    }
+
+    el.innerHTML = `
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-xs ${mode === "small" ? "btn-primary" : "btn-secondary"}" data-m="small">Small C (Wider Margin)</button>
+        <button class="btn btn-xs ${mode === "large" ? "btn-primary" : "btn-secondary"}" data-m="large">Large C (Strict / Narrow)</button>
+      </div>
+      <div class="widget-split">
+        <div class="svg-wrapper">
+          <svg viewBox="0 0 400 200" width="100%" height="200">
+            <line x1="${m1[0]}" y1="${m1[1]}" x2="${m1[2]}" y2="${m1[3]}" stroke="var(--ink-muted)" stroke-width="1.4" stroke-dasharray="5 4" />
+            <line x1="${m2[0]}" y1="${m2[1]}" x2="${m2[2]}" y2="${m2[3]}" stroke="var(--ink-muted)" stroke-width="1.4" stroke-dasharray="5 4" />
+            <line x1="${boundary[0]}" y1="${boundary[1]}" x2="${boundary[2]}" y2="${boundary[3]}" stroke="var(--ink-primary)" stroke-width="2.6" />
+            ${svCoords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--accent)" stroke-width="2" />`).join("")}
+            ${reds.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#DC2626" />`).join("")}
+            ${blues.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#2563EB" />`).join("")}
+            <circle cx="${outlier[0]}" cy="${outlier[1]}" r="5.5" fill="#DC2626" stroke="#F59E0B" stroke-width="2" />
+            <text x="${outlier[0] + 10}" y="${outlier[1] - 6}" fill="var(--err-ink)" font-size="10" font-family="IBM Plex Mono, monospace">${mode === "small" ? "ξᵢ (Violation)" : "Outlier forces tilt"}</text>
+          </svg>
+        </div>
+        <div class="widget-controls">
+          <div class="widget-kpi-row">
+            <div class="mini-kpi"><span>Margin Width</span><strong>${mode === "small" ? "Wide (Robust)" : "Narrow (Fragile)"}</strong></div>
+            <div class="mini-kpi"><span>Errors Allowed</span><strong>${mode === "small" ? "1 (ξᵢ > 0)" : "0 (Strict)"}</strong></div>
+          </div>
+          <div class="lab-insight">${msg}</div>
+        </div>
+      </div>
+    `;
+    el.querySelectorAll("button[data-m]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.m; render(); }));
+  }
+  render();
+}
+
+// 12. DECISION TREE IMPURITY (GINI & ENTROPY) SIMULATOR
+function mountGiniSim(el) {
+  let blueCount = 5;
+  const total = 10;
+
+  function render() {
+    const redCount = total - blueCount;
+    const pB = blueCount / total;
+    const pR = redCount / total;
+    const gini = 1 - (pB * pB + pR * pR);
+    const ent =
+      (pB > 0 ? -pB * Math.log2(pB) : 0) +
+      (pR > 0 ? -pR * Math.log2(pR) : 0);
+
+    const dots = [
+      ...Array.from({ length: blueCount }, () => `<span class="data-dot blue"></span>`),
+      ...Array.from({ length: redCount }, () => `<span class="data-dot red"></span>`)
+    ].join("");
+
+    let status;
+    if (gini === 0) status = `<span class="chip chip-ok">Pure Node (G = 0.00)</span> العقدة نقية 100% (فئة واحدة فقط) ← تتوقف الشجرة هنا وتُصدر القرار!`;
+    else if (gini >= 0.48) status = `<span class="chip chip-err">Max Chaos (50/50)</span> أعلى فوضى ممكنة (<code class="en-inline">Gini = 0.50, Entropy = 1.00</code>) ← يجب تقسيم هذه العقدة!`;
+    else status = `<span class="chip chip-term">Partially Mixed</span> الشجرة تبحث عن سؤال يخفض الـ Impurity أكثر ليقترب من 0.00.`;
+
+    el.innerHTML = `
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-xs btn-secondary gn-p" data-b="5">50 / 50 (Max Chaos)</button>
+        <button class="btn btn-xs btn-secondary gn-p" data-b="8">80 / 20 (Mostly Pure)</button>
+        <button class="btn btn-xs btn-secondary gn-p" data-b="10">100 / 0 (Pure Leaf)</button>
+      </div>
+      <div class="widget-controls">
+        <label>Blue Samples: <strong class="tabular">${blueCount}</strong> / Red Samples: <strong class="tabular">${redCount}</strong>
+          <input type="range" class="gn-sl" min="0" max="10" step="1" value="${blueCount}" />
+        </label>
+        <div class="split-bucket">
+          <div class="split-bucket-head"><span>Node Contents (${total} samples)</span><span class="tabular">p_blue = ${pB.toFixed(1)} | p_red = ${pR.toFixed(1)}</span></div>
+          <div class="dots-row">${dots}</div>
+        </div>
+        <div class="widget-kpi-row">
+          <div class="mini-kpi"><span>Gini = 1 − Σpᵢ²</span><strong class="tabular" style="color:${gini === 0 ? "var(--ok-ink)" : gini >= 0.48 ? "var(--err-ink)" : "var(--accent)"};">${gini.toFixed(3)}</strong></div>
+          <div class="mini-kpi"><span>Entropy = −Σpᵢ log₂(pᵢ)</span><strong class="tabular">${ent.toFixed(3)}</strong></div>
+        </div>
+        <div class="lab-insight">${status}</div>
+      </div>
+    `;
+
+    el.querySelector(".gn-sl").addEventListener("input", (e) => { blueCount = Number(e.target.value); render(); });
+    el.querySelectorAll(".gn-p").forEach((b) => b.addEventListener("click", () => { blueCount = Number(b.dataset.b); render(); }));
   }
   render();
 }

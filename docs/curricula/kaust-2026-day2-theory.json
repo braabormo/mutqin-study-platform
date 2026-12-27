@@ -1,0 +1,3201 @@
+{
+  "schemaVersion": "1.0",
+  "id": "kaust-2026-day2-theory",
+  "title": "KAUST Academy 2026 — Day 2: ML Algorithms (Theory)",
+  "shortTitle": "KAUST Day 2: Algorithms",
+  "examLanguage": "en",
+  "explanationLanguage": "ar",
+  "description": "تغطية شاملة وغير مختصرة ومصممة للمبتدئين لكامل منهج اليوم الثاني في أكاديمية كاوست (87 سلايد + 14 صفحة سبورة مكتوبة بيد الدكتور): دوال الخسارة MSE و Cross-Entropy، النماذج الخطية والـ Vectorization و Normal Equation، تنظيم Ridge (L2) و Lasso (L1)، الانحدار اللوجستي و Sigmoid و Softmax، خوارزمية k-NN، آلات المتجهات الداعمة SVM و Kernel Trick، أشجار القرار و Random Forest (Bagging) و Gradient Boosting (XGBoost/LightGBM/CatBoost)، ونظرية No Free Lunch — عبر 8 مجموعات، 31 مفهوماً، 38 سؤالاً تطبيقياً، 37 بطاقة SM-2، و 8 محاكيات تفاعلية.",
+  "alertNote": "انتبه لفخَين يتكرران كثيراً في اختبارات اليوم الثاني: (1) اتجاه المعامل C في SVM عكس اتجاه λ في Ridge/Lasso تماماً — Large C يسبب Overfitting بينما High λ يسبب Underfitting! (2) النماذج الخطية و k-NN و SVM تتطلب Feature Scaling، بينما النماذج الشجرية (Decision Trees, Random Forest, Gradient Boosting) لا تتطلبه!",
+  "clusters": [
+    {
+      "id": "d2-c1",
+      "number": 1,
+      "title": "دوال الخسارة للتعلّم المُشرف: MSE مقابل Cross-Entropy",
+      "enTitle": "Supervised Loss Functions: Regression vs. Classification",
+      "bigPicture": "قبل أن نفتح صندوق خوارزميات ML، يذكّرنا اليوم الثاني بالركائز الثلاث للتعلّم (النموذج، دالة الخسارة، المُحسّن). اليوم نركّز على دالة الخسارة والنموذج؛ ولأن كل مهمة لها طريقة مختلفة لقياس الخطأ، سنفهم بعمق لماذا نستخدم MSE للتوقع الرقمي ولماذا تفشل في التصنيف فنستخدم اللوغاريتم (Cross-Entropy) للتصنيف الثنائي ومتعدد الفئات.",
+      "estimatedMinutes": 24,
+      "concepts": [
+        {
+          "id": "d2-c1-k1",
+          "title": "الركائز الثلاث ومهمة الانحدار: لماذا نربّع الخطأ في MSE بدل MAE؟",
+          "enTerm": "Regression Loss: MSE vs. MAE (Differentiability & Outliers)",
+          "tag": "Slides 4–9 + Notes P9",
+          "story": "تخيّل أنك مدرّب رماية تقيس خطأ رامٍ في التصويب على مركز الهدف: لو رمى الأول أعلى المركز بـ +3 سم والثاني أسفل المركز بـ -3 سم، فلو جمعتهما كما هما ستقول (+3 + -3 = 0) وكأنه لم يخطئ أبداً! هنا نسمّي المسافة الخام بالبواقي (Residuals = y - ŷ). للتخلص من الإشارة السالبة أمامنا طريقتان: إما القيمة المطلقة |y - ŷ| (وهذه تعطينا MAE)، وإما التربيع (y - ŷ)² (وهذا يعطينا MSE). لماذا يُفضّل العلماء MSE في التدريب؟ تخيّل قاع الحفرة: قاع MSE ناعم ومدوّر مثل الوعاء (سهل التزلّج إليه بالـ Gradient Descent)، أما قاع MAE فحاده مثل حرف V بزاوية مدببة عند الصفر لا يمكن حساب ميلها بسهولة (Non-differentiable at 0)!",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "The Three Pillars of Learning",
+                  "enSub": "1. Model (f_θ)  2. Loss Function (J)  3. Optimizer",
+                  "ar": "الركائز الثلاث لأي نظام تعلم: (1) النموذج يعتمد على نوع البيانات وتعقيدها، (2) دالة الخسارة تعتمد على المهمة (Regression أو Classification)، (3) المُحسّن يعتمد على سرعة الاستقرار والتقارب (ندرسه بالتفصيل في اليوم الثالث)."
+                },
+                {
+                  "en": "Regression (Continuous Target)",
+                  "enSub": "Target y ∈ ℝ (e.g., House Price, Temperature, Stock Value)",
+                  "ar": "الانحدار: التنبؤ بقيمة رقمية متصلة غير محصورة في فئات محددة، مثل سعر منزل أو درجة حرارة أو سعر سهم."
+                },
+                {
+                  "en": "Residual (y − ŷ)",
+                  "enSub": "Raw vertical distance between truth and prediction",
+                  "ar": "البواقي (الخطأ الخام): الفرق بين القيمة الحقيقية y والمتوقعة ŷ. النقاط تحت الخط تعطي فرقاً سالباً والنقاط فوقه تعطي فرقاً موجباً."
+                },
+                {
+                  "en": "Subgradients (for MAE)",
+                  "enSub": "Mathematical workaround for finitely many non-differentiable points",
+                  "ar": "التدرجات الجزئية: يمكن رياضياً تحسين MAE رغم الزاوية الحادة عند الصفر باستخدام Subgradients، لكن ذلك يضيف تعقيداً حسابياً."
+                }
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "\\text{MSE} = \\frac{1}{N}\\sum_{i=1}^{N}(y_i - \\hat{y}_i)^2 \\qquad \\text{vs.} \\qquad \\text{MAE} = \\frac{1}{N}\\sum_{i=1}^{N}|y_i - \\hat{y}_i|",
+              "symbols": [
+                {
+                  "sym": "y_i - \\hat{y}_i",
+                  "name": "Residual",
+                  "ar": "المسافة الخام بين الحقيقة والتوقع (الخطوط الحمراء العمودية في الرسم)."
+                },
+                {
+                  "sym": "(\\dots)^2",
+                  "name": "Squaring (Error Area)",
+                  "ar": "التربيع: يضمن أن كل الأخطاء موجبة فلا يلغي بعضها بعضاً، ويعاقب القيم الشاذة (Outliers) بقسوة لأن الخطأ يتصرف كمساحة مربع نريد تصغيره لصفر."
+                },
+                {
+                  "sym": "\\frac{1}{N}\\sum",
+                  "name": "Average",
+                  "ar": "المتوسط على كل العينات N لإنتاج رقم واحد يقيّم أداء النموذج."
+                },
+                {
+                  "sym": "|y_i - \\hat{y}_i|",
+                  "name": "Absolute Error (MAE)",
+                  "ar": "القيمة المطلقة: تعاقب القيم الشاذة بشكل أقل شراسة (Less aggressively penalizes outliers — ملاحظة الدكتور ص9) لكنها غير قابلة للاشتقاق عند الصفر."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Loss Function",
+                "Shape at Error = 0",
+                "Outlier Penalty",
+                "الاستخدام العملي بالعربي"
+              ],
+              "rows": [
+                [
+                  "MSE (e²)",
+                  "Smooth bottom (Differentiable everywhere)",
+                  "Heavily penalizes outliers",
+                  "سهلة التحسين بـ Gradient Descent لأن قاعها ناعم بدون زوايا حادة."
+                ],
+                [
+                  "MAE (|e|)",
+                  "Sharp V-point (Non-differentiable at 0)",
+                  "More robust (less aggressive penalty)",
+                  "مقاومة للقيم الشاذة، لكن تحسينها يتطلب Subgradients وتفاصيل إضافية."
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why is MSE easier to optimize with standard Gradient Descent than MAE?",
+            "options": [
+              "MSE ignores outliers completely",
+              "MSE has a smooth bottom and is differentiable everywhere, whereas MAE has a sharp non-differentiable point at 0",
+              "MAE cannot handle negative residuals",
+              "MSE only works when there are fewer than 100 samples"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "MSE is smooth and differentiable everywhere; MAE is more robust to outliers but non-differentiable at 0 (needs subgradients).",
+            "arExplanation": "منحنى MSE ناعم عند الصفر مما يسهل حساب المشتقة (Gradient)، بينما منحنى MAE على شكل حرف V بزاوية حادة غير قابلة للاشتقاق عند 0."
+          }
+        },
+        {
+          "id": "d2-c1-k2",
+          "title": "التصنيف الثنائي ولماذا تفشل MSE فنلجأ للوغاريتم −log(ŷ)؟",
+          "enTerm": "Binary Classification & Why Log Penalty Beats MSE",
+          "tag": "Slides 10–14",
+          "story": "في التصنيف الثنائي (مثلاً بريد مزعج Spam=1 أو عادي Not Spam=0)، النموذج لا يخرج 0 أو 1 مباشرة؛ بل يخرج أولاً «نسبة ثقة/احتمال» ŷ بين 0 و 1، ثم نقارنها بعتبة (Threshold = 0.5) لنحكم على الفئة. الآن تخيّل طبيباً آلياً يرى صورة قطة (الفئة الصحيحة = 1) لكنه يجزم بثقة 99% أنها ليست قطة (ŷ = 0.01)! لو استخدمنا MSE فستكون العقوبة (1 - 0.01)² = 0.98 فقط — عقوبة تافهة لا تتجاوز 1 أبداً! نحن نريد عقوبة «انفجارية» تعاقب الخطأ الواثق بقسوة هائلة، والدالة الرياضية التي تفعل ذلك بالضبط هي سالب اللوغاريتم −log(ŷ): إذا وثق النموذج بـ 0.99 فالعقوبة 0.01 فقط، أما إذا أخطأ بثقة (0.01) فتقفز العقوبة إلى 4.6 وتنفجر نحو اللانهاية كلما اقترب من 0!",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Step 1",
+                  "en": "Output Probability: ŷ ∈ [0, 1]",
+                  "ar": "النموذج يُخرج احتمالاً بين 0 و 1 (مثلاً ŷ = 0.87 يعني احتمال 87% أنه Spam)."
+                },
+                {
+                  "num": "Step 2",
+                  "en": "Apply Threshold (usually 0.5)",
+                  "ar": "نطبّق العتبة: إذا ŷ ≥ 0.5 نصنّفها Class 1، وإلا Class 0."
+                },
+                {
+                  "num": "Step 3",
+                  "en": "Decision Boundary",
+                  "ar": "الخط أو السطح الذي يفصل منطقة (ŷ > 0.5) عن منطقة (ŷ ≤ 0.5) لتحقيق أفضل فصل بين الفئات."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Predicted ŷ (when True y = 1)",
+                "Log Penalty = −ln(ŷ)",
+                "MSE = (1 − ŷ)²",
+                "المعنى بالعربي"
+              ],
+              "rows": [
+                [
+                  "ŷ = 0.99 (Confident & Right)",
+                  "≈ 0.01 (Minimal — Great!)",
+                  "0.0001",
+                  "توقع صحيح وبثقة عالية ← عقوبة شبه صفرية."
+                ],
+                [
+                  "ŷ = 0.50 (Uncertain / Guessing)",
+                  "≈ 0.69 (Moderate)",
+                  "0.25",
+                  "النموذج متردد كأنه يرمي عملة ← عقوبة متوسطة تدفعه ليتعلم أكثر."
+                ],
+                [
+                  "ŷ = 0.01 (Confident & WRONG!)",
+                  "≈ 4.60 (Disaster — Huge Penalty!)",
+                  "0.98",
+                  "كارثة! اللوغاريتم ينفجر ليجبر النموذج على الحذر، بينما MSE تبقى أقل من 1!"
+                ]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "logLossSim",
+              "heading": "مختبر تفاعلي: انفجار Log Loss مقابل MSE عند الثقة الخاطئة"
+            }
+          ],
+          "microCheck": {
+            "question": "Why do we avoid MSE Loss in classification tasks and use a logarithmic loss instead?",
+            "options": [
+              "MSE can only output negative numbers for probabilities",
+              "MSE measures numeric distance and caps errors at 1, whereas log loss heavily penalizes confident wrong predictions",
+              "Logarithm converts discrete labels into continuous house prices",
+              "MSE requires at least 3 classes to work"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Classification cares about probability confidence: −log(ŷ) explodes as confidence in the wrong class increases.",
+            "arExplanation": "في التصنيف يهمنا معاقبة التوقعات الخاطئة ذات الثقة العالية بقسوة؛ دالة اللوغاريتم تنفجر نحو اللانهاية عند الخطأ الواثق بينما MSE تبقى صغيرة (≤ 1)."
+          }
+        },
+        {
+          "id": "d2-c1-k3",
+          "title": "دالة Binary Cross-Entropy (Log Loss) بتفصيل حالتَي y=1 و y=0",
+          "enTerm": "Binary Cross-Entropy (BCE / Log Loss)",
+          "tag": "Slide 15 + Whiteboard P16",
+          "story": "قد تبدو معادلة Binary Cross-Entropy مخيفة لأول وهلة لأن فيها حدّين مجموعين، لكن سرها عبقري وبسيط جداً: إنها مثل «مفتاح كهربائي» يشغّل حدّاً واحداً فقط ويُطفئ الآخر حسب الإجابة الحقيقية y! إذا كانت العينة الحقيقية y = 1، فإن (1 - y) = 0 فينطفئ الحد الثاني ويبقى فقط −log(ŷ). وإذا كانت العينة الحقيقية y = 0، فإن y = 0 فينطفئ الحد الأول ويبقى فقط −log(1 - ŷ). لاحظ ما كتبه الدكتور على السبورة (صفحة 16): عندما y=0 وتوقعنا ŷ=0 نحصل على −log(1) = 0 (مثالي!)، لكن لو توقعنا ŷ=1 نحصل على −log(0) = ∞ (عقوبة لا نهائية!).",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "J(\\mathbf{w}) = -\\frac{1}{n}\\sum_{i=1}^{n}\\left[\\, y_i\\log(\\hat{y}_i) + (1 - y_i)\\log(1 - \\hat{y}_i) \\,\\right]",
+              "symbols": [
+                {
+                  "sym": "y_i \\in \\{0, 1\\}",
+                  "name": "True Label",
+                  "ar": "التصنيف الحقيقي للعينة i (إما 0 أو 1) — يعمل كمفتاح تشغيل لأحد الحدّين."
+                },
+                {
+                  "sym": "\\hat{y}_i \\in (0, 1)",
+                  "name": "Predicted Probability",
+                  "ar": "الاحتمال الذي يتوقعه النموذج لانتماء العينة إلى الفئة 1."
+                },
+                {
+                  "sym": "-\\log(\\hat{y}_i)",
+                  "name": "Active when y_i = 1",
+                  "ar": "يعمل فقط حين تكون الحقيقة 1: يعاقب الاحتمال المنخفض للفئة 1 (إذا ŷ=1 فالعقوبة 0، وإذا ŷ→0 فالعقوبة ∞)."
+                },
+                {
+                  "sym": "-\\log(1 - \\hat{y}_i)",
+                  "name": "Active when y_i = 0",
+                  "ar": "يعمل فقط حين تكون الحقيقة 0: يعاقب الاحتمال العالي للفئة 1 (إذا ŷ=0 فالعقوبة −log(1)=0، وإذا ŷ→1 فالعقوبة −log(0)=∞)."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "True Label (y)",
+                "Active Loss Formula",
+                "If ŷ = 1",
+                "If ŷ = 0"
+              ],
+              "rows": [
+                [
+                  "y = 1",
+                  "Loss = −log(ŷ)",
+                  "−log(1) = 0 (Perfect)",
+                  "−log(0) = ∞ (Max Penalty)"
+                ],
+                [
+                  "y = 0",
+                  "Loss = −log(1 − ŷ)",
+                  "−log(0) = ∞ (Max Penalty)",
+                  "−log(1) = 0 (Perfect)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "In Binary Cross-Entropy, if the true label is y = 0 and the model predicts ŷ = 0.90, which term is active and what is the loss?",
+            "options": [
+              "−log(0.90), which gives a very small loss",
+              "−log(1 − 0.90) = −log(0.10), which gives a large penalty",
+              "(0 − 0.90)² = 0.81",
+              "0, because y = 0 cancels out the entire formula"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "When y = 0, the active BCE term is −log(1 − ŷ), heavily penalizing high predicted probability for class 1.",
+            "arExplanation": "عندما y=0 يختفي الحد الأول y·log(ŷ) ويبقى الحد الثاني −log(1 − ŷ) = −log(0.10) ≈ 2.30، أي عقوبة كبيرة لأن النموذج وثق بـ 90% في الفئة الخطأ!"
+          }
+        },
+        {
+          "id": "d2-c1-k4",
+          "title": "التصنيف متعدد الفئات (Multiclass) ودالة Categorical Cross-Entropy",
+          "enTerm": "Multiclass Classification & Categorical Cross-Entropy",
+          "tag": "Slides 16–18 + Whiteboard P18–P19",
+          "story": "ماذا لو كنا نصنّف صوراً بين 3 فئات أو أكثر (كلب، قطة، طائر — K > 2)؟ هنا لا يكفي احتمال واحد؛ بل يخرج النموذج «توزيع احتمالات» مجموعها يساوي 1.0 (مثلاً: كلب 0.1، قطة 0.7، طائر 0.2). والإجابة الحقيقية تُكتب بصيغة One-Hot (مثلاً للقطة: [0, 1, 0]). والجميل في معادلة Categorical Cross-Entropy أنه عندما نضرب متجه الحقيقة [0, 1, 0] في لوغاريتم الاحتمالات، فإن كل الفئات الخاطئة تُضرب في صفر وتختفي، ويبقى فقط سالب لوغاريتم احتمال الفئة الصحيحة! في مثال القطة: Loss = −log(0.7) ≈ 0.36. لاحظ ملاحظة الدكتور الذهبية (ص19): حتى لو تغيرت باقي الاحتمالات بين [0.4, 0.4, 0.2] و [0.1, 0.7, 0.2] طالما الفئة الحقيقية هي الثالثة (0.2) فخسارتها هي نفسها −log(0.2)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "J(\\mathbf{w}) = -\\frac{1}{n}\\sum_{i=1}^{n}\\sum_{k=1}^{K} y_{i,k}\\log(\\hat{y}_{i,k})",
+              "symbols": [
+                {
+                  "sym": "K",
+                  "name": "Number of Classes (K > 2)",
+                  "ar": "عدد الفئات الكلي (مثلاً K=3: كلب، قطة، طائر)."
+                },
+                {
+                  "sym": "y_{i,k} \\in \\{0, 1\\}",
+                  "name": "One-Hot True Label",
+                  "ar": "يساوي 1 فقط للفئة الصحيحة للعينة i، ويساوي 0 لجميع الفئات الأخرى."
+                },
+                {
+                  "sym": "\\hat{y}_{i,k}",
+                  "name": "Predicted Probability for Class k",
+                  "ar": "الاحتمال الذي أعطاه النموذج للفئة k (ومجموع الاحتمالات لكل عينة يساوي 1)."
+                }
+              ]
+            },
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "True",
+                  "en": "Cat (Class 2) → One-Hot y = [0, 1, 0]",
+                  "ar": "الفئة الصحيحة هي قطة، فنضع 1 في خانة القطة و 0 في الباقي."
+                },
+                {
+                  "num": "Pred",
+                  "en": "Model outputs ŷ = [0.1, 0.7, 0.2]",
+                  "ar": "توقع النموذج: كلب 10%، قطة 70%، طائر 20% (المجموع = 100%)."
+                },
+                {
+                  "num": "Loss",
+                  "en": "−(0·log(0.1) + 1·log(0.7) + 0·log(0.2)) = −log(0.7) ≈ 0.36",
+                  "ar": "الفئة الصحيحة فقط هي التي تبقى وتُحاسَب: كلما رفع النموذج احتمال القطة نحو 1.0 اقتربت الخسارة من 0!"
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "For a 3-class problem, the true label is Bird (One-Hot [0, 0, 1]) and the model outputs [0.1, 0.7, 0.2]. What is the Categorical Cross-Entropy loss for this sample?",
+            "options": [
+              "−log(0.7)",
+              "−log(0.1) − log(0.7) − log(0.2)",
+              "−log(0.2)",
+              "(1 − 0.2)²"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Categorical Cross-Entropy only evaluates −log(ŷ_true) because the One-Hot target zeroes out all other classes.",
+            "arExplanation": "لأن التسمية الحقيقية [0, 0, 1]، تنعدم خانة الكلب والقطة بالضرب في 0، ولا يبقى إلا احتمال الفئة الصحيحة (الطائر = 0.2)، فتكون الخسارة −log(0.2)."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: MSE لا تُستخدم للتصنيف لأن أقصى خطأ لها للاحتمالات هو 1 فقط، بينما Binary Cross-Entropy تنفجر نحو ∞ عند الخطأ بثقة عالية.",
+        "فخ شائع: في Categorical Cross-Entropy، يظن البعض أننا نجمع لوغاريتم كل الفئات! الحقيقة أن One-Hot يصفر كل الفئات غير الصحيحة فلا يبقى إلا −log(ŷ_true).",
+        "فخ شائع: MAE أكثر مقاومة للقيم الشاذة من MSE، لكنها غير قابلة للاشتقاق عند الصفر (تحتاج Subgradients)."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية لتثبيت مفاهيم دوال الخسارة:",
+        "questions": [
+          {
+            "id": "d2-c1-rq1",
+            "conceptTitle": "MSE مقابل MAE",
+            "question": "اشرح 3 خطوات لبناء MSE، ولماذا نفضّلها أحياناً على MAE أثناء التحسين رغم أن MAE أكثر مقاومة للقيم الشاذة؟",
+            "requiredTerms": [
+              "Residuals",
+              "MSE",
+              "MAE",
+              "differentiable",
+              "outliers"
+            ],
+            "referenceAnswer": "MSE computes residuals (y - y_hat), squares them so errors are positive and outliers are heavily penalized, and averages over N. MSE is smooth and differentiable everywhere (easy for Gradient Descent), whereas MAE is more robust to outliers but non-differentiable at 0 (requiring subgradients)."
+          },
+          {
+            "id": "d2-c1-rq2",
+            "conceptTitle": "لماذا نستخدم اللوغاريتم في التصنيف؟",
+            "question": "كيف يعمل التصنيف الثنائي مع Threshold، ولماذا تفشل MSE ونستخدم −log(ŷ) بدلاً منها؟",
+            "requiredTerms": [
+              "probability",
+              "threshold",
+              "confident",
+              "logarithm"
+            ],
+            "referenceAnswer": "Binary classification outputs a probability in [0,1] and applies a threshold (usually 0.5). MSE only measures numeric distance, whereas we need a logarithmic loss (−log(y_hat)) that explodes exponentially to heavily penalize confident wrong predictions."
+          },
+          {
+            "id": "d2-c1-rq3",
+            "conceptTitle": "Binary Cross-Entropy",
+            "question": "كيف تعمل معادلة Binary Cross-Entropy في حالتي y=1 و y=0؟",
+            "requiredTerms": [
+              "Binary Cross-Entropy",
+              "y=1",
+              "y=0",
+              "log"
+            ],
+            "referenceAnswer": "Binary Cross-Entropy is -(1/n) sum [y log(y_hat) + (1-y) log(1-y_hat)]. When y=1 it reduces to -log(y_hat) penalizing low class-1 probability; when y=0 it reduces to -log(1-y_hat) penalizing high class-1 probability."
+          },
+          {
+            "id": "d2-c1-rq4",
+            "conceptTitle": "Categorical Cross-Entropy",
+            "question": "كيف تعمل Categorical Cross-Entropy عند وجود K فئات (أكثر من فئتين)؟",
+            "requiredTerms": [
+              "Multiclass",
+              "One-Hot",
+              "probability distribution",
+              "true class"
+            ],
+            "referenceAnswer": "For K > 2 classes, the model outputs a probability distribution over all K classes and the true label is one-hot encoded. Categorical Cross-Entropy sums y_{i,k} log(y_hat_{i,k}), which reduces to -log(y_hat) of only the true class."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c1-q1",
+          "question": "In the Three Pillars of Learning framework, the choice of Loss Function (e.g., MSE vs. Cross-Entropy) primarily depends on:",
+          "options": [
+            "The available RAM size",
+            "The task type (Regression vs. Classification)",
+            "The number of CPU cores",
+            "Whether the dataset is sorted"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Model depends on data type & complexity; Loss Function depends on the task (Regression vs. Classification); Optimizer depends on stability & convergence speed.",
+          "arExplanation": "اختيار دالة الخسارة يعتمد أساساً على نوع المهمة: MSE للانحدار (أرقام متصلة) و Cross-Entropy للتصنيف (فئات)."
+        },
+        {
+          "id": "d2-c1-q2",
+          "question": "Which statement accurately compares MSE and MAE?",
+          "options": [
+            "MAE penalizes outliers more aggressively than MSE",
+            "MSE is non-differentiable at 0 while MAE is smooth everywhere",
+            "MAE is more robust to outliers, while MSE is smooth and differentiable at 0",
+            "Both MSE and MAE ignore negative residuals by dropping them"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "MSE squares errors (smooth, penalizes outliers heavily); MAE uses absolute error (robust to outliers, sharp/non-differentiable at 0).",
+          "arExplanation": "MSE ناعمة وقابلة للاشتقاق عند الصفر لكنها شديدة الحساسية للقيم الشاذة بسبب التربيع؛ أما MAE فأكثر مقاومة للشذوذ لكنها غير قابلة للاشتقاق عند 0."
+        },
+        {
+          "id": "d2-c1-q3",
+          "question": "A binary classifier sees a true positive sample (y = 1) and predicts ŷ = 0.01. Under Log Loss (−ln ŷ), what happens?",
+          "options": [
+            "The loss is approximately 0.01 (minimal)",
+            "The loss is approximately 0.69 (uncertain)",
+            "The loss explodes to approximately 4.6 (massive penalty)",
+            "The loss becomes negative"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "For y=1: ŷ=0.99 → Loss≈0.01; ŷ=0.50 → Loss≈0.69; ŷ=0.01 → Loss≈4.6.",
+          "arExplanation": "عندما تكون الحقيقة 1 ويتوقع النموذج 0.01 فقط، فإن −ln(0.01) ≈ 4.6، وهي عقوبة هائلة لمعاقبة الثقة الخاطئة."
+        },
+        {
+          "id": "d2-c1-q4",
+          "question": "In Binary Cross-Entropy J = −[y log(ŷ) + (1 − y) log(1 − ŷ)], what happens if true y = 0 and predicted ŷ = 0?",
+          "options": [
+            "Loss = −log(1) = 0",
+            "Loss = −log(0) = ∞",
+            "Loss = 1",
+            "Loss = 0.5"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "When y = 0 and ŷ = 0, the prediction is perfect and −log(1 − 0) = −log(1) = 0.",
+          "arExplanation": "تطابق مثالي مع الحقيقة! الحد النشط هو −log(1 − 0) = −log(1) = 0 (صفر خطأ)."
+        },
+        {
+          "id": "d2-c1-q5",
+          "question": "In a 4-class image classifier, an image belongs to Class 3 (one-hot [0, 0, 1, 0]). Two models output [0.4, 0.1, 0.3, 0.2] and [0.0, 0.7, 0.3, 0.0]. How do their Categorical Cross-Entropy losses compare on this sample?",
+          "options": [
+            "Model 1 has much lower loss",
+            "Model 2 has much lower loss",
+            "Both have the exact same loss: −log(0.3)",
+            "Both have zero loss"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Categorical Cross-Entropy depends strictly on the predicted probability assigned to the true class.",
+          "arExplanation": "ملاحظة الدكتور في صفحة 19: كلا النموذجين أعطى الفئة الحقيقية (الثالثة) احتمال 0.3، وبما أن باقي الفئات تُضرب في صفر داخل One-Hot، فالخسارة متطابقة تماماً: −log(0.3)!"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c1-1",
+          "front": "What are the Three Pillars of Learning?",
+          "back": "1. The Model (f_θ) — depends on data type & complexity; 2. Loss Function (J) — depends on task; 3. Optimizer — depends on stability & convergence speed.",
+          "arHint": "النموذج، دالة الخسارة، والمُحسّن"
+        },
+        {
+          "id": "fc-d2-c1-2",
+          "front": "Why is MAE harder to optimize with standard calculus than MSE?",
+          "back": "MAE (|y − ŷ|) has a sharp V-shape and is non-differentiable at 0 (requires subgradients), whereas MSE is smooth everywhere.",
+          "arHint": "القاع الحاد عند الصفر مقابل القاع الناعم"
+        },
+        {
+          "id": "fc-d2-c1-3",
+          "front": "Why does Binary Cross-Entropy use −log(ŷ) instead of MSE?",
+          "back": "Because −log(ŷ) grows exponentially toward ∞ for confident wrong predictions, whereas MSE only measures numeric distance and is bounded by 1.",
+          "arHint": "معاقبة الثقة الخاطئة بقسوة"
+        },
+        {
+          "id": "fc-d2-c1-4",
+          "front": "What is the Binary Cross-Entropy formula and its two cases?",
+          "back": "J = −(1/n) Σ [y log(ŷ) + (1−y) log(1−ŷ)]. When y=1: −log(ŷ); when y=0: −log(1−ŷ).",
+          "arHint": "مفتاح يشغّل حدّاً ويطفئ الآخر"
+        },
+        {
+          "id": "fc-d2-c1-5",
+          "front": "How does Categorical Cross-Entropy handle K > 2 classes?",
+          "back": "The true label is one-hot encoded and the model outputs a probability distribution summing to 1; the loss simplifies to −log(ŷ_true) for the true class only.",
+          "arHint": "الفئة الصحيحة فقط هي التي تبقى"
+        }
+      ]
+    },
+    {
+      "id": "d2-c2",
+      "number": 2,
+      "title": "ما هو النموذج؟ التعلم الآلي مقابل العميق وصندوق أدوات ML",
+      "enTitle": "Models, Complexity, ML vs. DL & The ML Toolbox",
+      "bigPicture": "الآن ننتقل إلى الركيزة الأولى: النموذج f_θ. قبل الغوص في كل خوارزمية، نرسم الخريطة الكبرى من فوق: ما معنى «نموذج»، متى نختار ML التقليدي ومتى نختار Deep Learning، وما هي العائلات الأربع الكبرى في صندوق أدوات ML؟",
+      "estimatedMinutes": 16,
+      "concepts": [
+        {
+          "id": "d2-c2-k1",
+          "title": "ما هو النموذج (Model)؟ وكيف نختار تعقيده المناسب؟",
+          "enTerm": "Model (f_θ) & Model Complexity (Linear vs. Non-Linear)",
+          "tag": "Slides 19–21 + Notes P23",
+          "story": "تخيّل خريطة المترو: هل هي مطابقة 100% لكل شارع ومبنى في المدينة؟ لا، بل هي «تمثيل مبسّط للواقع» يحتفظ بما تحتاجه لتصل لوجهتك! كذلك النموذج f_θ هو معادلة رياضية مبسّطة للواقع تحوّل المدخلات x إلى توقع ŷ باستخدام معاملات متعلّمة θ. التحدي؟ إذا اخترت نموذجاً أبسط من الواقع (مثل خط مستقيم لصور قطط) يقع في Underfitting؛ وإذا اخترت نموذجاً معقداً متعرجاً لبيانات بسيطة (مثل مساحة بيت ← سعر) يحفظ الضوضاء ويقع في Overfitting!",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Model f_θ(x)",
+                  "enSub": "Simplified mathematical representation of reality mapping x → ŷ using learned parameters θ",
+                  "ar": "دالة رياضية مبسّطة للواقع تأخذ المدخلات x وتحسب التوقع ŷ اعتماداً على معاملات θ نتعلمها لتقليل الخطأ."
+                },
+                {
+                  "en": "Linear Relationship (Simple)",
+                  "enSub": "e.g., House Size → Price",
+                  "ar": "علاقة خطية بسيطة: كلما زادت المساحة زاد السعر بنسبة ثابتة — يكفيها نموذج خطي بسيط."
+                },
+                {
+                  "en": "Non-Linear Relationship (Complex)",
+                  "enSub": "e.g., Image Pixels → 'Cat'",
+                  "ar": "علاقة غير خطية معقدة: لا يمكنك ضرب كل بكسل برقم وجمعها لتعرف هل الصورة قطة — تحتاج نماذج غير خطية."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "If the true relationship between input x and target y is a simple straight line with slight noise, what happens if you use an overly complex non-linear model that wiggles through every point?",
+            "options": [
+              "Underfitting (too simple)",
+              "Overfitting (memorizing noise instead of the true trend)",
+              "Zero variance",
+              "The parameters θ become zero"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Match model complexity to data complexity: too simple → Underfitting; too complex → Overfitting.",
+            "arExplanation": "النموذج المعقد جداً على علاقة خطية بسيطة سيتعرج ليمر بكل نقطة وضوضاء التدريب، مما يسبب Overfitting."
+          }
+        },
+        {
+          "id": "d2-c2-k2",
+          "title": "مقارنة شاملة: التعلم الآلي (ML) مقابل التعلم العميق (DL)",
+          "enTerm": "Machine Learning (ML) vs. Deep Learning (DL)",
+          "tag": "Slides 22–23 + Notes P25",
+          "story": "تخيّل أنك تريد تقييم سعر سيارة من جدول إكسل (المسافة، السنة، الشركة): هنا البيانات «منظمة في أعمدة» (Structured)، وأنت كإنسان تبتكر خصائص ذكية مثل «عمر السيارة» (Feature Engineering)، وتريد نموذجاً خفيفاً وتستطيع تفسير قراره (مثلاً: كل سنة إضافية تنقص السعر 2000 ريال) — هذا عالم ML التقليدي! أما لو أعطيتك صورة كاميرا فيها مليون بكسل أو تسجيل صوتي أو نص طويل (Unstructured)، فمستحيل تكتب خصائص يدوياً لكل أذن وعين! هنا يأتي Deep Learning (جزء من ML قائم على الشبكات العصبية): كل طبقة مخفية تبني تمثيلاً للخصائص تلقائياً أثناء التدريب (Automated Feature Extraction)، لكنه شره للبيانات الضخمة وكروت GPU!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Dimension",
+                "Machine Learning (ML)",
+                "Deep Learning (DL — Subset of ML)"
+              ],
+              "rows": [
+                [
+                  "Best Data Type",
+                  "Structured Data (Tables / CSV)",
+                  "Unstructured Data (Images, Text, Audio)"
+                ],
+                [
+                  "Feature Engineering",
+                  "Requires manual Feature Engineering",
+                  "Automated Feature Extraction (each hidden layer learns representations during training — Notes P25)"
+                ],
+                [
+                  "Compute & Parameters",
+                  "Lightweight (fewer parameters)",
+                  "Data & Compute Hungry (huge datasets & GPUs)"
+                ],
+                [
+                  "Interpretability",
+                  "Mostly Interpretable (transparent input-output relation)",
+                  "Mostly Black-Box (harder to interpret)"
+                ],
+                [
+                  "Classic Examples",
+                  "Linear/Logistic Reg, k-NN, SVM, Decision Trees, RF, GBM",
+                  "MLPs, CNNs, RNNs, Transformers"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Which scenario is BEST suited for traditional Machine Learning (e.g., Random Forest or Linear Regression) rather than Deep Learning?",
+            "options": [
+              "Classifying 5 million raw high-resolution photographs",
+              "Predicting customer churn from a structured CSV table of 3,000 rows where interpretability matters",
+              "Real-time speech-to-text transcription from raw audio waveforms",
+              "Generating human-like paragraphs of text"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Traditional ML excels on structured tabular data with limited compute and high interpretability; DL excels on unstructured data (images, text, audio).",
+            "arExplanation": "البيانات الجدولية المنظمة (CSV) محدودة الحجم مع الحاجة للتفسير هي ملعب ML التقليدي؛ أما الصور والصوت والنصوص الضخمة فملعب Deep Learning."
+          }
+        },
+        {
+          "id": "d2-c2-k3",
+          "title": "خريطة صندوق أدوات ML: العائلات الأربع الكبرى",
+          "enTerm": "The ML Toolbox: 4 Model Families",
+          "tag": "Slide 24 + Notes P3",
+          "story": "بدل أن تحفظ 10 خوارزميات متفرقة وتنسى الفرق بينها، يرتبها المنهج في «4 أدراج» واضحة داخل صندوق الأدوات: (1) درج الخطوط المستقيمة (Linear)، (2) درج قياس المسافة والجيران بدون تدريب مسبق (Distance-Based / Non-Parametric)، (3) درج أوسع شارع أمان وخدعة الأبعاد العالية (Kernel-Based)، (4) درج أسئلة نعم/لا وفريق الأشجار (Tree-Based).",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "1. Linear Models",
+                  "enSub": "Linear Regression, Logistic Regression",
+                  "ar": "تتعلّم أوزاناً خطية w لربط المدخلات بالهدف (سريعة وقابلة للتفسير)."
+                },
+                {
+                  "en": "2. Distance-Based (Non-Parametric)",
+                  "enSub": "k-Nearest Neighbors (k-NN)",
+                  "ar": "لا تتعلّم معاملات أصلاً! تحفظ البيانات وتقيس المسافة لأقرب جيران."
+                },
+                {
+                  "en": "3. Kernel-Based",
+                  "enSub": "Support Vector Machines (SVM)",
+                  "ar": "تبحث عن الحد الفاصل بأكبر هامش أمان وتستخدم الكيرنل للفصل غير الخطي."
+                },
+                {
+                  "en": "4. Tree-Based",
+                  "enSub": "Decision Trees, Random Forest, Gradient Boosting",
+                  "ar": "تطرح سلسلة أسئلة نعم/لا، أو تجمع مئات الأشجار معاً لأقوى أداء جدولي."
+                }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "تدريب سريع: صنّف كل خوارزمية ومهمة إلى عائلتها الصحيحة",
+              "config": {
+                "instruction": "اختر العائلة الصحيحة لكل وصف أدناه:",
+                "choices": [
+                  "Linear",
+                  "Distance (k-NN)",
+                  "Kernel (SVM)",
+                  "Tree-Based",
+                  "Deep Learning"
+                ],
+                "items": [
+                  {
+                    "text": "Non-parametric lazy learner with zero learned weights",
+                    "answer": "Distance (k-NN)",
+                    "why": "صحيح! k-NN لا يتعلم معاملات بل يقيس المسافة للجيران."
+                  },
+                  {
+                    "text": "Maximizes the safety margin between classes using support vectors",
+                    "answer": "Kernel (SVM)",
+                    "why": "صحيح! SVM يبحث عن أوسع هامش أمان."
+                  },
+                  {
+                    "text": "Automated feature extraction on raw images & audio (CNNs, Transformers)",
+                    "answer": "Deep Learning",
+                    "why": "صحيح! التعلم العميق يستخرج الخصائص تلقائياً من البيانات غير المنظمة."
+                  },
+                  {
+                    "text": "Bagging (Random Forest) and Boosting (XGBoost) on tabular CSV data",
+                    "answer": "Tree-Based",
+                    "why": "صحيح! هذه نماذج تجميع شجرية."
+                  },
+                  {
+                    "text": "Combines input features as w^T x + b (fast & directly interpretable)",
+                    "answer": "Linear",
+                    "why": "صحيح! النماذج الخطية تضرب الميزات في أوزان مباشرة."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "In the KAUST ML Toolbox, which family is classified as Non-Parametric and Distance-Based?",
+            "options": [
+              "Linear Models",
+              "k-NN",
+              "SVM",
+              "Gradient Boosting"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "The 4 ML families: Linear (LinReg/LogReg), Distance-Based/Non-Parametric (k-NN), Kernel-Based (SVM), Tree-Based (DT/RF/GB).",
+            "arExplanation": "خوارزمية k-NN هي النموذج القائم على المسافة وغير المعلمي (Non-Parametric) لأنه لا يتعلم معاملات w."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: Deep Learning ليس شيئاً منفصلاً عن Machine Learning بل هو «مجموعة فرعية» (Subset) منه تعتمد على الشبكات العصبية.",
+        "فخ شائع: لا تفترض أن Deep Learning دائماً أفضل من ML! في البيانات الجدولية الصغيرة/المتوسطة (Tabular)، نماذج ML (خاصة Trees) غالباً أسرع وأدق وأسهل تفسيراً."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم النماذج وصندوق الأدوات:",
+        "questions": [
+          {
+            "id": "d2-c2-rq1",
+            "conceptTitle": "النموذج وتعقيده",
+            "question": "ما تعريف النموذج f_θ، ولماذا يهم مطابقة تعقيد النموذج لتعقيد العلاقة في البيانات؟",
+            "requiredTerms": [
+              "parameters",
+              "Underfitting",
+              "Overfitting",
+              "Linear",
+              "Non-linear"
+            ],
+            "referenceAnswer": "A model f_theta is a simplified mathematical representation mapping inputs x to outputs y_hat using learned parameters theta. Matching complexity avoids Underfitting (too simple for complex non-linear patterns) and Overfitting (too complex for simple linear trends)."
+          },
+          {
+            "id": "d2-c2-rq2",
+            "conceptTitle": "ML مقابل DL",
+            "question": "قارن بين Machine Learning و Deep Learning من حيث نوع البيانات، هندسة الخصائص، الموارد، والتفسير؟",
+            "requiredTerms": [
+              "Structured",
+              "Unstructured",
+              "Feature Engineering",
+              "Automated Feature Extraction",
+              "Interpretable"
+            ],
+            "referenceAnswer": "Traditional ML is best for structured tabular data, requires manual feature engineering, and is lightweight and mostly interpretable. Deep Learning is a subset of ML based on neural networks, best for unstructured data (images, text, audio), performs automated feature extraction in hidden layers, and is data and compute hungry."
+          },
+          {
+            "id": "d2-c2-rq3",
+            "conceptTitle": "العائلات الأربع في صندوق الأدوات",
+            "question": "اذكر العائلات الأربع للنماذج في ML مع مثال لكل عائلة.",
+            "requiredTerms": [
+              "Linear",
+              "Distance-Based",
+              "Kernel-Based",
+              "Tree-Based"
+            ],
+            "referenceAnswer": "1. Linear Models (Linear & Logistic Regression), 2. Distance-Based / Non-Parametric (k-NN), 3. Kernel-Based (SVM), 4. Tree-Based (Decision Trees, Random Forest, Gradient Boosting)."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c2-q1",
+          "question": "Why does Deep Learning require less manual Feature Engineering than traditional Machine Learning?",
+          "options": [
+            "Deep Learning ignores input features",
+            "Each hidden layer automatically learns hierarchical feature representations during training",
+            "Deep Learning only works on already-cleaned CSV tables",
+            "Deep Learning has zero learnable parameters"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "DL performs Automated Feature Extraction because hidden layers build representations directly from raw data during training.",
+          "arExplanation": "كما كتب الدكتور على السلايد 22: كل طبقة مخفية تبني تمثيلات وميزات تلقائياً أثناء التدريب، لذلك نحتاج هندسة خصائص يدوية أقل."
+        },
+        {
+          "id": "d2-c2-q2",
+          "question": "Which statement about Machine Learning vs. Deep Learning is TRUE?",
+          "options": [
+            "Machine Learning is a subset of Deep Learning",
+            "Deep Learning is a subset of Machine Learning based on artificial neural networks",
+            "Traditional ML is always more compute-hungry than DL",
+            "Traditional ML is best for raw audio and video pixels"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "DL ⊂ ML. Traditional ML = structured tables, lightweight, interpretable; DL = unstructured data, data/compute hungry.",
+          "arExplanation": "التعلم العميق (DL) هو جزء (Subset) من التعلم الآلي (ML) يعتمد على الشبكات العصبية الاصطناعية."
+        },
+        {
+          "id": "d2-c2-q3",
+          "question": "A hospital needs a transparent model on a tabular patient dataset (age, blood pressure, labs) where doctors can inspect the exact input-output relationship. Which paradigm fits best?",
+          "options": [
+            "Traditional Machine Learning",
+            "Deep Convolutional Network",
+            "Large Language Model",
+            "Random guessing"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Structured tabular data + need for interpretability & transparency → Traditional ML.",
+          "arExplanation": "البيانات منظمة في جدول والحاجة للتفسير والشفافية بين المدخلات والمخرجات تجعل ML التقليدي هو الأنسب."
+        },
+        {
+          "id": "d2-c2-q4",
+          "question": "Which list correctly matches each ML family with an example algorithm?",
+          "options": [
+            "Linear: SVM | Kernel: k-NN | Tree: Logistic Regression",
+            "Linear: Logistic Regression | Distance: k-NN | Kernel: SVM | Tree: Random Forest",
+            "Linear: Random Forest | Distance: SVM | Kernel: Linear Regression",
+            "Distance: Gradient Boosting | Tree: k-NN | Kernel: Logistic Regression"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Linear → LinReg/LogReg; Distance → k-NN; Kernel → SVM; Tree → DT/RF/GBM.",
+          "arExplanation": "هذا التطابق الدقيق بين العائلات الأربع وخوارزمياتها في صندوق أدوات اليوم الثاني."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c2-1",
+          "front": "What is a Model (f_θ) in Machine Learning?",
+          "back": "A simplified mathematical representation of reality that maps inputs (x) to predictions (ŷ) using learned parameters (θ).",
+          "arHint": "تمثيل رياضي مبسط للواقع"
+        },
+        {
+          "id": "fc-d2-c2-2",
+          "front": "Key differences between Traditional ML and Deep Learning?",
+          "back": "ML: Structured tables, manual feature engineering, lightweight & interpretable. DL: Unstructured data (images/text/audio), automated feature extraction, data & compute hungry.",
+          "arHint": "جداول وتفسير مقابل صور وبيانات ضخمة"
+        },
+        {
+          "id": "fc-d2-c2-3",
+          "front": "What are the 4 families in the ML Toolbox?",
+          "back": "1. Linear (LinReg, LogReg), 2. Distance-Based/Non-Parametric (k-NN), 3. Kernel-Based (SVM), 4. Tree-Based (Decision Trees, Random Forest, Gradient Boosting).",
+          "arHint": "خطية، مسافة، نواة، شجرية"
+        }
+      ]
+    },
+    {
+      "id": "d2-c3",
+      "number": 3,
+      "title": "الانحدار الخطي، تحويله للمصفوفات، وطريقتا إيجاد أفضل خط",
+      "enTitle": "Linear Regression, Vectorization, Normal Equation vs. GD",
+      "bigPicture": "نبدأ بأول عائلة في صندوق الأدوات: الانحدار الخطي. سنتعلّم كيف نكتب معادلة الخط لكل الميزات، وكيف نختصرها بحيلة المصفوفات (Vectorization)، ثم نقارن بين الطريقتين لإيجاد أفضل أوزان w: الحل المباشر بالمعادلة العمودية (Normal Equation) مقابل الحل التدريجي (Gradient Descent).",
+      "estimatedMinutes": 24,
+      "concepts": [
+        {
+          "id": "d2-c3-k1",
+          "title": "معادلة الانحدار الخطي ودور الأوزان w والانحياز (Bias w₀)",
+          "enTerm": "Linear Regression Equation & Role of Bias (w₀)",
+          "tag": "Slides 25–26 + Notes P28",
+          "story": "تخيّل فاتورة تاكسي: بمجرد ما تفتح الباب يبدأ العداد من 10 ريال حتى لو لم تتحرك متراً واحداً (هذا هو الـ Bias أو w₀!)، ثم لكل كيلومتر يدفعك 3 ريال (هذا هو الوزن w₁!)، ولكل دقيقة انتظار 0.5 ريال (هذا w₂!). معادلة الانحدار الخطي تفترض أن الهدف y هو «تركيبة خطية» من المدخلات: نضرب كل ميزة في وزنها الذي يعكس أهميتها، ونجمع عليها w₀. ولاحظ ملاحظة الدكتور المهمة (ص28): لماذا نحتاج w₀ (الـ Intercept)؟ لأنه يسمح للخط بالصعود أو النزول بحرية بدل أن يُجبر على المرور بنقطة الأصل (0,0)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\hat{y} = w_0 + w_1 x_1 + w_2 x_2 + \\dots + w_d x_d",
+              "symbols": [
+                {
+                  "sym": "\\hat{y}",
+                  "name": "Predicted Value",
+                  "ar": "القيمة المتوقعة (مثلاً سعر المنزل المتوقع)."
+                },
+                {
+                  "sym": "x_1, \\dots, x_d",
+                  "name": "Input Features",
+                  "ar": "الميزات/الأعمدة المدخلة (المساحة، عدد الغرف، العمر...)."
+                },
+                {
+                  "sym": "w_1, \\dots, w_d",
+                  "name": "Weights (Parameters)",
+                  "ar": "الأوزان المتعلّمة: تخبرنا مباشرة مدى أهمية وتأثير كل ميزة."
+                },
+                {
+                  "sym": "w_0",
+                  "name": "Bias (Intercept)",
+                  "ar": "الحد الثابت: يسمح للخط بالتحرك للأعلى أو للأسفل بدل إجباره على المرور بنقطة الأصل (0,0)."
+                }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "lineFitter",
+              "heading": "مختبر تفاعلي: حرّك الوزن (w) والانحياز (b = w₀) وشاهد الخط و MSE"
+            }
+          ],
+          "microCheck": {
+            "question": "In Linear Regression ŷ = w₀ + w₁x₁ + ... + w_d x_d, what is the geometric role of the bias term w₀ (intercept)?",
+            "options": [
+              "It forces the regression line to pass through the origin (0, 0)",
+              "It allows the line to shift up or down instead of being forced through the origin",
+              "It converts regression into binary classification",
+              "It removes outliers automatically"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "The bias w₀ (intercept) lets the line shift up or down freely instead of being forced through the origin (0,0).",
+            "arExplanation": "بدون w₀ ستكون ŷ = 0 دائماً عندما تكون الميزات = 0، أي يُجبر الخط على المرور بنقطة الأصل؛ وجود w₀ يتيح له التحرك للأعلى والأسفل."
+          }
+        },
+        {
+          "id": "d2-c3-k2",
+          "title": "تحويل المعادلات للمتجهات والمصفوفات (Vectorization & The Bias Trick)",
+          "enTerm": "Vectorization & The Bias Trick (ŷ = Xw)",
+          "tag": "Slide 27 + Whiteboard P31",
+          "story": "لو عندك 100 ميزة ومليون منزل، كتابة المجاميع الطويلة w₀ + w₁x₁ + ... + w₁₀₀x₁₀₀ متعبة وبطيئة ومليئة بالأخطاء! الحل العبقري في الجبر الخطي (Vectorization) من 3 خطوات: أولاً «حيلة الـ Bias»: نضيف عموداً وهمياً كله رقم 1 في بداية جدول البيانات (x₀ = 1)، فيصير w₀ مضروباً في 1 مثل بقية الأوزان تماماً! ثانياً: لعينة واحدة تصبح المعادلة ضرباً نقطياً (Dot Product) مختصراً wᵀx. ثالثاً: لكل العينات N دفعة واحدة تصبح عملية ضرب مصفوفة في متجه واحد فقط: ŷ = Xw (وهي فائقة السرعة في NumPy و GPUs!).",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Step 1",
+                  "en": "The Bias Trick: add dummy feature x₀ = 1",
+                  "ar": "نضيف عموداً أولاً كله رقم 1 إلى مصفوفة البيانات X، فتصبح w₀(1) + w₁x₁ + ... + w_d x_d."
+                },
+                {
+                  "num": "Step 2",
+                  "en": "Vector Notation (1 sample): ŷ = wᵀx",
+                  "ar": "لعينة واحدة: نضرب متجه الأوزان الأفقي [w₀, w₁, ..., w_d] في متجه العينة العمودي [1, x₁, ..., x_d]."
+                },
+                {
+                  "num": "Step 3",
+                  "en": "Matrix Notation (all N samples): ŷ = Xw",
+                  "ar": "لكل الجدول (N صف × (d+1) عمود): عملية ضرب مصفوفة واحدة تحسب توقعات المليون منزل في جزء من الثانية!"
+                }
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "\\hat{y} = \\mathbf{w}^T\\mathbf{x} \\quad (\\text{1 sample}) \\qquad \\Longrightarrow \\qquad \\hat{\\mathbf{y}} = \\mathbf{X}\\mathbf{w} \\quad (\\text{all } N \\text{ samples})",
+              "symbols": [
+                {
+                  "sym": "x_0 = 1",
+                  "name": "Dummy Feature (Bias Trick)",
+                  "ar": "عمود الوحايد المضاف في بداية المصفوفة X (كما رسمه الدكتور ص31) لتوحيد w₀ مع بقية الأوزان."
+                },
+                {
+                  "sym": "\\mathbf{X}",
+                  "name": "Data Matrix (N × (d+1))",
+                  "ar": "مصفوفة البيانات كلها: كل صف يمثل عينة، وأول عمود فيها كله 1."
+                },
+                {
+                  "sym": "\\mathbf{w}",
+                  "name": "Weight Vector ((d+1) × 1)",
+                  "ar": "متجه كل الأوزان بما فيها w₀."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why do we add a dummy feature x₀ = 1 to every sample in Linear Regression (The Bias Trick)?",
+            "options": [
+              "To normalize all features between 0 and 1",
+              "So that the bias w₀ can be absorbed into the weight vector w and computed cleanly via dot product wᵀx / Xw",
+              "To increase the dataset size by 100%",
+              "To prevent the model from using Gradient Descent"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "The Bias Trick adds x₀ = 1 so w₀(1) merges into wᵀx (one sample) and Xw (all N samples).",
+            "arExplanation": "إضافة العمود الوهمي x₀ = 1 تسمح بدمج الـ Bias داخل متجه الأوزان w فتتحول المعادلة كلها إلى ضرب مصفوفة نظيف ŷ = Xw."
+          }
+        },
+        {
+          "id": "d2-c3-k3",
+          "title": "الطريقة أ (التحليلية): المعادلة العمودية (The Normal Equation)",
+          "enTerm": "Method A: Analytical Solution (The Normal Equation)",
+          "tag": "Slides 28–37 + Whiteboard P37, P40–P41",
+          "story": "الآن نريد أفضل أوزان w تقلل دالة الخسارة MSE إلى أصغر قيمة ممكنة. ولأن دالة MSE للانحدار الخطي «محدّبة» (Convex — شكلها مثل وعاء ناعم له قاع واحد فقط)، فهذا يضمن لنا وجود **قاع عالمي وحيد (Guaranteed Global Minimum)** لا توجد غيره! عند القاع بالضبط يكون الميل (المشتقة) مساوياً للصفر تماماً. إذاً في الطريقة التحليلية (Option A) لا نحتاج خطوات وتكراراً: نشتق J(w)، ونساوي المشتقة بالصفر، ونحل المعادلة جبرياً فنقفز مباشرة إلى أفضل w في خطوة واحدة! لكن ما العيب؟ إنها تحتاج حساب «معكوس المصفوفة» (XᵀX)⁻¹، وهذا بطيء جداً إذا كان عدد الميزات d كبيراً (التعقيد O(d³))، ويتعطل تماماً إذا كانت المصفوفة غير قابلة للعكس (Singular)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "J(\\mathbf{w}) = \\frac{1}{N}\\|\\mathbf{X}\\mathbf{w} - \\mathbf{y}\\|_2^2 \\;\\xrightarrow{\\;\\nabla J(\\mathbf{w}) = 0\\;}\\; \\mathbf{w} = (\\mathbf{X}^T\\mathbf{X})^{-1}\\mathbf{X}^T\\mathbf{y}",
+              "symbols": [
+                {
+                  "sym": "\\text{Convex}",
+                  "name": "Bowl-Shaped Loss",
+                  "ar": "دالة محدّبة = تضمن وجود قاع عالمي واحد فقط (Guaranteed Global Minimum) ولا توجد حفر محلية خادعة."
+                },
+                {
+                  "sym": "\\nabla J(\\mathbf{w}) = \\frac{2}{N}\\mathbf{X}^T(\\mathbf{X}\\mathbf{w}-\\mathbf{y})",
+                  "name": "Gradient via Chain Rule",
+                  "ar": "مشتقة الخسارة: بمساواتها بالصفر وحذف الثابت 2/N نحصل على XᵀXw = Xᵀy."
+                },
+                {
+                  "sym": "(\\mathbf{X}^T\\mathbf{X})^{-1}",
+                  "name": "Matrix Inverse",
+                  "ar": "معكوس المصفوفة: تكلفته O(d³) (بطيء جداً مع كثرة الميزات d)، ولا يعمل إذا كانت XᵀX مفردة (Singular / غير قابلة للعكس)."
+                }
+              ]
+            },
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Step 1",
+                  "en": "Compute Gradient: ∇J(w) = (2/N) Xᵀ(Xw − y)",
+                  "ar": "نشتق دالة MSE بقاعدة السلسلة (كما اشتقها الدكتور ص40)."
+                },
+                {
+                  "num": "Step 2",
+                  "en": "Set Gradient to 0 → XᵀXw = Xᵀy",
+                  "ar": "نساوي المشتقة بالصفر للوصول إلى القاع مباشرة وننقل Xᵀy للطرف الآخر."
+                },
+                {
+                  "num": "Step 3",
+                  "en": "Multiply by inverse → w = (XᵀX)⁻¹ Xᵀy",
+                  "ar": "نضرب الطرفين في معكوس (XᵀX) لنعزل w — وهذه هي The Normal Equation!"
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What are the two main drawbacks of solving Linear Regression using the Normal Equation w = (XᵀX)⁻¹Xᵀy?",
+            "options": [
+              "It requires tuning a learning rate α and always gets stuck in local minima",
+              "Inverting (XᵀX) is very slow O(d³) for many features, and it fails if XᵀX is singular (non-invertible)",
+              "It only works for classification tasks",
+              "It forces all weights to become exactly zero"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Normal Equation gives an exact closed-form Global Minimum (since MSE is convex), but matrix inversion is O(d³) and fails if singular.",
+            "arExplanation": "المعادلة العمودية تعطي الحل الدقيق فوراً بدون Learning Rate، لكن عيبها بطء عكس المصفوفات الكبيرة O(d³) وتعطلها إذا كانت المصفوفة غير قابلة للعكس (Singular)."
+          }
+        },
+        {
+          "id": "d2-c3-k4",
+          "title": "الطريقة ب (التكرارية): Gradient Descent ومقارنتها بـ Normal Equation",
+          "enTerm": "Method B: Iterative Gradient Descent vs. Normal Equation",
+          "tag": "Slide 38 + Whiteboard P37",
+          "story": "بدلاً من محاولة عكس مصفوفة عملاقة بحجم 50,000 × 50,000 (وهو ما قد يستهلك ساعات وذاكرة هائلة في Normal Equation)، تقول الطريقة الثانية (Gradient Descent): «لا تقفز دفعة واحدة! ابدأ بوزن عشوائي، احسب ميل المنحدر ∇J، وتحرك خطوة صغيرة عكس اتجاه الميل، وكرر ذلك حتى يصبح الميل ≈ 0». هذه الطريقة سريعة جداً وكفؤة مع البيانات والميزات الضخمة، لكنها تحتاج اختيار معدل تعلّم α مناسب.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\mathbf{w}_{\\text{new}} = \\mathbf{w}_{\\text{old}} - \\alpha\\,\\nabla J(\\mathbf{w}), \\qquad \\nabla J(\\mathbf{w}) = \\frac{2}{N}\\mathbf{X}^T(\\mathbf{X}\\mathbf{w} - \\mathbf{y})",
+              "symbols": [
+                {
+                  "sym": "\\alpha",
+                  "name": "Learning Rate (Step Size)",
+                  "ar": "حجم الخطوة في كل تكرار (Hyperparameter نختاره نحن)."
+                },
+                {
+                  "sym": "-\\nabla J(\\mathbf{w})",
+                  "name": "Downhill Direction",
+                  "ar": "التحرك عكس اتجاه التدرج لتقليل الخسارة تدريجياً حتى ∇J ≈ 0."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Property",
+                "Option A: Normal Equation",
+                "Option B: Gradient Descent"
+              ],
+              "rows": [
+                [
+                  "Approach",
+                  "Analytical (Closed-form, 1 shot)",
+                  "Iterative (takes small steps until ∇J ≈ 0)"
+                ],
+                [
+                  "Needs Learning Rate α?",
+                  "No!",
+                  "Yes (must tune α)"
+                ],
+                [
+                  "Many Features (Large d)",
+                  "Very slow O(d³) & may fail if singular",
+                  "Very fast & efficient for large datasets"
+                ],
+                [
+                  "Needs Feature Scaling?",
+                  "Not strictly required for convergence",
+                  "Yes! Converges much faster when scaled"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "You have a Linear Regression problem with d = 50,000 features and N = 1,000,000 samples. Which optimization method should you choose?",
+            "options": [
+              "Normal Equation because inverting a 50,000 × 50,000 matrix is instant",
+              "Gradient Descent because it avoids O(d³) matrix inversion and scales efficiently",
+              "k-NN because it has no parameters",
+              "Neither — MSE is non-convex for Linear Regression"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Use Gradient Descent for large datasets / many features; Normal Equation only works well when d is small and XᵀX is invertible.",
+            "arExplanation": "عكس مصفوفة 50,000×50,000 بتعقيد O(d³) شبه مستحيل عملياً، لذلك Gradient Descent هي الخيار الكفء للبيانات والميزات الضخمة."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: لأن MSE للانحدار الخطي Convex، فكلتا الطريقتين (Normal Equation و Gradient Descent) تصلان لنفس القاع العالمي (Global Minimum) — الفرق في السرعة والحجم فقط!",
+        "فخ شائع: في سؤال «ما تعقيد عكس المصفوفة في Normal Equation؟» الجواب هو O(d³) حيث d هو عدد الميزات (Features)، وليس O(N³)!"
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم الانحدار الخطي والمصفوفات وطريقتَي الحل:",
+        "questions": [
+          {
+            "id": "d2-c3-rq1",
+            "conceptTitle": "الانحدار الخطي والـ Bias",
+            "question": "ما معادلة الانحدار الخطي وما وظيفة الأوزان w والانحياز w₀؟",
+            "requiredTerms": [
+              "linear combination",
+              "weights",
+              "bias",
+              "origin"
+            ],
+            "referenceAnswer": "Linear regression assumes y_hat = w_0 + w_1 x_1 + ... + w_d x_d. Weights w_1..w_d measure how much each feature matters, and bias w_0 (intercept) lets the line shift up or down instead of being forced through the origin."
+          },
+          {
+            "id": "d2-c3-rq2",
+            "conceptTitle": "Vectorization و Bias Trick",
+            "question": "كيف نحول معادلة الانحدار الخطي إلى صيغة المصفوفات ŷ = Xw باستخدام Bias Trick؟",
+            "requiredTerms": [
+              "Bias Trick",
+              "x0 = 1",
+              "dot product",
+              "Xw"
+            ],
+            "referenceAnswer": "Add a dummy feature x_0 = 1 to every sample so w_0 is multiplied by 1. For one sample this is the dot product w^T x, and for all N samples it becomes the matrix-vector product y_hat = Xw."
+          },
+          {
+            "id": "d2-c3-rq3",
+            "conceptTitle": "Normal Equation مقابل Gradient Descent",
+            "question": "لماذا تضمن دالة MSE قاعاً عالمياً؟ وما معادلة Normal Equation وعيوبها مقارنة بـ Gradient Descent؟",
+            "requiredTerms": [
+              "convex",
+              "Global Minimum",
+              "Normal Equation",
+              "O(d^3)",
+              "singular",
+              "Gradient Descent"
+            ],
+            "referenceAnswer": "Because MSE for linear models is convex, it has a guaranteed global minimum. The Normal Equation w = (X^T X)^{-1} X^T y solves for zero gradient directly, but inverting matrices is O(d^3) slow and fails if X is singular. Gradient Descent iteratively updates w_new = w_old - alpha * grad(J), which is very efficient for large datasets."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c3-q1",
+          "question": "Because MSE for Linear Regression is convex, what is mathematically guaranteed?",
+          "options": [
+            "The weights will always be zero",
+            "There is a single Global Minimum (no misleading local minima)",
+            "The data has no outliers",
+            "XᵀX is always invertible"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Convex loss surface = Guaranteed Global Minimum.",
+          "arExplanation": "التحدّب (Convexity) يعني شكل وعاء بقاع وحيد، مما يضمن أن أي نقطة ميلها صفر هي القاع العالمي الحقيقي."
+        },
+        {
+          "id": "d2-c3-q2",
+          "question": "Which formula represents the analytical Normal Equation for Linear Regression?",
+          "options": [
+            "w = (XᵀX)⁻¹ Xᵀy",
+            "w = (XXᵀ)⁻¹ y",
+            "w = w − α Xᵀ(Xw − y)",
+            "w = Xᵀy / N"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Normal Equation: w = (XᵀX)⁻¹ Xᵀy.",
+          "arExplanation": "بمساواة المشتقة (2/N)Xᵀ(Xw − y) = 0 ثم الضرب في المعكوس نحصل على w = (XᵀX)⁻¹ Xᵀy."
+        },
+        {
+          "id": "d2-c3-q3",
+          "question": "In vectorized Linear Regression ŷ = Xw, if you have N = 1,000 samples and d = 5 original features (plus the bias trick), what is the shape of matrix X?",
+          "options": [
+            "1000 × 5",
+            "1000 × 6",
+            "5 × 1000",
+            "6 × 6"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "With the bias trick (dummy column x₀ = 1), X has shape N × (d + 1).",
+          "arExplanation": "لدينا 5 ميزات أصلية + عمود الوحايد x₀ للـ Bias = 6 أعمدة، و 1000 صف للعينات ← 1000 × 6."
+        },
+        {
+          "id": "d2-c3-q4",
+          "question": "When does the standard Normal Equation fail to compute weights?",
+          "options": [
+            "When N > 100",
+            "When XᵀX is singular (non-invertible, e.g., duplicate/collinear features or d > N)",
+            "When features are standardized",
+            "When y contains negative numbers"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Normal Equation fails when XᵀX is singular (non-invertible) and is slow O(d³) when d is large.",
+          "arExplanation": "المعادلة تتطلب عكس المصفوفة (XᵀX)⁻¹، فإذا كانت المصفوفة مفردة (Singular) لا يمكن إيجاد معكوس لها."
+        },
+        {
+          "id": "d2-c3-q5",
+          "question": "What is the gradient ∇J(w) of MSE J(w) = (1/N)||Xw − y||₂²?",
+          "options": [
+            "(2/N) Xᵀ(Xw − y)",
+            "(1/N) (Xw − y)",
+            "XᵀX + y",
+            "−log(Xw)"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Gradient of MSE: ∇J(w) = (2/N) Xᵀ(Xw − y).",
+          "arExplanation": "باشتقاق التربيع ينزل الرقم 2 ثم نضرب في مشتقة ما داخل القوس بالنسبة لـ w وهي Xᵀ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c3-1",
+          "front": "What does the Bias (w₀) do in Linear Regression?",
+          "back": "It acts as the y-intercept, allowing the line to shift up or down instead of being forced through the origin (0,0).",
+          "arHint": "يسمح للخط بالصعود والنزول"
+        },
+        {
+          "id": "fc-d2-c3-2",
+          "front": "What is the Bias Trick in Vectorization?",
+          "back": "Adding a dummy feature x₀ = 1 so w₀ merges into the weight vector w, turning predictions into wᵀx (1 sample) and Xw (all N samples).",
+          "arHint": "إضافة عمود كله 1"
+        },
+        {
+          "id": "fc-d2-c3-3",
+          "front": "What is the Normal Equation and its pros/cons?",
+          "back": "w = (XᵀX)⁻¹Xᵀy. Pros: exact Global Minimum in 1 step, no learning rate. Cons: slow O(d³) matrix inversion, fails if singular.",
+          "arHint": "حل مباشر سريع للصغير وبطيء للكبير"
+        },
+        {
+          "id": "fc-d2-c3-4",
+          "front": "Why is MSE guaranteed to have a Global Minimum for Linear Regression?",
+          "back": "Because the MSE loss surface for linear models is convex (bowl-shaped with a single minimum).",
+          "arHint": "محدّبة Convex = قاع وحيد"
+        },
+        {
+          "id": "fc-d2-c3-5",
+          "front": "What is the Gradient Descent update rule for Linear Regression?",
+          "back": "w_new = w_old − α ∇J(w), where ∇J(w) = (2/N) Xᵀ(Xw − y). Very efficient for large datasets.",
+          "arHint": "خطوات صغيرة عكس الميل"
+        }
+      ]
+    },
+    {
+      "id": "d2-c4",
+      "number": 4,
+      "title": "التنظيم (Regularization): منع الأوزان الضخمة — Ridge (L2) مقابل Lasso (L1)",
+      "enTitle": "Regularization: Ridge (L2) vs. Lasso (L1) & Geometric Intuition",
+      "bigPicture": "مفاجأة مهمة: يمكن لنموذجين خطيين أن يحققا نفس الخطأ الصغير على التدريب، لكن أحدهما ينهار على بيانات الاختبار! السبب؟ «الأوزان الضخمة». هنا نتعلم كيف نجبر النموذج على إبقاء أوزانه صغيرة ومتزنة بإضافة عقوبة (Regularization) لدالة الخسارة، ونفهم الفرق الجوهري بين Ridge (L2) و Lasso (L1) رياضياً وهندسياً.",
+      "estimatedMinutes": 24,
+      "concepts": [
+        {
+          "id": "d2-c4-k1",
+          "title": "لماذا الأوزان الضخمة علامة Overfitting؟ وكيف تعمل العقوبة λ·R(w)؟",
+          "enTerm": "Large Weights = Overfitting & Regularization Strength (λ)",
+          "tag": "Slides 39–43",
+          "story": "قارن بين نموذجين حققا نفس خطأ التدريب (0.10): النموذج أ (y = 0.5x₁ + 0.3x₂) والنموذج ب (y = 500.5x₁ - 429.7x₂). الآن تخيّل أن بيانات الاختبار فيها تغيّر طفيف جداً (+0.1 في x₁): في النموذج أ سيتغير التوقع بـ 0.05 فقط (مستقر! خطأ Val = 0.12)، أما في النموذج ب فسيقفز التوقع بـ +50 دفعة واحدة (كارثة! خطأ Val = 15.0)! الأوزان الضخمة علامة أن النموذج يجهد نفسه للتعرج والمرور بكل نقطة تدريب (Overfitting). الحل؟ نضيف «ضريبة/عقوبة» على كِبَر الأوزان داخل دالة الخسارة: J_final = J_MSE + λ·R(w). في مثال السلايد 43 (مع λ=1): النموذج المتشدد (MSE=0 لكن w=100) خسر 0 + 100² = 10,000، بينما النموذج المتزن (MSE=5 و w=2) خسر 5 + 2² = 9 فقط — ففاز المتزن!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "J_{\\text{final}}(\\mathbf{w}) = \\underbrace{J_{\\text{MSE}}}_{\\text{Fit the Data}} + \\underbrace{\\lambda \\cdot R(\\mathbf{w})}_{\\text{Keep Weights Small}}",
+              "symbols": [
+                {
+                  "sym": "J_{\\text{MSE}}",
+                  "name": "Data Fit Error",
+                  "ar": "يدفع النموذج لتقليل خطأ التوقع على البيانات."
+                },
+                {
+                  "sym": "R(\\mathbf{w})",
+                  "name": "Weight Penalty Term",
+                  "ar": "يقيس مدى ضخامة الأوزان (إما ∑w² في Ridge أو ∑|w| في Lasso)."
+                },
+                {
+                  "sym": "\\lambda",
+                  "name": "Regularization Strength (Hyperparameter)",
+                  "ar": "مقياس شدة العقوبة (نختاره نحن): λ=0 يعني بدون عقوبة؛ λ كبير جداً يعني أوزان ضئيلة جداً (Underfitting)؛ λ صغير جداً يسمح للأوزان بالتضخم (Overfitting)."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Value of λ",
+                "Effect on Weights",
+                "Model Behavior (Bias/Variance)"
+              ],
+              "rows": [
+                [
+                  "λ = 0",
+                  "No constraint at all",
+                  "Standard Linear Regression (risk of Overfitting if noisy/many features)"
+                ],
+                [
+                  "Low λ (Small)",
+                  "Weak penalty → weights can grow large",
+                  "Fits training data very closely → Increases Overfitting"
+                ],
+                [
+                  "High λ (Large)",
+                  "Huge penalty → forces tiny weights near 0",
+                  "Model becomes too simple → Increases Underfitting"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "If you set the regularization hyperparameter λ to a VERY HIGH value, what happens to the model?",
+            "options": [
+              "Weights grow huge and the model overfits",
+              "Weights are forced to become tiny, making the model too simple (increases Underfitting)",
+              "It becomes identical to standard Linear Regression",
+              "Training error drops to 0.00"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "High λ → tiny weights → Underfitting; Low λ → large weights → Overfitting; λ = 0 → Standard Linear Regression.",
+            "arExplanation": "رفع λ كثيراً يجعل عقوبة أي وزن كبيرة جداً، فتتقلص الأوزان نحو الصفر ويصبح النموذج أبسط من اللازم (Underfitting)."
+          }
+        },
+        {
+          "id": "d2-c4-k2",
+          "title": "تنظيم Ridge (L2 Regularization) — تقليص ناعم وحل مغلق مضمون",
+          "enTerm": "Ridge Regression (L2 — Weight Decay)",
+          "tag": "Slides 44–45, 47 + Notes P51, P53",
+          "story": "في Ridge (L2) نضيف مجموع «مربعات» الأوزان: λ∑w². لماذا يُسمى هذا التأثير Weight Decay (اضمحلال الأوزان)؟ لأنه يضغط كل الأوزان بنعومة نحو الصفر لجعل النموذج مستقراً، لكنه عادة **لا يجعلها تساوي صفراً تماماً** (ليست Sparse). والرائع في Ridge ميزتان ذهبيتان: الأولى أنه ممتاز مع «الميزات المترابطة» (Correlated Features — مثل مساحة الشقة وعدد غرفها) لأنه يوزّع الأوزان بينها بعدالة (Shares weights — ملاحظة الدكتور ص51). والثانية أن له **حلاً رياضياً مغلقاً** (Closed-Form): w = (XᵀX + λI)⁻¹Xᵀy، وإضافة λI للقطر الرئيسي تضمن أن المصفوفة **دائماً قابلة للعكس (Always Invertible)** حتى لو كانت XᵀX مفردة!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "J_{\\text{Ridge}}(\\mathbf{w}) = \\text{MSE} + \\lambda\\sum w_j^2 \\qquad \\Longrightarrow \\qquad \\mathbf{w} = (\\mathbf{X}^T\\mathbf{X} + \\lambda\\mathbf{I})^{-1}\\mathbf{X}^T\\mathbf{y}",
+              "symbols": [
+                {
+                  "sym": "\\lambda\\sum w_j^2",
+                  "name": "L2 Penalty (Squared)",
+                  "ar": "عقوبة مربعات الأوزان: ناعمة وقابلة للاشتقاق في كل مكان."
+                },
+                {
+                  "sym": "\\lambda\\mathbf{I}",
+                  "name": "Invertibility Guarantee",
+                  "ar": "إضافة λ مضروباً في مصفوفة الوحدة I تضمن أن المصفوفة (XᵀX + λI) دائماً قابلة للعكس (Always Invertible)!"
+                }
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Weight Decay",
+                  "enSub": "Smoothly shrinks weights toward 0 (stability)",
+                  "ar": "يقلّص الأوزان بنعومة نحو الصفر لزيادة الاستقرار وتقليل التباين."
+                },
+                {
+                  "en": "Not Sparse",
+                  "enSub": "Weights get small, rarely become exact 0",
+                  "ar": "يبقي جميع الميزات موجودة بأوزان صغيرة (لا يحذف أعمدة)."
+                },
+                {
+                  "en": "Correlated Features",
+                  "enSub": "Shares weights smoothly among correlated features",
+                  "ar": "يعمل بكفاءة مع الميزات المترابطة لأنه يشارك الأوزان بينها بدل إسقاط بعضها عشوائياً."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why does adding λI in the Ridge Normal Equation w = (XᵀX + λI)⁻¹Xᵀy solve a major weakness of the standard Normal Equation?",
+            "options": [
+              "It makes all weights exactly zero",
+              "It guarantees that the matrix (XᵀX + λI) is always invertible (never singular)",
+              "It eliminates the need to compute Xᵀy",
+              "It turns Linear Regression into Logistic Regression"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Ridge (L2) has a closed-form solution w = (XᵀX + λI)⁻¹Xᵀy, and adding λI guarantees invertibility.",
+            "arExplanation": "إضافة λI إلى القطر الرئيسي تمنع المصفوفة من أن تكون Singular، فتصبح دائماً قابلة للعكس."
+          }
+        },
+        {
+          "id": "d2-c4-k3",
+          "title": "تنظيم Lasso (L1 Regularization) — التصفير واختيار الميزات تلقائياً",
+          "enTerm": "Lasso Regression (L1 — Sparsity & Feature Selection)",
+          "tag": "Slides 44, 46–47 + Notes P52, P53",
+          "story": "تخيّل جدولاً فيه 100 عمود لكن 5 أعمدة فقط مهمة والباقي ضوضاء لا علاقة لها بالسعر! هنا يأتي Lasso (L1) الذي يضيف مجموع «القيم المطلقة» للأوزان: λ∑|w|. تأثيره السحري يسمى **Sparsity (التخلخل/التصفير)**: فهو يدفع أوزان الميزات غير المهمة لتصبح **صفراً بالضبط (Exact 0)**، فيعمل كـ **اختيار تلقائي للميزات (Feature Selection)** — يأخذ المهم ويطرد الباقي (Pick some, drops others — ملاحظة الدكتور ص52)! لكن تذكّر ما عرفناه عن القيمة المطلقة |w| في المجموعة الأولى: لأنها غير قابلة للاشتقاق عند الصفر، **لا يوجد لـ Lasso حل مغلق (No Closed-Form Solution)**، ولذلك يجب حله بخوارزميات تكرارية (Iterative Algorithms)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "J_{\\text{Lasso}}(\\mathbf{w}) = \\text{MSE} + \\lambda\\sum |w_j| \\qquad (\\text{No Closed-Form — Needs Iterative Algorithms!})",
+              "symbols": [
+                {
+                  "sym": "\\lambda\\sum |w_j|",
+                  "name": "L1 Penalty (Absolute Value)",
+                  "ar": "عقوبة القيمة المطلقة: غير قابلة للاشتقاق عند w=0، ولذلك لا توجد لها معادلة مغلقة مثل Ridge."
+                },
+                {
+                  "sym": "w_j = 0",
+                  "name": "Sparsity / Feature Selection",
+                  "ar": "أوزان كثيرة تصل لصفر تام فتُحذف الميزات الضعيفة تلقائياً من النموذج."
+                }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "regLambdaSim",
+              "heading": "مختبر تفاعلي: قارن أثر λ على الأوزان بين Ridge (L2) و Lasso (L1)"
+            }
+          ],
+          "microCheck": {
+            "question": "Why does Lasso (L1) Regression NOT have a closed-form Normal Equation like Ridge (L2)?",
+            "options": [
+              "Because MSE is non-convex",
+              "Because the absolute value function |w| is not differentiable at 0",
+              "Because Lasso uses squared weights w²",
+              "Because Lasso cannot handle numerical features"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Lasso (L1) uses |w|, which is non-differentiable at 0 → No closed-form solution → requires iterative algorithms.",
+            "arExplanation": "دالة القيمة المطلقة |w| لها زاوية حادة عند الصفر (غير قابلة للاشتقاق)، فلا يمكن مساواة المشتقة بالصفر للحصول على معادلة مغلقة."
+          }
+        },
+        {
+          "id": "d2-c4-k4",
+          "title": "الحدس الهندسي: لماذا يُصفّر Lasso الأوزان بينما Ridge لا يفعل؟",
+          "enTerm": "Geometric Intuition: L2 Circle vs. L1 Diamond",
+          "tag": "Slide 48",
+          "story": "انظر إلى الفرق الهندسي الممتع بين القيدين في بُعدين (w₁, w₂): معادلة قيد Ridge هي w₁² + w₂² ≤ c، وهذا يرسم **دائرة ناعمة (Circle)** بلا زوايا! عندما يلامس خط الخسارة هذه الدائرة، فنادراً ما يلامسها على أحد المحاور بالضبط (فيخرج مثلاً w₁ = -1.5, w₂ = 2.0). أما قيد Lasso فهو |w₁| + |w₂| ≤ c، وهذا يرسم **معيناً بـ 4 زوايا حادة (Diamond)** تقع رؤوسها المدببة **بالضبط على المحاور** (حيث w₁ = 0 أو w₂ = 0)! لذلك عندما يتوسع خط الخسارة ليلمس المعين، غالباً ما يصطدم بأحد الرؤوس الحادة أولاً، فيخرج مثلاً (w₁ = 0, w₂ = 2.5)!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Property",
+                "Ridge Regression (L2)",
+                "Lasso Regression (L1)"
+              ],
+              "rows": [
+                [
+                  "Penalty Formula",
+                  "λ ∑ w² (Squared)",
+                  "λ ∑ |w| (Absolute)"
+                ],
+                [
+                  "Constraint Shape",
+                  "Smooth Circle / Sphere",
+                  "Diamond with sharp corners on axes"
+                ],
+                [
+                  "Effect on Weights",
+                  "Weight Decay: shrinks smoothly near 0 (not sparse)",
+                  "Sparsity: drives many weights to exact 0"
+                ],
+                [
+                  "Feature Selection?",
+                  "No (keeps all features, shares weights if correlated)",
+                  "Yes! Automatic Feature Selection (keeps few)"
+                ],
+                [
+                  "Closed-Form Solution?",
+                  "Yes: w = (XᵀX + λI)⁻¹Xᵀy",
+                  "No (|w| non-differentiable at 0 → Iterative)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Geometrically, why does L1 (Lasso) promote exact sparsity (w = 0) much more than L2 (Ridge)?",
+            "options": [
+              "L1 forms a smooth circle with no corners",
+              "L1 forms a diamond whose sharp corners lie directly on the coordinate axes (where weights equal 0)",
+              "L1 only works in 1D",
+              "L2 forces every weight to equal 1"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "L2 = smooth circle (rarely hits axes); L1 = diamond with sharp corners on axes (promotes exact zeros / sparsity).",
+            "arExplanation": "الزوايا الحادة لشكل المعين في L1 تقع مباشرة على المحاور حيث أحد الأوزان يساوي صفراً، مما يجعل ملامسة منحنى الخسارة عند تلك النقاط أمراً شائعاً."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: الخلط بين High λ و Low λ — تذكّر: λ هي «قوة الكبح/العقوبة»! كبح قوي (High λ) ← نموذج بسيط جداً (Underfitting). كبح ضعيف (Low λ) ← نموذج منفلت (Overfitting).",
+        "فخ شائع: اختيار Ridge عند طلب Feature Selection — خطأ! الذي يصفّر الميزات غير المهمة (Feature Selection / Sparsity) هو **Lasso (L1)**، بينما **Ridge (L2)** ممتاز عند وجود **Correlated Features**."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم التنظيم (Regularization):",
+        "questions": [
+          {
+            "id": "d2-c4-rq1",
+            "conceptTitle": "لماذا نحتاج Regularization و دور λ؟",
+            "question": "لماذا تعد الأوزان الضخمة علامة Overfitting؟ وكيف يؤثر رفع أو خفض λ على النموذج؟",
+            "requiredTerms": [
+              "Overfitting",
+              "unstable",
+              "lambda",
+              "Underfitting"
+            ],
+            "referenceAnswer": "Large weights make the model unstable (small changes in x cause massive changes in y), a symptom of overfitting. Adding lambda * R(w) constrains weights: high lambda causes tiny weights and increases underfitting; low lambda allows weights to grow and increases overfitting; lambda=0 is standard linear regression."
+          },
+          {
+            "id": "d2-c4-rq2",
+            "conceptTitle": "Ridge (L2) Regression",
+            "question": "ما دالة الخسارة في Ridge (L2)؟ وما تأثيره على الأوزان والميزات المترابطة، وهل له حل مغلق؟",
+            "requiredTerms": [
+              "Ridge",
+              "L2",
+              "Weight Decay",
+              "correlated",
+              "invertible"
+            ],
+            "referenceAnswer": "Ridge minimizes MSE + lambda * sum(w^2). It causes weight decay (shrinks weights smoothly toward 0 without making them exact 0), works well with correlated features by sharing weights, and has a closed-form solution w = (X^T X + lambda I)^{-1} X^T y where adding lambda I guarantees invertibility."
+          },
+          {
+            "id": "d2-c4-rq3",
+            "conceptTitle": "Lasso (L1) و الحدس الهندسي",
+            "question": "ما دالة الخسارة في Lasso (L1)؟ ولماذا يقوم بـ Feature Selection (هندسياً)، ولماذا لا يملك حلاً مغلقاً؟",
+            "requiredTerms": [
+              "Lasso",
+              "L1",
+              "Sparsity",
+              "Feature Selection",
+              "diamond",
+              "non-differentiable"
+            ],
+            "referenceAnswer": "Lasso minimizes MSE + lambda * sum(|w|). Geometrically, its L1 constraint is a diamond with sharp corners on the axes, promoting sparsity (exact 0 weights) and acting as automatic feature selection. Because |w| is not differentiable at 0, it has no closed-form solution and requires iterative algorithms."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c4-q1",
+          "question": "Two models both achieve Training MSE = 0.10. Model A has weights [0.5, 0.3] and Model B has weights [500.5, -429.7]. Which model will likely generalize better and why?",
+          "options": [
+            "Model B, because larger weights capture more signal",
+            "Model A, because small weights are stable — small input noise causes only small output changes",
+            "Both will have identical validation MSE",
+            "Model B, because negative weights prevent overfitting"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Large weights amplify tiny changes in x into massive swings in y (symptom of Overfitting).",
+          "arExplanation": "الأوزان الصغيرة تعطي استقراراً وتعميماً أفضل، بينما الأوزان الضخمة تضخم أي تغيّر طفيف في المدخلات."
+        },
+        {
+          "id": "d2-c4-q2",
+          "question": "With λ = 1 and L2 penalty R(w) = w², Model A has MSE = 0 and w = 100, while Model B has MSE = 5 and w = 2. Which model has lower total regularized loss?",
+          "options": [
+            "Model A (Total Loss = 100)",
+            "Model B (Total Loss = 9 vs. Model A's 10,000)",
+            "Model A (Total Loss = 0)",
+            "They are tied"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "J_A = 0 + 1·(100)² = 10,000 vs. J_B = 5 + 1·(2)² = 9 → Balanced Model B wins decisively!",
+          "arExplanation": "بحساب المثال من سلايد 43: خسارة النموذج أ هي 10,000 بينما خسارة النموذج ب المتزن هي 9 فقط!"
+        },
+        {
+          "id": "d2-c4-q3",
+          "question": "You have 200 features in a dataset, and you suspect only 8 of them truly matter while the rest are irrelevant noise. Which regularization method is best for automatic feature selection?",
+          "options": [
+            "Ridge (L2)",
+            "Lasso (L1)",
+            "Standard Linear Regression (λ = 0)",
+            "Removing the bias w₀"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Lasso (L1) induces sparsity (exact zero weights) and acts as built-in feature selection.",
+          "arExplanation": "Lasso (L1) يصفّر أوزان الميزات غير المهمة تماماً فيختار الميزات القليلة المهمة تلقائياً."
+        },
+        {
+          "id": "d2-c4-q4",
+          "question": "Your dataset has several strongly correlated features that all carry useful information. Which regularization works better by sharing weights smoothly across them?",
+          "options": [
+            "Ridge (L2)",
+            "Lasso (L1)",
+            "Setting λ = 0",
+            "Hard Margin SVM"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Ridge (L2) shares weights smoothly among correlated features instead of arbitrarily dropping some.",
+          "arExplanation": "ملاحظة الدكتور ص51: Ridge ممتاز مع الميزات المترابطة لأنه يوزّع الأوزان بينها باستقرار."
+        },
+        {
+          "id": "d2-c4-q5",
+          "question": "Which statement correctly distinguishes solving Ridge (L2) vs. Lasso (L1)?",
+          "options": [
+            "Both have closed-form Normal Equations",
+            "Neither has a closed-form solution",
+            "Ridge has a closed-form solution (XᵀX + λI)⁻¹Xᵀy, whereas Lasso has no closed-form solution and needs iterative algorithms",
+            "Lasso has a closed-form solution while Ridge requires iterative algorithms"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Ridge (L2) → closed-form always invertible; Lasso (L1) → no closed-form because |w| is non-differentiable at 0.",
+          "arExplanation": "Ridge قابل للاشتقاق وله معادلة مغلقة مضمونة العكس، أما Lasso فغير قابل للاشتقاق عند الصفر ويحتاج خوارزميات تكرارية."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c4-1",
+          "front": "What is the regularized objective function and the effect of λ?",
+          "back": "J = J_MSE + λ·R(w). High λ → tiny weights (underfitting); Low λ → large weights (overfitting); λ = 0 → standard linear regression.",
+          "arHint": "λ تتحكم في قوة تقييد الأوزان"
+        },
+        {
+          "id": "fc-d2-c4-2",
+          "front": "Ridge (L2) penalty, effect, and closed-form formula?",
+          "back": "Penalty: λ Σ w². Effect: Weight Decay (smooth shrink toward 0, not sparse, good for correlated features). Formula: w = (XᵀX + λI)⁻¹Xᵀy.",
+          "arHint": "تربيع الأوزان + حل مغلق"
+        },
+        {
+          "id": "fc-d2-c4-3",
+          "front": "Lasso (L1) penalty, effect, and solving method?",
+          "back": "Penalty: λ Σ |w|. Effect: Sparsity (exact 0 weights → automatic feature selection). No closed-form (|w| non-differentiable at 0) → iterative algorithms.",
+          "arHint": "القيمة المطلقة + تصفير واختيار ميزات"
+        },
+        {
+          "id": "fc-d2-c4-4",
+          "front": "Geometric intuition behind L1 vs. L2?",
+          "back": "L2 constraint is a smooth circle (rarely hits axes); L1 constraint is a diamond with sharp corners on the axes (drives weights to exact 0).",
+          "arHint": "دائرة ناعمة مقابل معيّن بزوايا حادة"
+        }
+      ]
+    },
+    {
+      "id": "d2-c5",
+      "number": 5,
+      "title": "الانحدار اللوجستي، Sigmoid، سحر المشتقة، Softmax، ومزايا النماذج الخطية",
+      "enTitle": "Logistic Regression, Sigmoid, Chain Rule Magic & Softmax",
+      "bigPicture": "كيف نحوّل النموذج الخطي wᵀx (الذي يُخرج أي رقم من -∞ إلى +∞) إلى مُصنّف يُخرج احتمالات بين 0 و 1؟ الجواب في دالة Sigmoid للتصنيف الثنائي، ودالة Softmax لعدة فئات! وسنرى معجزة رياضية في الاشتقاق، ثم نلخص متى تتألق النماذج الخطية ومتى تفشل.",
+      "estimatedMinutes": 24,
+      "concepts": [
+        {
+          "id": "d2-c5-k1",
+          "title": "تكييف النموذج الخطي للتصنيف: خط الأنابيب ودالة Sigmoid",
+          "enTerm": "Logistic Regression Pipeline & Sigmoid Function",
+          "tag": "Slides 49–51 + Notes P56–P57",
+          "story": "تخيّل أنك تحسب «نقاط اشتباه» لرسالة بريد إلكتروني بمعادلة خطية z = wᵀx: قد تعطيك الرسالة الأولى +12.2 والثانية -3.1 والثالثة +500! كيف تقول للمستخدم «احتمال كونها Spam هو 500»؟ الاحتمال يجب أن يكون محصوراً بين 0 و 1 فقط! لذلك نضع بعد المعادلة الخطية «عصّارة سحرية» اسمها دالة **Sigmoid** (أو Logistic Function): أي رقم ضخم موجب تعصره نحو 1 (مثلاً 12.2 ← 0.99)، وأي رقم سالب تعصره نحو 0 (مثلاً -3.1 ← 0.04)، وعند الصفر بالضبط (z = 0) تعطيك 0.50! ثم نمرر النتيجة على عتبة (> 0.5؟) لنخرج الفئة 0 أو 1. كما كتب الدكتور (ص56): Logistic Regression = Linear Regression + Activation Function (Sigmoid)!",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "1. Linear",
+                  "en": "Inputs x → Raw Score z = wᵀx ∈ (−∞, +∞)",
+                  "ar": "نحسب النتيجة الخام z بالضرب النقطي تماماً مثل Linear Regression (مثلاً: 0.5، 12.2، -3.1)."
+                },
+                {
+                  "num": "2. Sigmoid",
+                  "en": "Activation σ(z) = 1 / (1 + e⁻ᶻ) → Prob ŷ ∈ (0, 1)",
+                  "ar": "تعصر أي رقم z إلى احتمال صالح بين 0 و 1 (مثلاً: 0.62، 0.99، 0.04)."
+                },
+                {
+                  "num": "3. Threshold",
+                  "en": "If ŷ > 0.5 → Class 1, else Class 0",
+                  "ar": "نحوّل الاحتمال إلى قرار نهائي (0 أو 1) باستخدام العتبة 0.5."
+                }
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "\\hat{y} = \\sigma(z) = \\frac{1}{1 + e^{-z}}, \\qquad z = \\mathbf{w}^T\\mathbf{x}",
+              "symbols": [
+                {
+                  "sym": "z = \\mathbf{w}^T\\mathbf{x}",
+                  "name": "Raw Score (Logit)",
+                  "ar": "النتيجة الخطية الخام قبل العصر (أي رقم حقيقي)."
+                },
+                {
+                  "sym": "\\sigma(z) \\in (0, 1)",
+                  "name": "Squashing Property",
+                  "ar": "تحصر أي قيمة z مهما كبرت أو صغرت داخل الفترة المفتوحة (0, 1)."
+                },
+                {
+                  "sym": "z = 0 \\Rightarrow \\hat{y} = 0.5",
+                  "name": "Midpoint (Decision Boundary)",
+                  "ar": "عند z=0 يكون e⁰ = 1، فتصبح 1/(1+1) = 0.5 (وهذا هو خط الفصل!)."
+                },
+                {
+                  "sym": "\\text{Smooth}",
+                  "name": "Differentiable Everywhere",
+                  "ar": "منحنى S ناعم وقابل للاشتقاق في كل نقطة مما يجعله مثالياً للـ Gradient Descent."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What does the Sigmoid function σ(z) = 1 / (1 + e⁻ᶻ) output when z = 0, and what range does it map all real numbers into?",
+            "options": [
+              "σ(0) = 0, maps into [−1, 1]",
+              "σ(0) = 0.5, maps into (0, 1)",
+              "σ(0) = 1.0, maps into [0, ∞)",
+              "σ(0) = 0.5, maps into {0, 1} discrete only"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Sigmoid squashes any z ∈ (−∞, ∞) smoothly into (0, 1), with σ(0) = 0.5.",
+            "arExplanation": "عندما z=0 تكون النتيجة 1/(1+1) = 0.5، والـ Sigmoid تعصر كل الأرقام الحقيقية داخل الفترة (0, 1)."
+          }
+        },
+        {
+          "id": "d2-c5-k2",
+          "title": "سحر المشتقة بقاعدة السلسلة (The Gradient 'Magic')",
+          "enTerm": "Logistic Regression Gradient via Chain Rule",
+          "tag": "Slides 52–53 + Whiteboard P58–P62",
+          "story": "لتدريب Logistic Regression نحتاج حساب مشتقة خسارة Binary Cross-Entropy بالنسبة للوزن w (أي ∂J/∂w). ولأن w يمر بـ 3 مراحل (w ← z ← ŷ ← J)، نستخدم «قاعدة السلسلة» (Chain Rule) ونضرب 3 مشتقات معاً كما شرحها الدكتور بالتفصيل في 5 صفحات سبورة (ص58–ص62). وهنا تحدث المعجزة الرياضية: مشتقة دالة الخسارة فيها مقام مزعج هو ŷ(1 - ŷ)، ومشتقة Sigmoid هي بالضبط ŷ(1 - ŷ) في البسط! فيلغي كل منهما الآخر تماماً، وتخرج لنا معادلة التدرّج النهائية **مطابقة في شكلها لمعادلة الانحدار الخطي**: (1/N) Xᵀ(ŷ - y)! الفرق الوحيد؟ أن ŷ هنا محسوبة بـ Sigmoid بدل الخط المستقيم!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\frac{\\partial J}{\\partial w} = \\underbrace{\\frac{\\hat{y} - y}{\\hat{y}(1 - \\hat{y})}}_{\\frac{\\partial J}{\\partial \\hat{y}}} \\cdot \\underbrace{\\hat{y}(1 - \\hat{y})}_{\\frac{\\partial \\hat{y}}{\\partial z}} \\cdot \\underbrace{x}_{\\frac{\\partial z}{\\partial w}} = (\\hat{y} - y)\\,x \\;\\Longrightarrow\\; \\nabla J(\\mathbf{w}) = \\frac{1}{N}\\mathbf{X}^T(\\hat{\\mathbf{y}} - \\mathbf{y})",
+              "symbols": [
+                {
+                  "sym": "\\frac{\\partial J}{\\partial \\hat{y}} = \\frac{\\hat{y}-y}{\\hat{y}(1-\\hat{y})}",
+                  "name": "1. Log Loss Derivative",
+                  "ar": "مشتقة خسارة Binary Cross-Entropy بالنسبة للاحتمال ŷ."
+                },
+                {
+                  "sym": "\\frac{\\partial \\hat{y}}{\\partial z} = \\hat{y}(1 - \\hat{y})",
+                  "name": "2. Sigmoid Derivative",
+                  "ar": "خاصية شهيرة ومهمة جداً للاختبار: مشتقة σ(z) تساوي σ(z)(1 − σ(z)) = ŷ(1 − ŷ)!"
+                },
+                {
+                  "sym": "\\frac{\\partial z}{\\partial w} = x",
+                  "name": "3. Linear Derivative",
+                  "ar": "مشتقة z = wᵀx بالنسبة للوزن w تساوي المدخل x."
+                },
+                {
+                  "sym": "\\nabla J(\\mathbf{w}) = \\frac{1}{N}\\mathbf{X}^T(\\hat{\\mathbf{y}} - \\mathbf{y})",
+                  "name": "Final Gradient Magic",
+                  "ar": "نفس شكل تدرّج الانحدار الخطي بالضبط (بتجاهل الثابت 2)، والفرق الوحيد هو أن ŷ = σ(Xw) في اللوجستي مقابل ŷ = Xw في الخطي!"
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why does the final gradient formula of Logistic Regression look identical in form to Linear Regression: (1/N) Xᵀ(ŷ − y)?",
+            "options": [
+              "Because Logistic Regression uses MSE loss",
+              "Because the Sigmoid derivative ŷ(1 − ŷ) cancels the denominator of the Binary Cross-Entropy derivative",
+              "Because Sigmoid is a linear function",
+              "Because we drop the labels y during training"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Sigmoid derivative ŷ(1−ŷ) perfectly cancels the denominator of Log Loss, yielding ∇J(w) = (1/N) Xᵀ(ŷ − y) — same form as Linear Regression, except ŷ = σ(Xw).",
+            "arExplanation": "عند ضرب المشتقات الثلاث بقاعدة السلسلة يختصر المقدار ŷ(1−ŷ) في البسط مع مثيله في المقام، فتتبقى الصيغة النظيفة (1/N) Xᵀ(ŷ − y)."
+          }
+        },
+        {
+          "id": "d2-c5-k3",
+          "title": "التعميم لعدة فئات (K > 2): دالة Softmax",
+          "enTerm": "Multiclass Generalization: Softmax Function",
+          "tag": "Slide 54 + Notes P65",
+          "story": "Sigmoid رائعة لفئتين (0 أو 1)، لكن ماذا لو عندنا 3 فئات (قطة، كلب، طائر) وخرجت لنا 3 نتائج خام (Raw Logits): قطة = 2.0، كلب = 1.0، طائر = 0.1؟ لو طبقنا Sigmoid على كل واحدة منفردة فلن يكون مجموعها 100%! لذلك نعمّم Sigmoid إلى دالة **Softmax**: نرفع كل رقم كأُس لـ e (أي e^z — وهذا يجبر كل الأرقام حتى السالبة أن تصبح موجبة تماماً ويعظّم الفارق لصالح الفائز)، ثم نقسم كل قيمة على مجموعهم الكلي ∑e^z فينتج توزيع احتمالات نظيف مجموعه **بالضبط 1.0**: قطة 0.66، كلب 0.24، طائر 0.10! ثم نقيس الخطأ بـ Categorical Cross-Entropy.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "P(y = k) = \\text{Softmax}(z)_k = \\frac{e^{z_k}}{\\sum_{j=1}^{K} e^{z_j}}",
+              "symbols": [
+                {
+                  "sym": "z_k",
+                  "name": "Raw Logit for Class k",
+                  "ar": "النتيجة الخطية الخام للفئة k (قد تكون موجبة أو سالبة)."
+                },
+                {
+                  "sym": "e^{z_k}",
+                  "name": "Exponent (Forces Positive)",
+                  "ar": "الدالة الأسية تجعل كل القيم موجبة تماماً (> 0)."
+                },
+                {
+                  "sym": "\\sum_{j=1}^{K} e^{z_j}",
+                  "name": "Normalization Sum",
+                  "ar": "القسمة على المجموع تضمن أن مجموع كل احتمالات الفئات يساوي 1.0 بالضبط."
+                }
+              ]
+            },
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Logits",
+                  "en": "Cat: 2.0 | Dog: 1.0 | Bird: 0.1",
+                  "ar": "النواتج الخطية الخام (Raw Logits) من النموذج."
+                },
+                {
+                  "num": "Exp",
+                  "en": "e².⁰ ≈ 7.39 | e¹.⁰ ≈ 2.72 | e⁰.¹ ≈ 1.11 (Sum ≈ 11.22)",
+                  "ar": "نحسب الأس لكل فئة فتصبح كلها موجبة، ومجموعها 11.22."
+                },
+                {
+                  "num": "Probs",
+                  "en": "Cat: 0.66 | Dog: 0.24 | Bird: 0.10 (Σ = 1.00)",
+                  "ar": "نقسم على المجموع فنحصل على توزيع احتمالات مجموعها 1.0 (القطة هي الأعلى بـ 66%)."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What are the two mathematical roles of the numerator e^(z_k) and denominator Σ e^(z_j) in the Softmax function?",
+            "options": [
+              "e^(z_k) makes scores negative; the sum makes them exceed 1",
+              "e^(z_k) forces all scores to be positive; dividing by the sum normalizes probabilities to sum to 1.0",
+              "They compute the Euclidean distance between classes",
+              "They delete all weights equal to zero"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Softmax generalizes Sigmoid to K > 2 classes: e^z makes all values positive, dividing by Σ e^z normalizes them to sum to 1.0 (paired with Cross-Entropy).",
+            "arExplanation": "الأس e^z يحوّل كل النواتج لقيم موجبة، والقسمة على المجموع توحّدها بحيث يصبح مجموع الاحتمالات 1.0 بالضبط."
+          }
+        },
+        {
+          "id": "d2-c5-k4",
+          "title": "مزايا وعيوب النماذج الخطية (Linear Models Pros & Cons)",
+          "enTerm": "Linear Models: Advantages & Disadvantages",
+          "tag": "Slide 55 + Notes P66",
+          "story": "بعد ما أتقنّا عائلة النماذج الخطية (Linear Regression و Logistic Regression)، متى نستخدمها ومتى نهرب منها؟ تخيّلها كالمسطرة الهندسية: سريعة جداً وسهلة الفهم وتخبرك مباشرة بوزن وأهمية كل ميزة (Interpretable & Fast)؛ لكن المسطرة لا تستطيع رسم دائرة أو منحنى معقد (High Bias / Underfitting)، وتتأثر بقوة بأي نقطة شاذة (Sensitive to Outliers)، وتحتاج توحيد المقاييس (Scaling Required) حتى لا تطغى ميزة أرقامها بالملايين على ميزة أرقامها بالآحاد!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Advantages (المزايا)",
+                "Disadvantages (العيوب)"
+              ],
+              "rows": [
+                [
+                  "Interpretable: weights w directly show feature importance",
+                  "High Bias (Underfitting): cannot model complex non-linear relationships"
+                ],
+                [
+                  "Fast & Efficient: simple matrix math; inference is just a dot product",
+                  "Sensitive to Outliers (especially when using MSE)"
+                ],
+                [
+                  "Great fast baseline for any problem",
+                  "Scaling Required: sensitive to feature magnitude (needs Standardization)"
+                ]
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "اختبار سريع: أي أداة خطية تختار؟",
+              "config": {
+                "instruction": "اختر الأداة الأنسب لكل موقف:",
+                "choices": [
+                  "Linear + MSE",
+                  "Sigmoid + BCE",
+                  "Softmax + Cross-Entropy",
+                  "Need Non-Linear Model"
+                ],
+                "items": [
+                  {
+                    "text": "Predict exact apartment price in SAR (continuous)",
+                    "answer": "Linear + MSE",
+                    "why": "صحيح! هدف رقمي متصل ← انحدار خطي مع MSE."
+                  },
+                  {
+                    "text": "Predict Spam vs. Not Spam (2 classes)",
+                    "answer": "Sigmoid + BCE",
+                    "why": "صحيح! تصنيف ثنائي ← Sigmoid + Binary Cross-Entropy."
+                  },
+                  {
+                    "text": "Classify an image into Dog / Cat / Bird / Fish (4 classes)",
+                    "answer": "Softmax + Cross-Entropy",
+                    "why": "صحيح! تصنيف متعدد الفئات ← Softmax + Categorical Cross-Entropy."
+                  },
+                  {
+                    "text": "Classes form two concentric circles (donut shape)",
+                    "answer": "Need Non-Linear Model",
+                    "why": "صحيح! النموذج الخطي يعاني High Bias ويعجز عن رسم حدود دائرية."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "Which of the following is a DISADVANTAGE of Linear Models?",
+            "options": [
+              "Slow inference requiring scanning the entire dataset",
+              "Impossible to interpret feature weights",
+              "High Bias (Underfitting) on non-linear data, sensitivity to outliers, and requiring feature scaling",
+              "Requires zero training time"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Linear Models: Pros = Interpretable + Fast; Cons = High Bias (non-linear), Sensitive to Outliers, Requires Feature Scaling.",
+            "arExplanation": "عيوب النماذج الخطية الثلاثة: High Bias (فشل مع العلاقات غير الخطية)، الحساسية للقيم الشاذة، والحاجة إلى Feature Scaling."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: اسمها «Logistic Regression» لكنها خوارزمية **تصنيف (Classification)** وليست انحداراً رقمياً!",
+        "فخ شائع: مشتقة دالة Sigmoid هي σ(z)(1 − σ(z)) = ŷ(1 − ŷ) — سؤال متكرر جداً في اختبارات الذكاء الاصطناعي!",
+        "فخ شائع: النماذج الخطية تحتاج **Feature Scaling** (عكس الأشجار) لأن الأوزان تتأثر بحجم أرقام كل ميزة."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم Logistic Regression و Softmax والنماذج الخطية:",
+        "questions": [
+          {
+            "id": "d2-c5-rq1",
+            "conceptTitle": "دالة Sigmoid وخط أنابيب التصنيف",
+            "question": "لماذا لا نستخدم مخرج Linear Regression مباشرة كاحتمال؟ وكيف تحل دالة Sigmoid هذه المشكلة؟",
+            "requiredTerms": [
+              "Sigmoid",
+              "(0, 1)",
+              "z = 0",
+              "0.5",
+              "threshold"
+            ],
+            "referenceAnswer": "Linear models output unbounded scores in (-inf, inf), which are not valid probabilities. Sigmoid sigma(z) = 1/(1 + e^{-z}) smoothly squashes any score into (0, 1) with sigma(0) = 0.5, after which a threshold (0.5) assigns class 0 or 1."
+          },
+          {
+            "id": "d2-c5-rq2",
+            "conceptTitle": "مشتقة Logistic Regression",
+            "question": "كيف نتج الشكل النظيف للتدرج ∇J(w) = (1/N) Xᵀ(ŷ − y) في Logistic Regression وما الفرق بينه وبين Linear Regression؟",
+            "requiredTerms": [
+              "Chain Rule",
+              "Sigmoid derivative",
+              "cancels",
+              "X^T(y_hat - y)"
+            ],
+            "referenceAnswer": "By the Chain Rule, the Sigmoid derivative y_hat(1 - y_hat) cancels the denominator of the Binary Cross-Entropy loss derivative, yielding grad J(w) = (1/N) X^T(y_hat - y). It has the identical form to Linear Regression, except y_hat is computed via Sigmoid instead of identity."
+          },
+          {
+            "id": "d2-c5-rq3",
+            "conceptTitle": "Softmax للتصنيف متعدد الفئات",
+            "question": "ما معادلة Softmax وما دور البسط e^z والمقام ∑e^z فيها؟",
+            "requiredTerms": [
+              "Softmax",
+              "positive",
+              "sum to 1",
+              "Cross-Entropy"
+            ],
+            "referenceAnswer": "Softmax generalizes Sigmoid to K > 2 classes: P(y=k) = e^{z_k} / sum_j e^{z_j}. The exponential forces all scores to be positive, and dividing by the sum normalizes them into a probability distribution summing to 1.0, trained with Cross-Entropy loss."
+          },
+          {
+            "id": "d2-c5-rq4",
+            "conceptTitle": "مزايا وعيوب النماذج الخطية",
+            "question": "اذكر ميزتين و3 عيوب للنماذج الخطية (Linear Models).",
+            "requiredTerms": [
+              "Interpretable",
+              "Fast",
+              "High Bias",
+              "Outliers",
+              "Scaling"
+            ],
+            "referenceAnswer": "Advantages: Interpretable (weights directly show feature importance) and Fast/Efficient (simple matrix math and dot-product inference). Disadvantages: High Bias / underfitting on non-linear data, sensitive to outliers (especially with MSE), and requires feature scaling."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c5-q1",
+          "question": "In Logistic Regression, if the linear score is z = wᵀx = −10, what will the Sigmoid probability σ(z) be closest to?",
+          "options": [
+            "−10",
+            "0.0 (very close to 0)",
+            "0.5",
+            "1.0"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Large positive z → σ(z) ≈ 1; z = 0 → σ(z) = 0.5; large negative z → σ(z) ≈ 0.",
+          "arExplanation": "عندما يكون z سالباً كبيراً (-10)، فإن e^10 رقم ضخم جداً في المقام، فتقترب النتيجة من الصفر."
+        },
+        {
+          "id": "d2-c5-q2",
+          "question": "What is the derivative of the Sigmoid function σ(z) with respect to z?",
+          "options": [
+            "1 / (1 + e⁻ᶻ)",
+            "σ(z)(1 − σ(z))",
+            "e⁻ᶻ",
+            "1 − σ(z)"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "dσ/dz = σ(z)(1 − σ(z)) = ŷ(1 − ŷ).",
+          "arExplanation": "مشتقة Sigmoid الشهيرة هي σ(z)(1 − σ(z)) وهي التي تختصر مقام مشتقة Log Loss!"
+        },
+        {
+          "id": "d2-c5-q3",
+          "question": "Why is Softmax preferred over applying Sigmoid independently to each class in a 3-class (Cat/Dog/Bird) problem?",
+          "options": [
+            "Softmax allows probabilities to be negative",
+            "Softmax outputs a valid probability distribution across all K classes that strictly sums to 1.0",
+            "Softmax works without any weights",
+            "Sigmoid cannot compute probabilities between 0 and 1"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Softmax normalizes all K class exponentials so they form a probability distribution summing to 1.0.",
+          "arExplanation": "تطبيق Sigmoid مستقلاً لكل فئة لا يضمن أن مجموع الاحتمالات = 1، أما Softmax فيقسم على مجموع الكل ليخرج توزيعاً مجموع احتمالاته 1.0."
+        },
+        {
+          "id": "d2-c5-q4",
+          "question": "A linear model achieves poor accuracy on both the training set and the test set because the underlying data pattern is strongly curved. Which disadvantage of linear models is this?",
+          "options": [
+            "High Variance (Overfitting)",
+            "High Bias (Underfitting)",
+            "Slow O(N) inference",
+            "Memory bottleneck"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Linear models suffer from High Bias (Underfitting) when the true relationship is non-linear.",
+          "arExplanation": "فشل النموذج الخطي في التقاط علاقة منحنية غير خطية هو بالضبط High Bias (Underfitting)."
+        },
+        {
+          "id": "d2-c5-q5",
+          "question": "Which preprocessing step is REQUIRED for Linear Models because they are sensitive to feature magnitude?",
+          "options": [
+            "Removing all bias terms",
+            "Feature Scaling (e.g., Standardization)",
+            "Converting regression labels to one-hot",
+            "Sorting the rows by target value"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Linear models require Feature Scaling (Standardization).",
+          "arExplanation": "النماذج الخطية حساسة لاختلاف نطاقات الأرقام بين الأعمدة، لذلك تتطلب Standardization/Scaling."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c5-1",
+          "front": "What is the Sigmoid function formula and its 3 key properties?",
+          "back": "σ(z) = 1 / (1 + e⁻ᶻ). 1) Squashes any z into (0,1); 2) σ(0) = 0.5; 3) Smooth and differentiable everywhere.",
+          "arHint": "تعصر أي رقم لاحتمال بين 0 و 1"
+        },
+        {
+          "id": "fc-d2-c5-2",
+          "front": "What is the derivative of Sigmoid σ(z)?",
+          "back": "σ'(z) = σ(z)(1 − σ(z)) = ŷ(1 − ŷ).",
+          "arHint": "تختصر مقام Log Loss"
+        },
+        {
+          "id": "fc-d2-c5-3",
+          "front": "How does Logistic Regression's gradient compare to Linear Regression's?",
+          "back": "Identical form: ∇J(w) = (1/N) Xᵀ(ŷ − y); the only difference is how ŷ is computed (Sigmoid vs. Identity).",
+          "arHint": "نفس الصيغة، والفرق في حساب ŷ"
+        },
+        {
+          "id": "fc-d2-c5-4",
+          "front": "What is the Softmax formula and what do e^z and Σ do?",
+          "back": "P(y=k) = e^(z_k) / Σ e^(z_j). Exponent forces positive scores; sum normalizes probabilities to sum to 1.0.",
+          "arHint": "تعميم Sigmoid لـ K فئات"
+        },
+        {
+          "id": "fc-d2-c5-5",
+          "front": "Linear Models: 2 Pros & 3 Cons?",
+          "back": "Pros: Interpretable, Fast & Efficient. Cons: High Bias (non-linear), Sensitive to Outliers, Requires Feature Scaling.",
+          "arHint": "سريعة ومفهومة لكن خطية وحساسة"
+        }
+      ]
+    },
+    {
+      "id": "d2-c6",
+      "number": 6,
+      "title": "النماذج القائمة على المسافة: خوارزمية أقرب الجيران (k-NN)",
+      "enTitle": "Distance-Based Models: k-Nearest Neighbors (k-NN)",
+      "bigPicture": "ننتقل للعائلة الثانية في صندوق الأدوات: النماذج القائمة على المسافة. خوارزمية k-NN مختلفة جذرياً عن النماذج الخطية — إنها لا تتعلّم أي معادلة أو أوزان إطلاقاً! بل تعمل بمبدأ «قُل لي من جيرانك أقُل لك من أنت».",
+      "estimatedMinutes": 18,
+      "concepts": [
+        {
+          "id": "d2-c6-k1",
+          "title": "فكرة k-NN: المتعلّم الكسول (Lazy Learner) بدون معاملات!",
+          "enTerm": "k-NN: Lazy Learner & Non-Parametric",
+          "tag": "Slide 57 + Whiteboard P69",
+          "story": "تخيّل طالباً لم يدرس المادة قبل الامتحان (وقت التدريب = صفر!)، بل أخذ الكتاب كله وحفظه في جيبه! وعندما يُسأل عن نقطة جديدة x_new، يفتح الكتاب ويقيس المسافة بين هذه النقطة و**كل** النقاط المحفوظة، ويختار أقرب k جيران لها (مثلاً k = 5): إذا كانت المهمة **تصنيفاً** يأخذ **تصويت الأغلبية** (3 أزرق مقابل 2 أحمر ← أزرق!)، وإذا كانت **انحداراً** (توقع سعر شقة) يأخذ **متوسط أسعار** أقرب 5 شقق مشابهة! لذلك نسمي k-NN «متعلماً كسولاً» (Lazy Learner) و«غير معلمي» (Non-Parametric) لأنه لا يتعلّم أوزاناً w أصلاً!",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Step 1",
+                  "en": "Choose k (# of neighbors) & distance metric d(·, ·)",
+                  "ar": "نختار عدد الجيران k (Hyperparameter مثل 3 أو 5) ومقياس المسافة."
+                },
+                {
+                  "num": "Step 2",
+                  "en": "Compute distance from x_new to ALL training points",
+                  "ar": "عند التوقع، نحسب المسافة من النقطة الجديدة إلى جميع نقاط التدريب المخزّنة (ملاحظة الدكتور ص69!)."
+                },
+                {
+                  "num": "Step 3",
+                  "en": "Find the k closest points",
+                  "ar": "ننتقي أقرب k نقاط فقط (الحيّ الأقرب للنقطة)."
+                },
+                {
+                  "num": "Step 4",
+                  "en": "Classification → Majority Vote | Regression → Average",
+                  "ar": "للتصنيف نأخذ الفئة الأكثر تكراراً بين الجيران؛ وللأرقام نأخذ متوسط قيمهم."
+                }
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Lazy Learner",
+                  "enSub": "Zero work during training O(1); all work happens at inference O(N)",
+                  "ar": "لا يتعلم معادلة مسبقة في وقت التدريب، بل يؤجّل كل الحساب إلى لحظة التوقع!"
+                },
+                {
+                  "en": "Non-Parametric",
+                  "enSub": "Has NO learnable parameters (weights w)",
+                  "ar": "لا يحتوي أوزاناً w يتعلمها (ملاحظة: k هو Hyperparameter نختاره نحن وليس Parameter يتعلمه النموذج!)."
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why is k-NN called a 'Lazy Learner' and 'Non-Parametric' model?",
+            "options": [
+              "Because it trains very slowly using Gradient Descent",
+              "Because it learns no global parameters (weights) during training — it simply memorizes the training data and computes distances at prediction time",
+              "Because it only uses k = 1 neighbor",
+              "Because it drops 50% of the training data"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "k-NN is a Lazy, Non-Parametric learner: O(1) training (memorizes data, no weights), O(N) inference (majority vote for classification, average for regression).",
+            "arExplanation": "خوارزمية k-NN لا تتعلم أي أوزان أثناء التدريب بل تخزّن البيانات فقط وتؤجل حساب المسافات لوقت التوقع."
+          }
+        },
+        {
+          "id": "d2-c6-k2",
+          "title": "رياضيات المسافة: الإقليدية (Euclidean L₂) مقابل مانهاتن (Manhattan L₁)",
+          "enTerm": "Euclidean (L2) vs. Manhattan (L1) Distance",
+          "tag": "Slide 58 + Notes P70",
+          "story": "كيف نقيس المسافة بين نقطتين على الخريطة؟ لو كنت طائراً يطير بخط مستقيم من النقطة (0,0) إلى (3,4)، فالمسافة هي الوتر √(3² + 4²) = 5 — هذه **المسافة الإقليدية (Euclidean / L₂)** وهي الأكثر شيوعاً. أما لو كنت سيارة تمشي في شوارع متعامدة مثل مدينة مانهاتن (تتحرك شرقاً 3 بلوكات ثم شمالاً 4 بلوكات)، فالمسافة هي |3| + |4| = 7 — وهذه **مسافة مانهاتن (Manhattan / L₁)**! وانتبه لملاحظة الدكتور الذهبية (ص70): لماذا Manhattan (L₁) أفضل في الأبعاد العالية (High Dimensions)؟ لأنها لا تربّع الفروق، فتكون **أقل حساسية للقيم الشاذة (Less sensitive to outliers)** وأفضل عند وجود **ميزات كثيرة غير مهمة أو ضوضائية (Many irrelevant/noisy features)**!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "d_{L_2}(\\mathbf{x}, \\mathbf{y}) = \\sqrt{\\sum_{i=1}^{d}(x_i - y_i)^2} = \\|\\mathbf{x}-\\mathbf{y}\\|_2 \\qquad | \\qquad d_{L_1}(\\mathbf{x}, \\mathbf{y}) = \\sum_{i=1}^{d}|x_i - y_i| = \\|\\mathbf{x}-\\mathbf{y}\\|_1",
+              "symbols": [
+                {
+                  "sym": "d_{L_2}",
+                  "name": "Euclidean Distance (L2 Norm)",
+                  "ar": "المسافة المستقيمة (فيثاغورس) — الأكثر شيوعاً للبيانات منخفضة الأبعاد والمنظمة."
+                },
+                {
+                  "sym": "d_{L_1}",
+                  "name": "Manhattan Distance (L1 Norm)",
+                  "ar": "مجموع الفروق المطلقة — أفضل في الأبعاد العالية وعند وجود ميزات ضوضائية أو قيم شاذة (أقل حساسية لها لأنها لا تربّع!)."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Metric",
+                "Formula",
+                "Example: (0,0) to (3,4)",
+                "When to Use (Exam Rule)"
+              ],
+              "rows": [
+                [
+                  "Euclidean (L₂)",
+                  "√Σ(xᵢ − yᵢ)²",
+                  "√(9 + 16) = 5",
+                  "Most common default in low-dimensional continuous spaces"
+                ],
+                [
+                  "Manhattan (L₁)",
+                  "Σ|xᵢ − yᵢ|",
+                  "|3| + |4| = 7",
+                  "Better for high dimensions, noisy/irrelevant features, and outliers (Notes P70)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Compute both Euclidean (L2) and Manhattan (L1) distances between point A = (1, 2) and point B = (4, 6).",
+            "options": [
+              "Euclidean = 7, Manhattan = 5",
+              "Euclidean = 5, Manhattan = 7",
+              "Euclidean = 25, Manhattan = 7",
+              "Euclidean = 3, Manhattan = 4"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "dx = 3, dy = 4 → Euclidean = √(3² + 4²) = 5; Manhattan = |3| + |4| = 7.",
+            "arExplanation": "الفرق في x هو |4-1|=3، وفي y هو |6-2|=4. الإقليدية √(9+16) = 5، ومانهاتن 3+4 = 7."
+          }
+        },
+        {
+          "id": "d2-c6-k3",
+          "title": "مزايا وعيوب k-NN ولعنة الأبعاد (Curse of Dimensionality)",
+          "enTerm": "k-NN Pros & Cons + Scaling & Curse of Dimensionality",
+          "tag": "Slide 59",
+          "story": "لماذا تتطلب k-NN توحيد المقاييس (Scaling) بإلزام شديد؟ تخيّل أنك تقيس المسافة بين شخصين حسب (العمر: 30 مقابل 35) و (الراتب: 10,000 مقابل 15,000): فرق الراتب (5,000) سيسحق فرق العمر (5) تماماً فتصير المسافة مبنية على الراتب فقط! وما هي **لعنة الأبعاد (Curse of Dimensionality)**؟ عندما يزداد عدد الأعمدة (مثلاً 500 عمود)، يصبح الفضاء فارغاً وواسعاً جداً لدرجة أن كل النقاط تبدو بعيدة بنفس المسافة تقريباً عن بعضها، فيفقد مفهوم «أقرب جار» معناه ويتدهور أداء k-NN!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Advantages (المزايا)",
+                "Disadvantages (العيوب)"
+              ],
+              "rows": [
+                [
+                  "Simple: very easy to understand & implement",
+                  "Slow Inference: O(N) — must scan ALL training points for every prediction!"
+                ],
+                [
+                  "No Training Time: O(1) — just stores the data",
+                  "Memory Intensive: must keep the entire dataset in RAM"
+                ],
+                [
+                  "Naturally handles non-linear boundaries",
+                  "Scaling Required: sensitive to feature magnitude (needs Standardization)"
+                ],
+                [
+                  "Works for both Classification & Regression",
+                  "Curse of Dimensionality: performance degrades sharply in high dimensions"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "A startup has 5,000,000 users and needs millisecond real-time predictions on a low-RAM server. Why is k-NN a BAD choice here?",
+            "options": [
+              "k-NN takes days to train",
+              "k-NN requires storing all 5M points in RAM and takes slow O(N) time per prediction",
+              "k-NN can only draw straight linear boundaries",
+              "k-NN cannot perform classification"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "k-NN has O(1) training but O(N) slow inference, high RAM usage, needs scaling, and suffers from the Curse of Dimensionality.",
+            "arExplanation": "عيب k-NN القاتل مع البيانات الضخمة هو بطء التوقع O(N) لأنه يقيس المسافة لكل الـ 5 ملايين مستخدم، بالإضافة لاستهلاك الذاكرة لحفظ كل البيانات."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: الخلط بين وقت التدريب ووقت التوقع في k-NN! التدريب = O(1) (فوري/صفر)؛ لكن **التوقع (Inference) = O(N) بطيء جداً** لأنه يفحص كل البيانات!",
+        "فخ شائع: هل k في k-NN هو Parameter؟ **لا!** k-NN خوارزمية **Non-Parametric** (بلا Parameters)، أما k فهو **Hyperparameter** نحدده نحن قبل التشغيل."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم خوارزمية k-NN:",
+        "questions": [
+          {
+            "id": "d2-c6-rq1",
+            "conceptTitle": "آلية عمل k-NN",
+            "question": "لماذا تسمى k-NN بـ Lazy Learner و Non-Parametric؟ وكيف تصدر القرار في التصنيف مقابل الانحدار؟",
+            "requiredTerms": [
+              "Lazy Learner",
+              "Non-Parametric",
+              "majority vote",
+              "average"
+            ],
+            "referenceAnswer": "k-NN is a Lazy Learner and Non-Parametric because it learns no weights/parameters and simply memorizes the training data. For a new point, it finds the k closest training points and takes the majority vote for classification or the average for regression."
+          },
+          {
+            "id": "d2-c6-rq2",
+            "conceptTitle": "مقاييس المسافة L2 و L1",
+            "question": "ما الفرق بين Euclidean Distance (L2) و Manhattan Distance (L1) ومتى نفضّل L1؟",
+            "requiredTerms": [
+              "Euclidean",
+              "Manhattan",
+              "high dimensions",
+              "outliers"
+            ],
+            "referenceAnswer": "Euclidean (L2) is sqrt(sum((x_i - y_i)^2)), the most common straight-line distance. Manhattan (L1) is sum(|x_i - y_i|), which is better for high dimensions, noisy/irrelevant features, and is less sensitive to outliers."
+          },
+          {
+            "id": "d2-c6-rq3",
+            "conceptTitle": "مزايا وعيوب k-NN",
+            "question": "ما ميزتا k-NN وما عيوبها الأربعة؟",
+            "requiredTerms": [
+              "O(1)",
+              "O(N)",
+              "Memory",
+              "Scaling",
+              "Curse of Dimensionality"
+            ],
+            "referenceAnswer": "Pros: Simple and effectively O(1) training time. Cons: Slow O(N) inference (scans all data), memory intensive (stores full dataset), requires feature scaling, and degrades in high dimensions (Curse of Dimensionality)."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c6-q1",
+          "question": "In k-NN, if k = 5 and the 5 closest houses have prices [$200k, $220k, $210k, $230k, $240k], what is the Regression prediction?",
+          "options": [
+            "$200k (minimum)",
+            "$220k (average of the 5 neighbors)",
+            "$240k (maximum)",
+            "Majority vote"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "k-NN Classification = Majority Vote; k-NN Regression = Average of the k neighbors.",
+          "arExplanation": "في الانحدار (Regression) تأخذ k-NN المتوسط الحسابي لقيم أقرب k جيران: (200+220+210+230+240)/5 = 220 ألف."
+        },
+        {
+          "id": "d2-c6-q2",
+          "question": "Which distance metric is generally preferred in k-NN when there are many dimensions or noisy/irrelevant features?",
+          "options": [
+            "Manhattan Distance (L1 Norm)",
+            "Euclidean Distance (L2 Norm)",
+            "MSE Loss",
+            "Cosine Bias"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Manhattan Distance (L1) is better in high dimensions and less sensitive to outliers/noisy features.",
+          "arExplanation": "مسافة مانهاتن (L1) لا تربّع الفروق لذلك هي أقل تأثراً بالشذوذ والميزات الضوضائية في الأبعاد العالية."
+        },
+        {
+          "id": "d2-c6-q3",
+          "question": "What are the training time and prediction (inference) time complexities of basic k-NN with N samples?",
+          "options": [
+            "Training: O(N), Inference: O(1)",
+            "Training: O(1), Inference: O(N)",
+            "Training: O(d³), Inference: O(1)",
+            "Training: O(N²), Inference: O(N²)"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "k-NN: O(1) training (lazy memorization), O(N) slow inference (scans all points).",
+          "arExplanation": "التدريب فوري O(1) لأنها تحفظ البيانات فقط، أما التوقع فبطيء O(N) لأنها تحسب المسافة لكل النقاط."
+        },
+        {
+          "id": "d2-c6-q4",
+          "question": "Why does k-NN require Feature Scaling (Standardization) before computing distances?",
+          "options": [
+            "To make training faster",
+            "Because features with large numeric ranges (like salary) would completely dominate the distance calculation over small-range features (like age)",
+            "Because k-NN uses gradient descent",
+            "Because Manhattan distance cannot handle numbers > 1"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Distance-based models (k-NN) require scaling so large-magnitude features don't dominate distances.",
+          "arExplanation": "الميزة ذات الأرقام الضخمة ستسيطر على قيمة المسافة وتلغي تأثير الميزات ذات الأرقام الصغيرة إن لم نوحد المقاييس."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c6-1",
+          "front": "How does k-NN make predictions for Classification vs. Regression?",
+          "back": "Finds the k closest training points: Classification = Majority Vote; Regression = Average.",
+          "arHint": "تصويت أغلبية للتصنيف ومتوسط للأرقام"
+        },
+        {
+          "id": "fc-d2-c6-2",
+          "front": "Euclidean (L2) vs. Manhattan (L1) distance?",
+          "back": "L2 = √Σ(xᵢ−yᵢ)² (most common). L1 = Σ|xᵢ−yᵢ| (better for high dimensions, noisy features, and less sensitive to outliers).",
+          "arHint": "الخط المستقيم مقابل شوارع المدينة"
+        },
+        {
+          "id": "fc-d2-c6-3",
+          "front": "What are the 4 main disadvantages of k-NN?",
+          "back": "1) Slow O(N) inference; 2) Memory intensive (stores all data); 3) Requires feature scaling; 4) Curse of Dimensionality.",
+          "arHint": "بطيء بالتوقع، يستهلك RAM، يحتاج Scaling، ولعنة الأبعاد"
+        }
+      ]
+    },
+    {
+      "id": "d2-c7",
+      "number": 7,
+      "title": "النماذج القائمة على النواة: آلات المتجهات الداعمة (SVM) وخدعة النواة",
+      "enTitle": "Kernel-Based Models: SVM, Margins, C & The Kernel Trick",
+      "bigPicture": "نصل للعائلة الثالثة والأكثر ذكاءً هندسياً: SVM! بينما يكتفي Logistic Regression بأي خط يفصل الفئات وفق الاحتمالات، يبحث SVM عن الخط الذي يترك «أوسع شارع أمان» (Margin) بين الفئتين! ثم نرى كيف نتعامل مع الضوضاء عبر Soft Margin والمعامل C، وكيف نفصل البيانات الدائرية غير الخطية بعبقرية The Kernel Trick.",
+      "estimatedMinutes": 26,
+      "concepts": [
+        {
+          "id": "d2-c7-k1",
+          "title": "الحدس الأساسي لـ SVM: المستوى الفاصل، أوسع هامش أمان، والمتجهات الداعمة",
+          "enTerm": "SVM: Hyperplane, Margin (2/||w||) & Support Vectors",
+          "tag": "Slide 61 + Whiteboard P74",
+          "story": "تخيّل أنك تبني جداراً يفصل بين ملعب فريق أحمر وملعب فريق أزرق: هل تضعه ملاصقاً تماماً لأحد اللاعبين؟ لا! لو تحرك اللاعب خطوة صغيرة (ضوضاء/Noise) سيتجاوز الجدار فوراً! لذلك تضع الجدار في المنتصف تماماً لتترك **أوسع «شارع أمان» (Margin)** ممكن بين أقرب لاعبين من الفريقين! الجدار في الوسط اسمه **Hyperplane** (wᵀx + b = 0)، وحافتا الشارع هما الخطان المتوازيان (wᵀx + b = +1 و wᵀx + b = -1)، أما اللاعبون القريبون جداً الذين يلمسون حافتي الشارع هم فقط من يحددون مكان الجدار ويُسمون **Support Vectors** (ولو حذفت بقية اللاعبين البعيدين فلن يتحرك الجدار مليمتراً واحداً!).",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Hyperplane",
+                  "enSub": "Decision boundary: wᵀx + b = 0",
+                  "ar": "الخط أو المستوى الفاصل في منتصف الشارع بين الفئتين."
+                },
+                {
+                  "en": "Margin (2 / ||w||)",
+                  "enSub": "Safety gap to closest points on both sides",
+                  "ar": "عرض شارع الأمان: كلما كان أوسع صار النموذج أكثر صموداً أمام الضوضاء! وعرضه رياضياً 2 / ||w||."
+                },
+                {
+                  "en": "Support Vectors",
+                  "enSub": "Closest points touching wᵀx + b = ±1 that define the boundary",
+                  "ar": "النقاط الحرجة الأقرب للحد الفاصل (تلمس الخطين المتوازيين ±1) وهي وحدها التي تدعم وتحدد مكان الحدود!"
+                }
+              ]
+            },
+            {
+              "type": "mathCard",
+              "latex": "\\text{Margin} = \\frac{2}{\\|\\mathbf{w}\\|} \\quad \\Longrightarrow \\quad \\text{Maximize Margin} \\iff \\text{Minimize } \\|\\mathbf{w}\\|",
+              "symbols": [
+                {
+                  "sym": "\\mathbf{w}^T\\mathbf{x} + b = 0",
+                  "name": "Center Hyperplane",
+                  "ar": "الحد الفاصل الأوسط."
+                },
+                {
+                  "sym": "\\mathbf{w}^T\\mathbf{x} + b = \\pm 1",
+                  "name": "Two Parallel Margin Lines",
+                  "ar": "الخطان المتوازيان اللذان تلمسهما الـ Support Vectors (ملاحظة الدكتور ص74)."
+                },
+                {
+                  "sym": "\\frac{2}{\\|\\mathbf{w}\\|}",
+                  "name": "Margin Width",
+                  "ar": "لأن ||w|| في المقام، فتكبير عرض الشارع يكافئ تماماً تصغير ||w||!"
+                }
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "In SVM, mathematically why does maximizing the Margin width correspond to minimizing ||w||?",
+            "options": [
+              "Because Margin = 2 · ||w||",
+              "Because Margin = 2 / ||w||, so making ||w|| smaller makes the margin wider",
+              "Because minimizing ||w|| removes all support vectors",
+              "Because b is always equal to ||w||"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Margin width = 2 / ||w||, so maximizing the safety margin is mathematically equivalent to minimizing (1/2)||w||².",
+            "arExplanation": "بما أن عرض الهامش يساوي 2 / ||w|| (أي ||w|| في المقام)، فإن تصغير ||w|| يؤدي مباشرة إلى توسيع الهامش!"
+          }
+        },
+        {
+          "id": "d2-c7-k2",
+          "title": "الهامش الصارم (Hard Margin) مقابل المرن (Soft Margin) والمعامل C",
+          "enTerm": "Hard Margin vs. Soft Margin SVM & Hyperparameter C",
+          "tag": "Slides 62–63 + Whiteboard P77",
+          "story": "في **Hard Margin SVM** نضع قانوناً عسكرياً صارماً: «ممنوع لأي نقطة أن تلمس الشارع أو تعبره (yᵢ(wᵀxᵢ + b) ≥ 1)». المشكلة؟ في البيانات الواقعية، يكفي وجود نقطة شاذة واحدة (Outlier) في الجهة الخاطئة حتى **ينهار Hard Margin تماماً** ويعجز عن إيجاد أي خط! الحل؟ **Soft Margin SVM**: نرخي القوانين قليلاً ونسمح ببعض الانتهاكات (Violations = ξᵢ)، لكننا نفرض عليها غرامة يتحكم فيها المعامل **C**! إذا جعلت **C كبيراً جداً** فأنت مدير صارم يرفض الأخطاء ← يضيق الشارع ويميل لاحتواء النقطة الشاذة (**خطر Overfitting**!). وإذا جعلت **C صغيراً** فأنت مدير متسامح يتجاهل الأخطاء الصغيرة ← يبقى الشارع واسعاً (**تعميم أفضل**!).",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\text{Hard: } \\min_{\\mathbf{w},b}\\frac{1}{2}\\|\\mathbf{w}\\|^2 \\;\\text{ s.t. }\\; y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\ge 1 \\qquad | \\qquad \\text{Soft: } \\min_{\\mathbf{w},b}\\frac{1}{2}\\|\\mathbf{w}\\|^2 + C\\sum_{i=1}^{N}\\xi_i",
+              "symbols": [
+                {
+                  "sym": "y_i(\\mathbf{w}^T\\mathbf{x}_i+b)\\ge 1",
+                  "name": "Hard Margin Constraint",
+                  "ar": "قيد صارم يمنع أي خطأ أو دخول للهامش — ينجح فقط إذا كانت البيانات قابلة للفصل الخطي 100% بلا شذوذ."
+                },
+                {
+                  "sym": "\\xi_i",
+                  "name": "Slack / Violation Variable",
+                  "ar": "مقدار المخالفة المسموح بها للنقطة i إذا دخلت الشارع أو عبرت للجهة الخطأ (Whiteboard P77)."
+                },
+                {
+                  "sym": "C",
+                  "name": "Penalty Hyperparameter",
+                  "ar": "وزن عقوبة المخالفات: C كبير = صارم/هامش ضيق/Overfitting؛ C صغير = مرن/هامش أوسع/تعميم أفضل."
+                }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "svmMarginSim",
+              "heading": "مختبر تفاعلي: شاهد أثر Small C مقابل Large C عند وجود نقطة شاذة!"
+            }
+          ],
+          "microCheck": {
+            "question": "In Soft Margin SVM, what is the effect of choosing a VERY LARGE value of the hyperparameter C?",
+            "options": [
+              "Ignores outliers, creating a wider margin and better generalization",
+              "Penalizes violations heavily, creating a narrow margin with high risk of overfitting",
+              "Removes the need for feature scaling",
+              "Turns SVM into k-NN"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Large C = strict (penalizes errors heavily → narrow margin → risk of overfitting); Small C = allows small violations → wider margin → better generalization.",
+            "arExplanation": "انتبه! C عكس λ في Ridge/Lasso: هنا C كبير يعني عقوبة صارمة على أخطاء التدريب ← هامش ضيق ← Overfitting!"
+          }
+        },
+        {
+          "id": "d2-c7-k3",
+          "title": "فصل البيانات غير الخطية: خدعة النواة (The Kernel Trick) وأنواع الكيرنل",
+          "enTerm": "The Kernel Trick & Common Kernels (Linear, Poly, RBF)",
+          "tag": "Slides 64–68 + Notes P80–P82",
+          "story": "ماذا لو كانت النقاط الحمراء داخل دائرة في الوسط، والزرقاء محيطة بها كشكل «الدونات» (Donut)؟ مستحيل أن تفصلها بخط مستقيم على ورقة 2D! لكن تخيّل أنك رفعت النقاط لأعلى في الفضاء 3D بإضافة بُعد ثالث هو مربع المسافة عن المركز (z = x₁² + x₂²): فجأة ترتفع النقاط الزرقاء للأعلى وتبقى الحمراء في الأسفل، والآن تقدر تفصلها بورقة مسطحة (مستوى خطي)! هذا اسمه تحويل الأبعاد x → φ(x). المشكلة؟ في المسائل الحقيقية قد يكون لـ φ(x) **ملايين الأبعاد (أو لانهائي)** فحسابها وتخزينها مكلف جداً (ملاحظة الدكتور ص80)! وهنا تأتي العبقرية المسماة **The Kernel Trick**: نستخدم دالة نواة K(xᵢ, xⱼ) تحسب التشابه في ذلك الفضاء العالي **مباشرةً من المدخلات الأصلية** بدون أن نبني φ(x) أصلاً! وإذا لم تعرف شكل بياناتك؟ القاعدة الذهبية: **ابدأ بـ RBF Kernel (الافتراضي)**!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "K(\\mathbf{x}_i, \\mathbf{x}_j) = \\phi(\\mathbf{x}_i)^T\\phi(\\mathbf{x}_j)",
+              "symbols": [
+                {
+                  "sym": "\\phi(\\mathbf{x})",
+                  "name": "High-Dim Feature Mapping",
+                  "ar": "التحويل إلى فضاء عالي الأبعاد (قد يضم ملايين الأبعاد) حيث تصبح البيانات قابلة للفصل."
+                },
+                {
+                  "sym": "K(\\mathbf{x}_i, \\mathbf{x}_j)",
+                  "name": "Kernel Function (Implicit Trick)",
+                  "ar": "دالة تحسب الضرب النقطي (التشابه) في الفضاء العالي مباشرة من xᵢ و xⱼ دون حساب φ(x) أو تخزينه!"
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Kernel Name",
+                "Formula",
+                "What It Finds / When to Use"
+              ],
+              "rows": [
+                [
+                  "1. Linear Kernel",
+                  "K(x, y) = xᵀy",
+                  "Straight lines/planes — good for already linear problems or very high-dim text"
+                ],
+                [
+                  "2. Polynomial Kernel",
+                  "K(x, y) = (xᵀy + c)^d",
+                  "Curved boundaries and feature interactions of degree d"
+                ],
+                [
+                  "3. RBF (Radial Basis Function) — Default!",
+                  "K(x, y) = exp(−γ ||x − y||²)",
+                  "'Local' similarity (points are similar only if close in distance). Rule of Thumb: Start with RBF if you don't know the structure!"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What is the core computational benefit of the Kernel Trick K(xᵢ, xⱼ) = φ(xᵢ)ᵀφ(xⱼ)?",
+            "options": [
+              "It converts classification into linear regression",
+              "It computes high-dimensional similarity directly from original inputs without explicitly computing or storing φ(x)",
+              "It reduces the number of training samples N to 10",
+              "It removes all support vectors from memory"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "The Kernel Trick implicitly computes high-dimensional dot-product similarity directly from original inputs without building φ(x). Default kernel: RBF.",
+            "arExplanation": "خدعة النواة توفر الحساب والذاكرة لأنها تحسب التشابه في الفضاء عالي الأبعاد مباشرة من المدخلات الأصلية بدون بناء المتجه φ(x) فعلياً."
+          }
+        },
+        {
+          "id": "d2-c7-k4",
+          "title": "نقاط القوة والضعف في SVM (متى نستخدمها ومتى نتجنبها؟)",
+          "enTerm": "SVM: Strengths & Weaknesses",
+          "tag": "Slide 69",
+          "story": "تخيّل أنك تدرس بيانات جينية (Genomics) فيها 20,000 عمود (جين) لكن لديك 200 مريض فقط (features ≫ samples)! هنا تنهار خوارزميات كثيرة مثل k-NN (لعنة الأبعاد) والانحدار العادي، بينما **تتألق SVM ببراعة**! لكن في المقابل، إذا كان لديك 500,000 صف (بيانات ضخمة جداً > 10k عينة)، فإن SVM تصبح **بطيئة جداً** لأنها تحسب مصفوفة التشابه بين أزواج العينات، كما أنها حساسة للضوضاء (إذا C كبير) وتتطلب **Feature Scaling**.",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Strengths (نقاط القوة)",
+                "Weaknesses (نقاط الضعف)"
+              ],
+              "rows": [
+                [
+                  "High Dimensionality: works very well when features ≫ samples!",
+                  "Scalability: slow for large datasets (> 10k samples)"
+                ],
+                [
+                  "Powerful: different kernels model complex non-linear boundaries",
+                  "Noise Sensitivity: sensitive to noise & outliers if C is large"
+                ],
+                [
+                  "Robust when margin is wide (depends only on Support Vectors)",
+                  "Preprocessing: requires Feature Scaling (Standardization)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Which dataset scenario is a classic strength of SVM, and which is a major weakness?",
+            "options": [
+              "Strength: 1,000,000 samples | Weakness: high dimensions",
+              "Strength: high-dimensional data (features ≫ samples) | Weakness: large datasets (> 10k samples) & requires scaling",
+              "Strength: needs no scaling | Weakness: cannot handle non-linear data",
+              "Strength: O(1) training | Weakness: cannot classify binary labels"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "SVM shines when features ≫ samples and with non-linear kernels; struggles on large datasets (>10k samples), large-C noise, and unscaled features.",
+            "arExplanation": "تتفوق SVM في الأبعاد العالية (features ≫ samples) ومع الكيرنل غير الخطي، لكنها بطيئة على البيانات الكبيرة (>10k عينة) وتتطلب Scaling."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ خطير جداً: لا تخلط بين اتجاه **C في SVM** واتجاه **λ في Ridge/Lasso**! هما عكس بعضهما تماماً: **Large C = Overfitting** (صارم جداً، هامش ضيق)، بينما **High λ = Underfitting** (كبح قوي للأوزان)!",
+        "فخ شائع: في سؤال «أي كيرنل نبدأ به إذا لم نعرف بنية البيانات؟» الجواب دائماً **RBF (Radial Basis Function)**.",
+        "فخ شائع: ما النقاط التي تحدد الحد الفاصل في SVM؟ **فقط الـ Support Vectors** (أقرب النقاط على الحافتين) — تحريك النقاط البعيدة لا يغير الحد الفاصل!"
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم SVM وخدعة النواة:",
+        "questions": [
+          {
+            "id": "d2-c7-rq1",
+            "conceptTitle": "Hyperplane و Margin و Support Vectors",
+            "question": "اشرح الفرق بين Logistic Regression و SVM، وما هي Support Vectors، وكيف يرتبط عرض الهامش بـ ||w||؟",
+            "requiredTerms": [
+              "Hyperplane",
+              "Margin",
+              "Support Vectors",
+              "2/||w||"
+            ],
+            "referenceAnswer": "While Logistic Regression fits probabilities, SVM chooses the hyperplane (w^T x + b = 0) with the largest safety gap (Margin = 2/||w||), so maximizing margin means minimizing ||w||. Only the closest points touching w^T x + b = ±1 (Support Vectors) define the boundary."
+          },
+          {
+            "id": "d2-c7-rq2",
+            "conceptTitle": "Hard Margin مقابل Soft Margin و C",
+            "question": "لماذا يفشل Hard Margin مع البيانات الواقعية؟ وكيف يعمل Soft Margin وما أثر Large C مقابل Small C؟",
+            "requiredTerms": [
+              "Hard Margin",
+              "Soft Margin",
+              "violations",
+              "Large C",
+              "Small C",
+              "overfitting"
+            ],
+            "referenceAnswer": "Hard Margin forbids any error and crashes if even one outlier exists. Soft Margin relaxes the rule by allowing slack violations (xi_i) penalized by C: Large C is strict (narrow margin, risk of overfitting), while Small C ignores small errors (wider margin, better generalization)."
+          },
+          {
+            "id": "d2-c7-rq3",
+            "conceptTitle": "Kernel Trick وأنواع الكيرنل",
+            "question": "ما هي خدعة النواة (Kernel Trick) ولماذا نحتاجها؟ واذكر الكيرنلز الثلاثة الشائعة وأيها نبدأ به افتراضياً.",
+            "requiredTerms": [
+              "Kernel Trick",
+              "phi(x)",
+              "Linear",
+              "Polynomial",
+              "RBF"
+            ],
+            "referenceAnswer": "Explicitly mapping non-linear data to high-dimensional phi(x) is computationally expensive. The Kernel Trick computes high-dim similarity K(x_i, x_j) = phi(x_i)^T phi(x_j) directly from original inputs. Common kernels: Linear, Polynomial, and RBF (local similarity — the default rule of thumb)."
+          },
+          {
+            "id": "d2-c7-rq4",
+            "conceptTitle": "نقاط قوة وضعف SVM",
+            "question": "متى تتفوق SVM وما عيوبها الثلاثة؟",
+            "requiredTerms": [
+              "High Dimensionality",
+              "features >> samples",
+              "10k",
+              "scaling"
+            ],
+            "referenceAnswer": "Strengths: works very well in high dimensions (features >> samples) and models complex non-linear patterns via kernels. Weaknesses: sensitive to noise/outliers when C is large, slow on large datasets (>10k samples), and requires feature scaling."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c7-q1",
+          "question": "In a trained Hard Margin SVM, if you remove a training point that lies far away from the decision boundary (NOT a support vector), what happens to the hyperplane?",
+          "options": [
+            "The hyperplane shifts dramatically",
+            "The hyperplane does not change at all, because only Support Vectors define it",
+            "The margin shrinks to zero",
+            "SVM crashes immediately"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Only Support Vectors (the closest points on the margin boundaries) determine the SVM hyperplane.",
+          "arExplanation": "الحد الفاصل في SVM تحدده الـ Support Vectors فقط؛ النقاط البعيدة لا تؤثر عليه."
+        },
+        {
+          "id": "d2-c7-q2",
+          "question": "Your Soft Margin SVM gets 99.8% on training data (including noisy mislabeled points) but only 76% on validation data. How should you adjust C?",
+          "options": [
+            "Increase C to make the margin even narrower",
+            "Decrease C to allow more violations and create a wider, better-generalizing margin",
+            "Switch to Hard Margin SVM",
+            "Remove feature scaling"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Overfitting in SVM → C is too large! Decrease C to widen the margin and improve generalization.",
+          "arExplanation": "هذا Overfitting واضح؛ تقليل C يسمح بتجاهل النقاط الشاذة ويوسّع الهامش فيتحسن التعميم."
+        },
+        {
+          "id": "d2-c7-q3",
+          "question": "Which SVM kernel measures 'local' similarity exp(−γ ||x − y||²) and is the recommended default when you don't know the data structure?",
+          "options": [
+            "Linear Kernel",
+            "Polynomial Kernel",
+            "RBF (Radial Basis Function) Kernel",
+            "Manhattan Kernel"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Rule of Thumb: Start with RBF kernel if you don't know the structure.",
+          "arExplanation": "كيرنل RBF يقيس التشابه المحلي exp(−γ||x−y||²) وهو الخيار الافتراضي الأول عند عدم معرفة بنية البيانات."
+        },
+        {
+          "id": "d2-c7-q4",
+          "question": "Compare the direction of hyperparameter C (SVM) vs. λ (Ridge/Lasso) on Overfitting:",
+          "options": [
+            "Both Large C and High λ increase overfitting",
+            "Large C increases overfitting (narrow margin), whereas High λ increases underfitting (tiny weights)",
+            "Large C increases underfitting, whereas High λ increases overfitting",
+            "Neither affects overfitting"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Opposite directions! Large C (SVM) → Overfitting; High λ (Ridge/Lasso) → Underfitting.",
+          "arExplanation": "تذكّر هذا الفخ دائماً: C مضروب في عقوبة الخطأ (C كبير = تمسك بالتدريب = Overfitting)، أما λ فمضروب في عقوبة الأوزان (λ كبير = أوزان صفرية = Underfitting)."
+        },
+        {
+          "id": "d2-c7-q5",
+          "question": "You have a genomics dataset with 15,000 gene features and only 300 patients. Which model is specifically known to perform strongly when features ≫ samples?",
+          "options": [
+            "k-NN (Euclidean)",
+            "SVM",
+            "Unregularized Normal Equation Linear Regression",
+            "Single deep Decision Tree"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "SVM excels in high-dimensional regimes where features ≫ samples (whereas k-NN suffers from Curse of Dimensionality and Normal Equation becomes singular).",
+          "arExplanation": "من أهم نقاط قوة SVM في سلايد 69 أنها تعمل بكفاءة عالية عندما يكون عدد الميزات أكبر بكثير من عدد العينات."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c7-1",
+          "front": "Define Hyperplane, Margin, and Support Vectors in SVM.",
+          "back": "Hyperplane: boundary wᵀx+b=0. Margin: safety gap = 2/||w||. Support Vectors: closest points touching wᵀx+b=±1 that define the boundary.",
+          "arHint": "الخط الأوسط، عرض الشارع، والنقاط الداعمة"
+        },
+        {
+          "id": "fc-d2-c7-2",
+          "front": "Hard Margin vs. Soft Margin SVM?",
+          "back": "Hard Margin forbids any error (crashes on outliers). Soft Margin allows slack violations ξᵢ penalized by C: min (1/2)||w||² + C Σ ξᵢ.",
+          "arHint": "صارم ينهار مع الشذوذ مقابل مرن يسمح بـ ξᵢ"
+        },
+        {
+          "id": "fc-d2-c7-3",
+          "front": "Effect of Large C vs. Small C in SVM?",
+          "back": "Large C: strict, penalizes errors heavily → narrow margin → overfitting risk. Small C: ignores small errors → wider margin → better generalization.",
+          "arHint": "C عكس λ!"
+        },
+        {
+          "id": "fc-d2-c7-4",
+          "front": "What is the Kernel Trick and what are the 3 common kernels?",
+          "back": "Computes high-dim similarity K(xᵢ,xⱼ)=φ(xᵢ)ᵀφ(xⱼ) implicitly without computing φ(x). Kernels: Linear, Polynomial, RBF (default, local similarity).",
+          "arHint": "حساب التشابه العالي مباشرة — RBF هو الافتراضي"
+        },
+        {
+          "id": "fc-d2-c7-5",
+          "front": "SVM: 2 Strengths & 3 Weaknesses?",
+          "back": "Strengths: features ≫ samples, powerful non-linear kernels. Weaknesses: sensitive to noise if C large, slow >10k samples, requires scaling.",
+          "arHint": "ممتاز للأبعاد العالية وبطيء فوق 10 آلاف عينة"
+        }
+      ]
+    },
+    {
+      "id": "d2-c8",
+      "number": 8,
+      "title": "النماذج الشجرية، التجميع (Bagging مقابل Boosting)، ونظرية No Free Lunch",
+      "enTitle": "Decision Trees, Random Forest, Gradient Boosting & No Free Lunch",
+      "bigPicture": "أهم وأقوى عائلة عملية للبيانات الجدولية (CSV) في مسابقات Kaggle واختبارات كاوست! نفهم كيف تطرح شجرة القرار أسئلة نعم/لا باستخدام Gini و Entropy ولماذا لا تستخدم Gradient Descent، ثم نكتشف قوة «التجميع» (Ensembling): التوازي (Bagging / Random Forest) مقابل التسلسل وتصحيح الأخطاء (Gradient Boosting: XGBoost / LightGBM / CatBoost)، ونختم اليوم بنظرية No Free Lunch!",
+      "estimatedMinutes": 28,
+      "concepts": [
+        {
+          "id": "d2-c8-k1",
+          "title": "أشجار القرار (Decision Trees) ومقاييس النقاء: Gini و Entropy",
+          "enTerm": "Decision Trees, Gini Impurity, Entropy & Information Gain",
+          "tag": "Slides 71–73 + Whiteboard P85–P86, P89",
+          "story": "تخيّل لعبة «خمّن الشخصية» بأسئلة نعم/لا (مثل النجاة في سفينة تايتانيك): ما أول سؤال ذكي تطرحه (Root Question)؟ السؤال الذي يفرز الناس بأكبر «نقاء» (Purity) ممكن! مثلاً: «هل الراكب في الدرجة الأولى؟» ← نعم (نجا!)، لا ← نسأل سؤالاً ثانياً «هل عمره > 18؟» حتى نصل لأوراق (Leaves) نقية تحتوي فئة واحدة فقط! لكن كيف يقيس الحاسوب «الفوضى/عدم النقاء» (Impurity) داخل كل عقدة؟ بمقياسين: **Gini Impurity** (الافتراضي: G = 1 - ∑pᵢ²؛ يساوي 0.5 عند الفوضى القصوى 50/50، ويساوي 0.0 عند النقاء التام 100/0)، أو **Entropy** (H = -∑pᵢ log₂ pᵢ). هدف الشجرة في كل خطوة: اختيار التقسيم الذي يحقق أكبر هبوط في الفوضى (**Information Gain**)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "G = 1 - \\sum_{i} p_i^2 \\quad (\\text{Gini — Default}) \\qquad | \\qquad H = -\\sum_{i} p_i \\log_2(p_i) \\quad (\\text{Entropy})",
+              "symbols": [
+                {
+                  "sym": "p_i",
+                  "name": "Class Proportion",
+                  "ar": "نسبة العينات المنتمية للفئة i داخل العقدة الحالية (مثلاً 3 أزرق من 6 ← p = 0.5)."
+                },
+                {
+                  "sym": "G = 0.5",
+                  "name": "Max Chaos (Binary 50/50)",
+                  "ar": "أعلى فوضى ممكنة في التصنيف الثنائي: 1 − (0.5² + 0.5²) = 1 − 0.5 = 0.5."
+                },
+                {
+                  "sym": "G = 0.0",
+                  "name": "Pure Node (One Class)",
+                  "ar": "نقاء تام (100% فئة واحدة): 1 − (1² + 0²) = 0.0 ← تتوقف الشجرة وتصدر القرار!"
+                },
+                {
+                  "sym": "\\text{Information Gain}",
+                  "name": "Drop in Impurity",
+                  "ar": "مقدار الانخفاض في الفوضى بعد التقسيم — الشجرة تختار دائماً السؤال الذي يعظم الـ Information Gain."
+                }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "giniSim",
+              "heading": "مختبر تفاعلي: حرّك نسبة الكرات وشاهد تغيّر Gini و Entropy لحظياً!"
+            }
+          ],
+          "microCheck": {
+            "question": "A binary Decision Tree node contains 4 Blue samples and 0 Red samples. What is its Gini Impurity G = 1 − Σpᵢ²?",
+            "options": [
+              "0.50 (Max chaos)",
+              "1.00",
+              "0.00 (Pure node)",
+              "0.25"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Gini = 0.0 means a 100% Pure node (one class only); Gini = 0.5 is maximum chaos (50/50 binary split).",
+            "arExplanation": "نسبة الأزرق p₁ = 1 ونسبة الأحمر p₂ = 0 ← Gini = 1 − (1² + 0²) = 0.0 (عقدة نقية تماماً!)."
+          }
+        },
+        {
+          "id": "d2-c8-k2",
+          "title": "لماذا لا تستخدم الأشجار Gradient Descent؟ البحث الجشع ومزايا/عيوب الشجرة الواحدة",
+          "enTerm": "Non-Differentiable Greedy Search & Single Tree Pros/Cons",
+          "tag": "Slides 74–77 + Notes P91–P93",
+          "story": "سؤال امتحان كلاسيكي جداً: «هل تستخدم أشجار القرار Gradient Descent لتعلم التقسيمات؟» الجواب القاطع: **لا!** لماذا؟ لأن قرارات الشجرة (اذهب يميناً أو يساراً) هي قفزات حادة منفصلة **غير قابلة للاشتقاق (Non-Differentiable)**، فلا يوجد منحدر ناعم نحسب له ∇J! بدلاً من ذلك تستخدم الشجرة **البحث الجشع (Greedy Search)**: في كل عقدة تجرب كل تقسيم ممكن لكل ميزة وتختار الأفضل *في تلك اللحظة* (أكبر Information Gain)، وتكرر ذلك حتى تصبح العقدة نقية أو نصل لشرط توقف مثل `max_depth`. والشجرة الواحدة سهلة التفسير ولا تحتاج Scaling أو Encoding، لكن عيبها القاتل: **تباين عالٍ (High Variance)** (تغيير بسيط في البيانات يغيّر الشجرة كلها!) و**Overfitting مضمون** إذا لم نضع شروط توقف!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Non-Tree Models (Linear / NN)",
+                "Decision Trees"
+              ],
+              "rows": [
+                [
+                  "Optimizer: Gradient Descent",
+                  "Algorithm: Greedy Search (always picks best option at current stage — Notes P92)"
+                ],
+                [
+                  "Smooth, differentiable loss surface",
+                  "Non-differentiable hard discrete splits (Left vs. Right)"
+                ],
+                [
+                  "Requires Feature Scaling",
+                  "NO Preprocessing Required (no feature scaling or encoding required!)"
+                ]
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Decision Tree Advantages",
+                "Decision Tree Disadvantages"
+              ],
+              "rows": [
+                [
+                  "Simple & Interpretable ('If X > 5, then Y')",
+                  "High Variance: tiny data change → completely different tree!"
+                ],
+                [
+                  "No Preprocessing Required (no scaling needed)",
+                  "Guaranteed Overfitting if you don't set Stop Conditions (e.g., max_depth)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why can't standard Decision Trees be trained with Gradient Descent, and what algorithm do they use instead?",
+            "options": [
+              "They are too fast for Gradient Descent; they use Normal Equation",
+              "Discrete hard splits (Left vs. Right) are non-differentiable; they use recursive Greedy Search maximizing Information Gain",
+              "They have no loss or impurity metric; they guess randomly",
+              "They only work on binary features; they use Softmax"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Decision Trees are non-differentiable → NO Gradient Descent → trained via recursive Greedy Search until Pure or Stop Condition (e.g., max_depth).",
+            "arExplanation": "التقسيمات المنفصلة يمين/يسار غير قابلة للاشتقاق، لذلك تستخدم الشجرة البحث الجشع (Greedy Search) لاختيار أفضل تقسيم في كل خطوة."
+          }
+        },
+        {
+          "id": "d2-c8-k3",
+          "title": "الغابات العشوائية (Random Forest) — التجميع المتوازي (Bagging)",
+          "enTerm": "Random Forest & Bagging (Parallel Variance Reduction)",
+          "tag": "Slides 78–80 + Notes P94–P96",
+          "story": "الشجرة الواحدة مثل طبيب واحد متسرّع (High Variance — قراره يتغير لو تغير تفصيل صغير!). كيف نعالجه؟ بدلاً من طبيب واحد، نحضر **100 طبيب مستقلين** (100 شجرة)، نعطي كل طبيب عينة عشوائية مختلفة قليلاً من البيانات (Random Subsets) ومجموعة عشوائية من الأسئلة، فيتدرّبون جميعاً **بالتوازي**، وفي النهاية نأخذ **تصويت الأغلبية (Majority Vote)** للتصنيف أو **المتوسط (Average)** للانحدار! هذا المبدأ يسمى **Bagging** («نماذج ضعيفة كثيرة غير مترابطة ← نموذج واحد قوي جداً!»). والنتيجة؟ صعب جداً أن يقع في Overfitting، ويعمل بقوة حتى بالإعدادات الافتراضية، ويخبرك بأهم الميزات (Feature Importance) — لكنه أبطأ في التوقع ويستهلك RAM لتخزين كل الأشجار!",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "1. Sample",
+                  "en": "Create random subsets (Sub 1, Sub 2, ..., Sub M) from dataset",
+                  "ar": "نسحب عينات فرعية عشوائية من البيانات لكل شجرة."
+                },
+                {
+                  "num": "2. Parallel",
+                  "en": "Train independent trees (Tree 1, Tree 2, ...) in parallel",
+                  "ar": "تتدرّب كل شجرة بشكل مستقل تماماً عن الأخريات (بالتوازي)."
+                },
+                {
+                  "num": "3. Aggregate",
+                  "en": "Majority Vote (Classification) or Average (Regression) → Final Pred",
+                  "ar": "دمج الآراء يقلل التباين (High Variance) بشكل هائل!"
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Random Forest Advantages",
+                "Random Forest Disadvantages"
+              ],
+              "rows": [
+                [
+                  "Robust: very hard to overfit (fixes High Variance of single tree)",
+                  "Slow Inference: must pass new data through EVERY tree"
+                ],
+                [
+                  "High Performance: excellent default baseline",
+                  "Memory Intensive: stores all trees in RAM"
+                ],
+                [
+                  "Low Hyperparameter Sensitivity: works great with defaults",
+                  "Less interpretable than a single visual tree (though gives Feature Importance!)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "What core weakness of a single Decision Tree does Random Forest (Bagging) directly solve, and how?",
+            "options": [
+              "High Bias, by training trees sequentially on residuals",
+              "High Variance (instability), by training many trees in parallel on random subsets and averaging / majority-voting their predictions",
+              "Slow inference, by deleting 99% of trees",
+              "Need for scaling, by applying StandardScaler inside each leaf"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Random Forest = Bagging: parallel trees on random subsets + majority vote/average → dramatically reduces High Variance.",
+            "arExplanation": "الغابة العشوائية تعالج مشكلة التباين العالي (High Variance) في الشجرة الواحدة بتدريب أشجار كثيرة بالتوازي على عينات عشوائية ودمج توقعاتها."
+          }
+        },
+        {
+          "id": "d2-c8-k4",
+          "title": "التعزيز التدرجي (Gradient Boosting) — التصحيح المتسلسل و XGBoost / LightGBM / CatBoost",
+          "enTerm": "Gradient Boosting: Sequential Error Correction & Function-Space GD",
+          "tag": "Slides 81–85 + Notes P97–P101",
+          "story": "الغابة العشوائية (Bagging) تجمع آراء أشجار لا تتكلم مع بعضها — فهي «لا تتعلّم من أخطائها»! هنا يأتي **Gradient Boosting**: بدلاً من التوازي، ندرّب الأشجار **بالتسلسل (Sequentially)** كفريق سباق تتابع: الشجرة 1 تتوقع السعر وتُخطئ بـ (+50 ألف)، فتأتي الشجرة 2 لا لتتوقع السعر من الصفر بل **لتتوقع خطأ الشجرة 1 (+50 ألف)** فتصححه! ثم الشجرة 3 تصحح ما تبقى من خطأ الشجرة 2، وهكذا! ولماذا سُمي **Gradient** Boosting؟ لأننا مع خطأ التربيع L = ½(y − ŷ)²، تكون المشتقة ∇L = −(y − ŷ)، إذاً البواقي (y − ŷ) التي تتعلمها كل شجرة هي حرفياً **سالب التدرّج (−∇L)** — أي أننا ننفذ Gradient Descent بإضافة أشجار جديدة للدالة: F_new = F_old + α·Tree(x)! وهو اليوم صاحب **أقوى دقة (SOTA) على البيانات الجدولية** عبر XGBoost و LightGBM و CatBoost!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "F_{\\text{new}}(x) = F_{\\text{old}}(x) + \\underbrace{\\alpha \\cdot \\text{Tree}(x)}_{\\text{Step down the hill}} \\qquad \\Big(\\text{For } L = \\tfrac{1}{2}(y-\\hat{y})^2,\\;\\; -\\nabla L = (y - \\hat{y})\\text{ = Residual!}\\Big)",
+              "symbols": [
+                {
+                  "sym": "F_{\\text{old}}(x)",
+                  "name": "Current Ensemble Function",
+                  "ar": "مجموع توقعات الأشجار السابقة حتى الآن."
+                },
+                {
+                  "sym": "\\alpha \\cdot \\text{Tree}(x)",
+                  "name": "Error-Correcting Step",
+                  "ar": "شجرة جديدة متدربة على الأخطاء المتبقية (الـ Residuals = سالب التدرّج)، مضروبة في معدل التعلم α."
+                },
+                {
+                  "sym": "\\text{XGBoost / LightGBM / CatBoost}",
+                  "name": "Top Implementations",
+                  "ar": "XGBoost (أفضل افتراضي)، LightGBM (خفيف وسريع)، CatBoost (يحتاج أقل ضبط Hyperparameters)."
+                }
+              ]
+            },
+            {
+              "type": "compareTable",
+              "headers": [
+                "Dimension",
+                "Bagging (Random Forest)",
+                "Boosting (Gradient Boosting / XGBoost)"
+              ],
+              "rows": [
+                [
+                  "How Trees Train",
+                  "In Parallel (independent subsets)",
+                  "Sequentially (each tree fixes errors of the previous one)"
+                ],
+                [
+                  "Primary Goal",
+                  "Reduce Variance (stabilize unstable trees)",
+                  "Reduce Bias & Error (iteratively refine mistakes)"
+                ],
+                [
+                  "Overfitting Risk",
+                  "Very hard to overfit (robust)",
+                  "Easy to overfit if too many trees or small data!"
+                ],
+                [
+                  "Tuning Difficulty",
+                  "Low hyperparameter sensitivity (great defaults)",
+                  "Sensitive: harder to tune (learning rate, depth, #trees)"
+                ],
+                [
+                  "Training Speed",
+                  "Fast to parallelize across CPU cores",
+                  "Serial: slower training (harder to parallelize)"
+                ],
+                [
+                  "Tabular Accuracy",
+                  "Very strong baseline",
+                  "SOTA Performance (best accuracy on tabular data + handles missing values natively!)"
+                ]
+              ]
+            }
+          ],
+          "microCheck": {
+            "question": "Why is Gradient Boosting called 'GRADIENT' Boosting when using Squared Error Loss L = ½(y − ŷ)²?",
+            "options": [
+              "Because each tree is trained using the Normal Equation",
+              "Because the residual (y − ŷ) that each new tree fits is mathematically the negative gradient (−∇L), performing Gradient Descent in function space",
+              "Because it trains all trees in parallel",
+              "Because it requires StandardScaler before training"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Gradient Boosting trains trees sequentially on residuals = negative gradients (−∇L): F_new = F_old + α·Tree(x). SOTA on tabular data (XGBoost, LightGBM, CatBoost).",
+            "arExplanation": "مشتقة ½(y−ŷ)² هي −(y−ŷ)، فالبواقي (y−ŷ) هي بالضبط سالب التدرج، ولذلك إضافة شجرة جديدة كل مرة هو انحدار تدريجي في فضاء الدوال!"
+          }
+        },
+        {
+          "id": "d2-c8-k5",
+          "title": "نظرية «لا يوجد غداء مجاني» (The No Free Lunch Theorem)",
+          "enTerm": "The No Free Lunch Theorem (Wolpert, 1996)",
+          "tag": "Slide 86 + Notes P102",
+          "story": "في نهاية يوم مليء بالخوارزميات، يسأل كل مبتدئ: «يا دكتور، أعطني خوارزمية واحدة خارقة هي الأفضل في كل شيء لأستخدمها دائماً!» فتأتي الإجابة الرياضية الحاسمة من نظرية **No Free Lunch (Wolpert, 1996)**: بالمتوسط على كل توزيعات البيانات الممكنة في الكون، **جميع الخوارزميات لها نفس معدل الخطأ تماماً**! بمعنى بسيط: **لا يوجد نموذج واحد هو الأفضل لكل مشكلة** — نموذج خارق في تمييز الصور قد يكون كارثياً في تصنيف البريد المزعج! والدرس العملي لك كمهندس ML: (1) افهم بياناتك وضع افتراضات منطقية عنها، (2) **جرّب عدة نماذج** من صندوق الأدوات وقارنها بالتحقق (Validation)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\mathbb{E}\\big[\\text{Error}(\\text{Model}_A)\\big] = \\mathbb{E}\\big[\\text{Error}(\\text{Model}_B)\\big]",
+              "symbols": [
+                {
+                  "sym": "\\text{Plain English}",
+                  "name": "No Master Algorithm",
+                  "ar": "لا توجد خوارزمية سحرية واحدة هي الأفضل لكل المشاكل!"
+                },
+                {
+                  "sym": "\\text{Implication 1}",
+                  "name": "Make Data Assumptions",
+                  "ar": "افحص بياناتك وضع افتراضات مناسبة (مثلاً: هل العلاقة خطية أم غير خطية؟ جدولية أم صور؟)."
+                },
+                {
+                  "sym": "\\text{Implication 2}",
+                  "name": "Experiment!",
+                  "ar": "جرّب عدة نماذج من صندوق الأدوات (Linear, SVM, RF, XGBoost) واختر الأفضل بناءً على Validation."
+                }
+              ]
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "تحدي صندوق الأدوات الكامل: أي خوارزمية تختار لكل سيناريو؟",
+              "config": {
+                "instruction": "طبّق كل ما تعلمته في اليوم الثاني لاختيار أنسب نموذج:",
+                "choices": [
+                  "Linear/Lasso",
+                  "k-NN",
+                  "SVM (RBF)",
+                  "Random Forest",
+                  "Gradient Boosting"
+                ],
+                "items": [
+                  {
+                    "text": "300 patients with 15,000 gene features (features ≫ samples)",
+                    "answer": "SVM (RBF)",
+                    "why": "صحيح! SVM يتفوق بقوة عندما تكون الميزات أكبر بكثير من العينات."
+                  },
+                  {
+                    "text": "Need maximum SOTA accuracy on a large tabular CSV with missing values",
+                    "answer": "Gradient Boosting",
+                    "why": "صحيح! XGBoost/LightGBM/CatBoost هي الأعلى دقة على الجداول وتتعامل مع القيم المفقودة تلقائياً."
+                  },
+                  {
+                    "text": "Need a very robust baseline that works great with default settings and resists overfitting",
+                    "answer": "Random Forest",
+                    "why": "صحيح! Random Forest صلب ضد Overfitting ولا يحتاج ضبطاً معقداً."
+                  },
+                  {
+                    "text": "Need exact interpretability + automatic feature selection on a linear trend",
+                    "answer": "Linear/Lasso",
+                    "why": "صحيح! النماذج الخطية قابلة للتفسير و Lasso يصفر الميزات غير المهمة."
+                  },
+                  {
+                    "text": "Tiny dataset, want O(1) instant training with simple local majority vote",
+                    "answer": "k-NN",
+                    "why": "صحيح! k-NN بسيط وتدريبه فوري على البيانات الصغيرة."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "What is the practical takeaway of the 'No Free Lunch' Theorem (Wolpert, 1996) for ML engineers?",
+            "options": [
+              "XGBoost is mathematically guaranteed to beat every other model on every dataset",
+              "No single algorithm works best for every problem, so we must make assumptions about our data and experiment with multiple models",
+              "All models get 0% error if trained long enough",
+              "Random guessing is always better than Machine Learning"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "No Free Lunch Theorem: No single model works best for every problem → make assumptions about data & experiment across the ML toolbox.",
+            "arExplanation": "لا توجد خوارزمية واحدة تكتسح كل المشاكل؛ لذلك يجب فهم طبيعة البيانات وتجربة عدة نماذج ومقارنتها."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: الخلط بين **Bagging** و **Boosting**! احفظها: **Bagging (Random Forest)** = تدريب **متوازي (Parallel)** لتقليل **Variance** وصعب يقع في Overfitting؛ **Boosting (Gradient Boosting)** = تدريب **متسلسل (Sequential)** يصحح أخطاء السابق، دقة SOTA لكن **سهل يقع في Overfitting** لو لم يُضبط!",
+        "فخ شائع: هل الأشجار و Gradient Boosting تحتاج Feature Scaling؟ **لا!** (عكس Linear Models و k-NN و SVM التي **تتطلب** Scaling!).",
+        "فخ شائع: في سؤال «أي تنفيذ من Gradient Boosting يحتاج أقل ضبط Hyperparameters؟» ← **CatBoost**؛ والأخف والأسرع ← **LightGBM**؛ وأفضل افتراضي ← **XGBoost**."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على مفاهيم الأشجار، التجميع، ونظرية No Free Lunch:",
+        "questions": [
+          {
+            "id": "d2-c8-rq1",
+            "conceptTitle": "أشجار القرار و Gini / Entropy",
+            "question": "كيف تختار شجرة القرار أفضل تقسيم في كل عقدة؟ اشرح Gini Impurity و Entropy و Information Gain.",
+            "requiredTerms": [
+              "Pure",
+              "Gini",
+              "Entropy",
+              "Information Gain"
+            ],
+            "referenceAnswer": "Decision trees ask Yes/No questions to reach pure leaf nodes. Impurity is measured by Gini (1 - sum p_i^2; 0.5 max chaos, 0.0 pure — default) or Entropy (-sum p_i log2 p_i). The tree picks the split maximizing the drop in impurity (Information Gain)."
+          },
+          {
+            "id": "d2-c8-rq2",
+            "conceptTitle": "لماذا لا يوجد Gradient Descent في الأشجار؟",
+            "question": "لماذا لا تتدرب أشجار القرار بـ Gradient Descent؟ وكيف تتدرب بدلاً من ذلك، وما عيبا الشجرة الواحدة؟",
+            "requiredTerms": [
+              "Non-Differentiable",
+              "Greedy Search",
+              "High Variance",
+              "Overfitting",
+              "Max Depth"
+            ],
+            "referenceAnswer": "Decision trees are non-differentiable because splits are hard discrete Left/Right choices. Instead they use recursive Greedy Search trying all splits until pure or a stop condition (like max_depth). Single trees suffer from High Variance and guaranteed overfitting without stop conditions."
+          },
+          {
+            "id": "d2-c8-rq3",
+            "conceptTitle": "Bagging (Random Forest) مقابل Boosting (Gradient Boosting)",
+            "question": "قارن بين Random Forest (Bagging) و Gradient Boosting من حيث طريقة التدريب، ولماذا سُمي Gradient Boosting بهذا الاسم، ومزايا/عيوب كل منهما؟",
+            "requiredTerms": [
+              "Bagging",
+              "Parallel",
+              "Sequentially",
+              "Residual",
+              "Negative Gradient",
+              "XGBoost"
+            ],
+            "referenceAnswer": "Random Forest (Bagging) trains independent trees in parallel on random subsets and averages/votes them to cut variance (robust, low tuning sensitivity, slow inference/RAM heavy). Gradient Boosting trains trees sequentially where each tree fits the residuals (which equal the negative gradient of squared error), achieving SOTA tabular accuracy (XGBoost, LightGBM, CatBoost) and handling missing values natively, but is serial, harder to tune, and prone to overfitting."
+          },
+          {
+            "id": "d2-c8-rq4",
+            "conceptTitle": "نظرية No Free Lunch",
+            "question": "ما نص نظرية No Free Lunch (Wolpert, 1996) وما نتيجتها العملية لمهندس ML؟",
+            "requiredTerms": [
+              "No Free Lunch",
+              "assumptions",
+              "experiment"
+            ],
+            "referenceAnswer": "Averaged over all possible data distributions, no single algorithm outperforms all others on every problem. Practically, we must make assumptions about our data and experiment with multiple models from our toolbox."
+          }
+        ],
+        "minWords": 20
+      },
+      "quiz": [
+        {
+          "id": "d2-c8-q1",
+          "question": "A binary Decision Tree node has 5 Red and 5 Blue samples. What are its Gini Impurity and state?",
+          "options": [
+            "Gini = 0.0 (Pure)",
+            "Gini = 0.5 (Max chaos / Impure)",
+            "Gini = 1.0 (Pure)",
+            "Gini = 0.25 (Balanced)"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "50/50 split gives Gini = 1 − (0.5² + 0.5²) = 0.5 (Max chaos).",
+          "arExplanation": "النسبة 0.5 لكل فئة ← Gini = 1 − (0.25 + 0.25) = 0.5، وهي أقصى درجة فوضى في التصنيف الثنائي."
+        },
+        {
+          "id": "d2-c8-q2",
+          "question": "Which group of models does NOT require Feature Scaling (Standardization) to function properly?",
+          "options": [
+            "Linear Regression, k-NN, and SVM",
+            "Decision Trees, Random Forest, and Gradient Boosting",
+            "Logistic Regression and RBF SVM",
+            "k-NN and Ridge Regression"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Tree-based models (DT, RF, GBM) do NOT need feature scaling; Linear, k-NN, and SVM DO require scaling!",
+          "arExplanation": "النماذج الشجرية تعتمد على عتبات قطع (X > 5) لا تتأثر بمقياس الأرقام، بينما الخطية و k-NN و SVM تتطلب Scaling."
+        },
+        {
+          "id": "d2-c8-q3",
+          "question": "Which statement accurately contrasts Bagging (Random Forest) vs. Boosting (Gradient Boosting)?",
+          "options": [
+            "Bagging trains trees sequentially; Boosting trains trees in parallel",
+            "Bagging trains independent trees in parallel (hard to overfit); Boosting trains sequentially to fix previous errors (SOTA tabular accuracy, easier to overfit)",
+            "Boosting is faster to parallelize than Bagging",
+            "Bagging requires much more careful learning-rate tuning than Boosting"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Bagging = parallel & robust; Boosting = sequential error-fixing, SOTA tabular accuracy, serial & sensitive to tuning/overfitting.",
+          "arExplanation": "Bagging متوازٍ ومقاوم للـ Overfitting، بينما Boosting متسلسل يصحح أخطاء الشجرة السابقة ويعطي أعلى دقة جدولية لكنه حساس للضبط."
+        },
+        {
+          "id": "d2-c8-q4",
+          "question": "Which Gradient Boosting implementation is highlighted in the slides as requiring minimal hyperparameter tuning?",
+          "options": [
+            "XGBoost",
+            "LightGBM",
+            "CatBoost",
+            "AdaTree"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "XGBoost = Best Default; LightGBM = Lightweight; CatBoost = Minimal hyperparameter tuning.",
+          "arExplanation": "بحسب سلايد 83: XGBoost أفضل افتراضي، LightGBM خفيف، و CatBoost يحتاج أقل ضبط للـ Hyperparameters."
+        },
+        {
+          "id": "d2-c8-q5",
+          "question": "According to the No Free Lunch Theorem, why must ML practitioners experiment with multiple models?",
+          "options": [
+            "Because Gradient Descent fails on small datasets",
+            "Because no single algorithm is mathematically guaranteed to perform best across all possible problems",
+            "Because Decision Trees cannot do regression",
+            "Because all models require the exact same hyperparameters"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "No Free Lunch Theorem: E[Error(Model_A)] = E[Error(Model_B)] over all distributions → experiment with multiple models!",
+          "arExplanation": "لأنه لا يوجد نموذج واحد يتفوق في كل المشاكل رياضياً، فلا بد من فهم البيانات وتجربة عدة نماذج."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d2-c8-1",
+          "front": "Gini Impurity vs. Entropy formulas and pure/chaos values?",
+          "back": "Gini (default): G = 1 − Σpᵢ² (0.0 pure, 0.5 max chaos). Entropy: H = −Σpᵢ log₂(pᵢ). Trees maximize Information Gain (drop in impurity).",
+          "arHint": "صفر = نقاء تام، 0.5 = أقصى فوضى"
+        },
+        {
+          "id": "fc-d2-c8-2",
+          "front": "Do Decision Trees use Gradient Descent? Why or why not?",
+          "back": "NO! Hard discrete splits (Left/Right) are non-differentiable. Trees use recursive Greedy Search until Pure or Stop Condition (e.g., max_depth).",
+          "arHint": "غير قابلة للاشتقاق ← بحث جشع"
+        },
+        {
+          "id": "fc-d2-c8-3",
+          "front": "How does Random Forest (Bagging) work and what problem does it fix?",
+          "back": "Trains many trees in parallel on random subsets and combines them via Majority Vote / Average. Fixes the High Variance of a single tree.",
+          "arHint": "توازي + تصويت لتقليل التباين"
+        },
+        {
+          "id": "fc-d2-c8-4",
+          "front": "How does Gradient Boosting work & why 'Gradient'?",
+          "back": "Trains trees sequentially where each tree fixes the residuals (y − ŷ) of previous ones. For squared error, residual = negative gradient (−∇L), so F_new = F_old + α·Tree(x).",
+          "arHint": "تسلسل تصحيح الأخطاء = سالب التدرج"
+        },
+        {
+          "id": "fc-d2-c8-5",
+          "front": "Compare XGBoost, LightGBM, and CatBoost.",
+          "back": "XGBoost: Best Default; LightGBM: Lightweight; CatBoost: Minimal hyperparameter tuning.",
+          "arHint": "ثلاثي Gradient Boosting الشهير"
+        },
+        {
+          "id": "fc-d2-c8-6",
+          "front": "Which ML models REQUIRE Feature Scaling vs. DO NOT require it?",
+          "back": "Require Scaling: Linear/Logistic Regression, k-NN, SVM. Do NOT require scaling: Decision Trees, Random Forest, Gradient Boosting.",
+          "arHint": "الأشجار لا تحتاج Scaling!"
+        },
+        {
+          "id": "fc-d2-c8-7",
+          "front": "What does the No Free Lunch Theorem (Wolpert, 1996) state?",
+          "back": "No single model works best for every problem (averaged over all distributions, all algorithms have the same error). We must make assumptions and experiment.",
+          "arHint": "لا يوجد نموذج سحري لكل المشاكل"
+        }
+      ]
+    }
+  ]
+}

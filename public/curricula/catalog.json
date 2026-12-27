@@ -7,6 +7,13 @@
     "default": true
   },
   {
+    "id": "kaust-2026-day2-theory",
+    "title": "KAUST Academy 2026 — Day 2: ML Algorithms (Theory)",
+    "subtitle": "8 مجموعات · 31 مفهوماً · 38 سؤالاً إنجليزياً · 37 بطاقة SM-2 · 8 محاكيات تفاعلية",
+    "path": "./curricula/kaust-2026-day2-theory.json",
+    "default": false
+  },
+  {
     "id": "mutqin-demo-guide",
     "title": "دليل سريع: كيف تستخدم مُتقِن (Demo)",
     "subtitle": "مجموعة تجريبية واحدة (دقيقتان)",
