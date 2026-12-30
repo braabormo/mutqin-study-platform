@@ -1,0 +1,2301 @@
+{
+  "schemaVersion": "1.0",
+  "id": "kaust-2026-day3-theory",
+  "title": "KAUST Academy 2026 — Day 3: Fundamentals of Deep Learning (Theory)",
+  "shortTitle": "KAUST Day 3: Deep Learning",
+  "examLanguage": "en",
+  "explanationLanguage": "ar",
+  "description": "تغطية شاملة للمبتدئين من الصفر لكامل منهج اليوم الثالث في أكاديمية كاوست (57 سلايد + 19 صفحة سبورة مكتوبة بيد الدكتور): مقدمة التعلّم العميق ونظرية التقريب الشامل، تشريح العصبون ودوال التفعيل (ReLU و Leaky ReLU و Sigmoid و Tanh ومشتقاتها)، تمثيل الطبقات بالمصفوفات وحساب المعاملات (بما فيها مثالا الدكتور 311 و 72)، تهيئة الأوزان و Forward Pass و Backpropagation بقاعدة السلسلة، التدريب بالدفعات و Steps/Epochs و Shuffling، المُحسّنات (SGD, Momentum, AdaGrad, RMSProp, Adam, AdamW)، ومعماريات MLP و CNN و RNN — عبر 7 مجموعات، 20 مفهوماً، 21 مثالاً رقمياً محلولاً خطوة بخطوة، 28 سؤالاً تطبيقياً (+ 20 فحص فهم فوري)، 26 بطاقة SM-2، و 5 محاكيات تفاعلية.",
+  "alertNote": "ثلاث قواعد ذهبية تتكرر بقوة في اختبارات اليوم الثالث: (1) بدون دالة تفعيل غير خطية، تكديس 100 طبقة خطية ينهار رياضياً إلى انحدار خطي واحد (Linear + Linear = Linear)! (2) عدد المعاملات في أي طبقة كثيفة $\\ell$ يساوي دائماً $n_\\ell \\times n_{\\ell-1} + n_\\ell$ (أوزان + انحياز لكل عصبون). (3) عند الشك في اختيار المُحسّن، القاعدة العملية الحديثة هي: ابدأ بـ AdamW!",
+  "clusters": [
+    {
+      "id": "d3-c1",
+      "number": 1,
+      "title": "مدخل إلى التعلّم العميق: لماذا الآن، وحدات البناء، ونظرية التقريب الشامل",
+      "enTitle": "Introduction to Deep Learning: Why Now, Building Blocks & Universal Approximation",
+      "bigPicture": "في اليوم الثاني درسنا خوارزميات التعلّم الآلي التقليدية مثل الانحدار الخطي و SVM والأشجار، وهي معادلات ثابتة صمّمها الخبراء لبيانات منظّمة. في اليوم الثالث ننتقل إلى التعلّم العميق (Deep Learning): شبكات عصبية مرنة تُبنى من مكعبات صغيرة جداً قابلة للتكديس، فتستطيع تعلّم أي دالة معقدة تقريباً وتزداد قوة كلما زادت البيانات والحوسبة.",
+      "estimatedMinutes": 20,
+      "concepts": [
+        {
+          "id": "d3-c1-k1",
+          "title": "ما هو التعلّم العميق؟ المحرّكات الثلاثة ومنحنى التوسّع",
+          "enTerm": "Deep Learning, Three Drivers & Scaling Curve",
+          "tag": "Slides 2–7",
+          "story": "تخيّل أنك تفتح محلاً صغيراً وتديره بدفتر ورقي (التعلّم الآلي التقليدي Traditional ML): عندما يأتيك 50 زبوناً يومياً يكون الدفتر سريعاً ورائعاً، لكن عندما يصبح لديك 100,000 زبون يومياً، الدفتر يصل إلى «سقف أداء» (Plateau) لا يستطيع تجاوزه مهما أضفت أوراقاً! أما نظام الحوسبة السحابي الضخم (التعلّم العميق Deep Learning) فقد يكون مبالغاً فيه لـ 50 زبوناً، لكن كلما تضاعفت البيانات يصبح أذكى وأدق بلا سقف قريب. كلمة «Neural» تعني أنه مستوحى من خلايا الدماغ، وكلمة «Deep» تعني عدد الطبقات المتراكمة فوق بعضها (العمق).",
+          "blocks": [
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "Deep Learning (DL)",
+                  "enSub": "ML powered by Artificial Neural Networks with many layers",
+                  "ar": "فرع من التعلّم الآلي يعتمد على الشبكات العصبية الاصطناعية ذات الطبقات المتعددة؛ «عميق» تشير إلى عدد الطبقات (Depth)."
+                },
+                {
+                  "en": "Three Drivers (Why Now?)",
+                  "enSub": "1. More Data  2. Faster Compute (GPUs/Cloud)  3. Better Algorithms",
+                  "ar": "الأسباب الثلاثة لانفجار التعلّم العميق حديثاً رغم أن أفكاره قديمة: (1) توفر بيانات ضخمة، (2) معالجات رسومية سريعة (GPUs) وسحابة، (3) خوارزميات وتقنيات تدريب أفضل."
+                },
+                {
+                  "en": "Scaling Behavior (Data vs. Performance)",
+                  "enSub": "Traditional ML plateaus; Deep Learning keeps improving with scale",
+                  "ar": "عند البيانات الصغيرة قد يتعادل أو يتفوق التعلّم التقليدي، لكن مع نمو حجم البيانات يثبت أداء التقليدي عند سقف معيّن بينما يستمر أداء التعلّم العميق بالصعود."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: مقارنة أداء ML التقليدي مقابل DL مع زيادة البيانات",
+              "given": "نريد تصنيف صور طبية، وقسنا دقة نموذجين (Random Forest تقليدي مقابل شبكة عميقة CNN) عند 3 أحجام بيانات: $1{,}000$ ثم $50{,}000$ ثم $5{,}000{,}000$ صورة.",
+              "steps": [
+                {
+                  "label": "عند $1{,}000$ صورة (بيانات صغيرة)",
+                  "detail": "النموذج التقليدي حقق دقة $82\\%$ بينما الشبكة العميقة حققت $74\\%$ فقط لأنها تحتاج بيانات كثيرة لضبط آلاف أوزانها دون حفظ عشوائي (Overfitting)."
+                },
+                {
+                  "label": "عند $50{,}000$ صورة (بيانات متوسطة)",
+                  "detail": "النموذج التقليدي ارتفع إلى $86\\%$ وبدأ يتباطأ، بينما الشبكة العميقة قفزت إلى $91\\%$ لأنها بدأت تتعلّم ميزات بصرية غنية تلقائياً."
+                },
+                {
+                  "label": "عند $5{,}000{,}000$ صورة (بيانات ضخمة)",
+                  "detail": "النموذج التقليدي استقر عند سقف $87\\%$ (Plateau)، بينما الشبكة العميقة واصلت التحسّن إلى $98.5\\%$ بمساعدة بطاقات GPU."
+                }
+              ],
+              "result": "الشبكات العميقة لا تتفوق دائماً على البيانات الصغيرة، بل ميزتها الحاسمة هي **قابلية التوسّع (Scaling)** عند توفر بيانات ضخمة وحوسبة قوية (GPUs)."
+            }
+          ],
+          "microCheck": {
+            "question": "Which combination of three factors primarily explains why Deep Learning succeeded dramatically in recent years?",
+            "options": [
+              "Smaller datasets, slower CPUs, and removing activation functions",
+              "More data, faster compute (GPUs/cloud), and better algorithms",
+              "Replacing all matrices with hand-crafted if-else rules",
+              "Using only linear layers without hidden units"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Deep Learning took off due to 3 drivers: More Data + Faster Compute (GPUs) + Better Algorithms.",
+            "arExplanation": "الأفكار الرياضية للشبكات العصبية قديمة، لكن ما فجّر نجاحها الآن هو توفر البيانات الضخمة، سرعة الـ GPUs، وتطوّر خوارزميات التدريب والمُحسّنات."
+          }
+        },
+        {
+          "id": "d3-c1-k2",
+          "title": "التعلّم التقليدي مقابل التعلّم العميق: المعادلة الثابتة ضد مكعبات LEGO",
+          "enTerm": "Fixed Equations vs. Simple Stackable Building Blocks",
+          "tag": "Slides 8–11 + Notes P10",
+          "story": "في التعلّم التقليدي، يشبه النموذج تمثالاً مصبوباً في قالب واحد جاهز (مثلاً معادلة خط مستقيم $y = w_1 x + w_0$): إذا كانت مشكلتك خطية بالفعل فهو سريع وسهل التفسير، لكن لو انحنى النمط فلن تستطيع ثني القالب! أما التعلّم العميق فيشبه **مكعبات LEGO**: كل مكعب واحد (عصبون Neuron) بسيط جداً ويتكون من جزأين فقط: عملية خطية ($wx + b$) ثم انحناء غير خطي (Activation Function). وبتركيب مئات هذه المكعبات معاً يمكنك بناء أي شكل معقد (صور، صوت، نصوص، جداول)!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Dimension",
+                "Traditional ML (Fixed Formula)",
+                "Deep Learning (Building Blocks)",
+                "الفارق الجوهري بالعربي"
+              ],
+              "rows": [
+                [
+                  "Structure",
+                  "Single hand-designed equation (e.g., $y = w_1 x + w_0$)",
+                  "Many simple stackable neurons ($\\text{Linear} + \\text{Non-linearity}$)",
+                  "التقليدي قالب ثابت، والعميق مكعبات صغيرة تُكدَّس بمرونة."
+                ],
+                [
+                  "Assumptions",
+                  "Strong assumptions about data shape",
+                  "Very flexible; learns patterns directly from raw data",
+                  "التقليدي يفترض شكل العلاقة مسبقاً؛ العميق يكتشفها تلقائياً."
+                ],
+                [
+                  "Speed & Interpretability",
+                  "Fast, interpretable, works well on small tabular data",
+                  "Needs more data/compute; harder to interpret (black box)",
+                  "التقليدي أسهل تفسيراً وأسرع للجداول الصغيرة؛ العميق أقوى للأنماط المعقدة."
+                ]
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: كيف يعجز الخط المستقيم أمام علاقة منحنية وتنجح مكعبات العصبونات؟",
+              "given": "لدينا 3 نقاط على منحنى حرف V: $(-2, 2)$ و $(0, 0)$ و $(+2, 2)$ (العلاقة الحقيقية هي $y = |x|$).",
+              "steps": [
+                {
+                  "label": "محاولة التعلّم التقليدي (خط مستقيم واحد $\\hat{y} = wx + b$)",
+                  "detail": "لأن النقاط متماثلة حول الصفر، أفضل خط مستقيم يضطر أن يكون أفقياً $\\hat{y} = 0\\cdot x + 1.33$. عند $x = 0$ يتوقع $1.33$ بدل $0$، وعند $x = \\pm 2$ يتوقع $1.33$ بدل $2$ (خطأ كبير جداً!)."
+                },
+                {
+                  "label": "محاولة التعلّم العميق (تركيب مكعبَين ReLU بسيطَين)",
+                  "detail": "المكعب الأول يتعلّم $h_1 = \\text{ReLU}(x) = \\max(0, x)$، والمكعب الثاني يتعلّم $h_2 = \\text{ReLU}(-x) = \\max(0, -x)$، ونجمعهم $\\hat{y} = h_1 + h_2$."
+                },
+                {
+                  "label": "فحص النقاط الثلاث بالتعويض المباشر",
+                  "detail": "عند $x = -2$: $h_1 = 0, h_2 = 2 \\Rightarrow \\hat{y} = 2$. عند $x = 0$: $h_1 = 0, h_2 = 0 \\Rightarrow \\hat{y} = 0$. عند $x = +2$: $h_1 = 2, h_2 = 0 \\Rightarrow \\hat{y} = 2$."
+                }
+              ],
+              "result": "بمجرد تجميع **عصبونين بسيطين فقط** (كل واحد فيه جزء خطي + ReLU)، وصل الخطأ إلى **صفر تماماً** ($\\text{MSE} = 0$) على دالة منحنية عجز عنها الانحدار الخطي!"
+            }
+          ],
+          "microCheck": {
+            "question": "According to the lecture notes, what are the two fundamental parts inside a single artificial neuron building block?",
+            "options": [
+              "Sorting and Hashing",
+              "A linear part (wx + b) followed by a non-linearity (activation function)",
+              "K-Fold splitting and Feature Scaling",
+              "Two consecutive linear equations with no activation"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Every neuron building block = Linear Combination (wx + b) + Non-linearity (Activation Function).",
+            "arExplanation": "كما كتب الدكتور على السلايد 10، أي عصبون ينقسم إلى خطوتين أساسيتين: حساب خطي ($wx+b$) ثم تمرير الناتج عبر دالة تفعيل غير خطية."
+          }
+        },
+        {
+          "id": "d3-c1-k3",
+          "title": "نظرية التقريب الشامل (Universal Approximation Theorem)",
+          "enTerm": "Universal Approximation Theorem",
+          "tag": "Slides 12–13",
+          "story": "قد تسأل: «هل حقاً تكفي هذه المكعبات البسيطة لتمثيل أي علاقة معقدة في الكون، مثل تشخيص الأمراض أو فهم اللغة؟» الإجابة الرياضية المثبتة هي **نعم!** تُثبت «نظرية التقريب الشامل» أن شبكة عصبية تحتوي على عدد كافٍ من العصبونات (مع دوال تفعيل غير خطية) تستطيع تقريب **أي دالة متصلة (Continuous Function)** بأي درجة دقة نريدها! تماماً كما تستطيع رسم أي صورة منحنية بدقة عالية باستخدام عدد كافٍ من البكسلات أو المستطيلات الصغيرة.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\forall f \\in C(K),\\; \\forall \\varepsilon > 0,\\; \\exists \\text{ Neural Network } \\hat{f} \\text{ such that } \\sup_{x \\in K} |f(x) - \\hat{f}(x)| < \\varepsilon",
+              "symbols": [
+                {
+                  "sym": "f(x)",
+                  "name": "Target Continuous Function",
+                  "ar": "أي دالة حقيقية متصلة نريد تقليدها مهما بلغ تعقيدها."
+                },
+                {
+                  "sym": "\\hat{f}(x)",
+                  "name": "Neural Network Approximation",
+                  "ar": "الدالة التي تبنيها الشبكة العصبية بتجميع العصبونات غير الخطية."
+                },
+                {
+                  "sym": "\\varepsilon",
+                  "name": "Arbitrary Precision",
+                  "ar": "هامش خطأ صغير بقدر ما نشاء — كلما أضفنا عصبونات نقترب أكثر فأكثر."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: كيف نصنع «نتوءاً» (Bump) في أي مكان على المنحنى بعصبونَين فقط؟",
+              "given": "نريد تقريب موجة قصيرة ترتفع إلى القيمة $1$ فقط بين $x = 1$ و $x = 3$ وتساوي $0$ خارج هذه الفترة.",
+              "steps": [
+                {
+                  "label": "العصبون الأول يرفع الخط عند $x = 1$",
+                  "detail": "نستخدم دالة عتبة (أو Sigmoid حادة): $h_1(x) = \\text{step}(x - 1)$، فتكون $0$ قبل $1$ وتصبح $1$ بعد $1$."
+                },
+                {
+                  "label": "العصبون الثاني يخفض الخط عند $x = 3$",
+                  "detail": "نستخدم $h_2(x) = \\text{step}(x - 3)$، فتكون $0$ قبل $3$ وتصبح $1$ بعد $3$."
+                },
+                {
+                  "label": "نطرح الثاني من الأول: $\\hat{f}(x) = h_1(x) - h_2(x)$",
+                  "detail": "عند $x = 0$: $0 - 0 = 0$. عند $x = 2$: $1 - 0 = 1$. عند $x = 5$: $1 - 1 = 0$!"
+                }
+              ],
+              "result": "بجمع عصبونين حصلنا على «برج/مستطيل» مستقل! وبصفّ عشرات هذه الأبراج جنباً إلى جنب بأطوال مختلفة، نستطيع تقريب **أي منحنى متصل في العالم** بدقة متناهية."
+            }
+          ],
+          "microCheck": {
+            "question": "What does the Universal Approximation Theorem guarantee about Neural Networks?",
+            "options": [
+              "Every neural network will always achieve 100% test accuracy with 10 training samples",
+              "A neural network with enough neurons (and non-linear activations) can approximate any continuous function to arbitrary accuracy",
+              "Gradient Descent always finds the global minimum in one iteration",
+              "Linear models without activation functions can approximate any curved function"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Universal Approximation Theorem: A NN with enough neurons (and non-linear activations) can approximate ANY continuous function to arbitrary accuracy.",
+            "arExplanation": "النظرية تضمن «القدرة التمثيلية» (Expressive Power) لتقريب أي دالة متصلة، لكنها لا تضمن أن التدريب سيكون سهلاً أو أن البيانات قليلة!"
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: التعلّم العميق ليس دائماً أفضل من التعلّم التقليدي! على البيانات الجدولية الصغيرة، قد يتفوق Random Forest أو Logistic Regression ويكون أسرع وأسهل تفسيراً.",
+        "فخ شائع: نظرية التقريب الشامل (Universal Approximation Theorem) تتطلب وجود **دوال تفعيل غير خطية** — بدونها تفقد الشبكة قدرتها على تقريب الدوال المنحنية.",
+        "تذكّر أن النظرية تقول إن الشبكة «يمكنها تمثيل» أي دالة، لكنها لا تضمن أن المُحسّن سيجد الأوزان المثالية بسهولة أو أن الشبكة لن تقع في Overfitting."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة الأولى:",
+        "questions": [
+          {
+            "id": "d3-c1-rq1",
+            "conceptTitle": "ما هو التعلّم العميق والمحرّكات الثلاثة",
+            "question": "ما المقصود بكلمتَي Neural و Deep؟ وما المحرّكات الثلاثة التي أدّت إلى نجاح التعلّم العميق حديثاً، وكيف يختلف سلوكه مع زيادة البيانات مقارنة بالتعلّم التقليدي؟",
+            "requiredTerms": ["Neural", "Deep", "More Data", "Faster Compute", "Better Algorithms", "Plateau"],
+            "referenceAnswer": "Neural means brain-inspired artificial neurons and Deep refers to having many layers. DL took off because of three drivers: more data, faster compute (GPUs/cloud), and better algorithms. While traditional ML plateaus as data grows, DL continues scaling and improving in performance."
+          },
+          {
+            "id": "d3-c1-rq2",
+            "conceptTitle": "مكعبات البناء مقابل المعادلات الثابتة",
+            "question": "كيف يختلف بناء النموذج في Deep Learning عن Traditional ML؟ وما الجزآن الأساسيان داخل كل عصبون واحد؟",
+            "requiredTerms": ["Building Blocks", "Linear", "Non-linearity", "Activation"],
+            "referenceAnswer": "Traditional ML relies on fixed expert-designed equations with strong assumptions, whereas Deep Learning stacks many simple flexible building blocks (neurons). Each neuron has two parts: a linear transformation (wx + b) followed by a non-linearity (activation function)."
+          },
+          {
+            "id": "d3-c1-rq3",
+            "conceptTitle": "نظرية التقريب الشامل",
+            "question": "ماذا تنص عليه نظرية التقريب الشامل (Universal Approximation Theorem)؟",
+            "requiredTerms": ["Universal Approximation Theorem", "continuous function", "arbitrary accuracy"],
+            "referenceAnswer": "The Universal Approximation Theorem states that a neural network with enough neurons and non-linear activations can approximate any continuous function to arbitrary accuracy."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Deep", "More Data", "Faster Compute", "Better Algorithms", "Linear", "Non-linearity", "Universal Approximation Theorem"],
+        "referenceAnswer": "Deep Learning uses multi-layer Artificial Neural Networks powered by more data, faster compute (GPUs), and better algorithms, continuing to improve where traditional ML plateaus. Each neuron combines a linear transformation (wx + b) with a non-linear activation, and by the Universal Approximation Theorem enough neurons can approximate any continuous function to arbitrary accuracy."
+      },
+      "quiz": [
+        {
+          "id": "d3-c1-q1",
+          "question": "In the term 'Deep Learning', what specifically does the word 'Deep' refer to?",
+          "options": [
+            "The mathematical difficulty of the loss function",
+            "The number of layers stacked in the neural network",
+            "The number of rows in the training CSV file",
+            "The length of the variable names in PyTorch"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "'Deep' = many stacked layers in an Artificial Neural Network.",
+          "arExplanation": "العمق (Depth) يُقصد به عدد الطبقات المتتالية في الشبكة العصبية (وليس حجم البيانات أو صعوبة المسألة)."
+        },
+        {
+          "id": "d3-c1-q2",
+          "question": "How does performance typically scale as dataset size grows very large when comparing Traditional ML and Deep Learning?",
+          "options": [
+            "Deep Learning plateaus quickly while Traditional ML keeps improving indefinitely",
+            "Both stop improving after 1,000 samples",
+            "Traditional ML hits a performance plateau while Deep Learning continues to improve",
+            "Traditional ML always requires GPUs while Deep Learning does not"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Traditional ML plateaus with huge data; Deep Learning scales and keeps improving.",
+          "arExplanation": "النماذج التقليدية تصل لسقف أداء (Plateau) مع تضخم البيانات، بينما التعلّم العميق يستفيد من ملايين العينات ويستمر أداؤه بالارتفاع."
+        },
+        {
+          "id": "d3-c1-q3",
+          "question": "Why are Traditional ML models like Linear Regression still preferred over Deep Learning in some real-world scenarios?",
+          "options": [
+            "They are faster, more interpretable, and work well when their assumptions hold and data is limited",
+            "They can approximate any discontinuous image without features",
+            "They do not require any target labels in supervised learning",
+            "They always have lower error than neural networks on 10 million images"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Traditional ML is fast and interpretable when assumptions hold and data is modest.",
+          "arExplanation": "التعلّم التقليدي سريع وقابل للتفسير وممتاز على البيانات الصغيرة والجدولية عندما تتحقق افتراضاته."
+        },
+        {
+          "id": "d3-c1-q4",
+          "question": "Which statement best captures the Universal Approximation Theorem?",
+          "options": [
+            "A single linear equation can fit any curved dataset",
+            "A neural network with enough neurons can approximate any continuous function to arbitrary accuracy",
+            "You always need at least 100 layers to fit a quadratic curve",
+            "Neural networks never overfit if given enough neurons"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Universal Approximation Theorem: Enough neurons + non-linearity can approximate any continuous function.",
+          "arExplanation": "النظرية تؤكد أن شبكة عصبية بعدد كافٍ من العصبونات (ومع تفعيل غير خطي) تقرّب أي دالة متصلة بأي دقة مطلوبة."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c1-1",
+          "front": "What are the 3 main drivers behind the modern rise of Deep Learning ('Why Now?')?",
+          "back": "1. More Data\n2. Faster Compute (GPUs & Cloud)\n3. Better Algorithms",
+          "arHint": "بيانات ضخمة + حوسبة سريعة (GPUs) + خوارزميات أفضل."
+        },
+        {
+          "id": "fc-d3-c1-2",
+          "front": "How do Traditional ML and Deep Learning differ as dataset size scales up?",
+          "back": "Traditional ML hits a performance plateau, whereas Deep Learning continues improving with more data and compute.",
+          "arHint": "التقليدي يصل لسقف ثابت، بينما التعلّم العميق يستمر بالتحسّن."
+        },
+        {
+          "id": "fc-d3-c1-3",
+          "front": "What are the two core components inside every single artificial neuron?",
+          "back": "1. Linear combination ($z = w^T x + b$)\n2. Non-linear activation function ($a = \\sigma(z)$)",
+          "arHint": "تركيبة خطية متبوعة بدالة تفعيل غير خطية."
+        },
+        {
+          "id": "fc-d3-c1-4",
+          "front": "State the Universal Approximation Theorem.",
+          "back": "A neural network with enough neurons (and non-linear activations) can approximate any continuous function to arbitrary accuracy.",
+          "arHint": "شبكة بعدد كافٍ من العصبونات تقرّب أي دالة متصلة بأي دقة مطلوبة."
+        }
+      ]
+    },
+    {
+      "id": "d3-c2",
+      "number": 2,
+      "title": "تشريح العصبون ودوال التفعيل: ReLU و Leaky ReLU و Sigmoid و Tanh",
+      "enTitle": "Anatomy of a Neuron & Activation Functions",
+      "bigPicture": "الآن نفتح «مكعب LEGO» الواحد (العصبون) تحت المجهر! سنفهم معادلته الدقيقة، ثم نثبت بالأرقام لماذا تنهار الشبكة كلها بدون دالة تفعيل غير خطية، ونقارن بين الدوال الأربع المطلوبة في الاختبار مع مشتقاتها ومشاكلها الحاسمة (Vanishing Gradient و Dying ReLU).",
+      "estimatedMinutes": 26,
+      "concepts": [
+        {
+          "id": "d3-c2-k1",
+          "title": "معادلة العصبون الواحد: التركيبة الخطية ثم التفعيل",
+          "enTerm": "Single Neuron: Linear Combination + Activation",
+          "tag": "Slides 14–19",
+          "story": "تخيّل عصبوناً يعمل كخبير عقارات يقيّم منزلاً من 3 صفات: المساحة $x_1$، عدد الغرف $x_2$، وقربه من الخدمات $x_3$. يقوم الخبير بخطوتين بسيطتين: أولاً يعطي كل صفة «أهمية/وزناً» ($w_1, w_2, w_3$) ويضرب ويجمع مع رقم أساسي ثابت ($b$ = Bias) ليحصل على درجة خام $z$. ثانياً يُمرّر الدرجة $z$ عبر بوابة قرار (دالة التفعيل $\\sigma$) لتحويلها إلى إشارة ناضجة $a$ تُرسل للطبقة التالية. والشبكة الكاملة تتكون من 3 أقسام: طبقة الإدخال (Input Layer)، الطبقات المخفية (Hidden Layers) التي تستخرج الأنماط، وطبقة الإخراج (Output Layer) التي تصدر التوقع $\\hat{y}$.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "z = w^T x + b = \\sum_{j=1}^{d} w_j x_j + b \\qquad \\longrightarrow \\qquad a = \\sigma(z)",
+              "symbols": [
+                {
+                  "sym": "x",
+                  "name": "Input Vector",
+                  "ar": "متجه الميزات (مثلاً مساحة المنزل، عدد الغرف، الرمز البريدي)."
+                },
+                {
+                  "sym": "w",
+                  "name": "Weights",
+                  "ar": "الأوزان التي يتعلّمها النموذج وتحدد مدى أهمية كل مدخل."
+                },
+                {
+                  "sym": "b",
+                  "name": "Bias",
+                  "ar": "الانحياز — رقم ثابت يزيح نقطة التفعيل يميناً أو يساراً حتى لو كانت المدخلات صفراً."
+                },
+                {
+                  "sym": "z",
+                  "name": "Pre-activation (Linear)",
+                  "ar": "ناتج الضرب والجمع الخطي قبل تطبيق دالة التفعيل."
+                },
+                {
+                  "sym": "a = \\sigma(z)",
+                  "name": "Activation (Neuron Output)",
+                  "ar": "المخرج النهائي للعصبون بعد إضافة الانحناء غير الخطي."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: حساب مخرجات عصبون واحد لمنزل من 3 ميزات",
+              "given": "مدخلات المنزل $x = [2, 3, 1]$، وأوزان العصبون $w = [0.5, -1.0, 2.0]$، والانحياز $b = 1.0$.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: حساب التركيبة الخطية $z = w^T x + b$",
+                  "detail": "$$z = (0.5)(2) + (-1.0)(3) + (2.0)(1) + 1.0 = 1.0 - 3.0 + 2.0 + 1.0 = 1.0$$"
+                },
+                {
+                  "label": "الخطوة 2: تطبيق دالة التفعيل (حالة أ: ReLU)",
+                  "detail": "بما أن $z = 1.0 > 0$ فإن $a = \\text{ReLU}(1.0) = \\max(0, 1.0) = 1.0$."
+                },
+                {
+                  "label": "الخطوة 3: تطبيق دالة التفعيل (حالة ب: Sigmoid)",
+                  "detail": "$$a = \\sigma(1.0) = \\frac{1}{1 + e^{-1}} \\approx \\frac{1}{1 + 0.368} \\approx 0.731$$"
+                }
+              ],
+              "result": "نفس العصبون أنتج $z = 1.0$، لكن بوابة التفعيل حددت شكل المخرج: $1.0$ مع ReLU، أو احتمال $0.731$ مع Sigmoid."
+            }
+          ],
+          "microCheck": {
+            "question": "A neuron receives inputs $x = [2, -1]$ with weights $w = [3, 4]$ and bias $b = -1$. What is its pre-activation $z$ and its ReLU output $a$?",
+            "options": [
+              "$z = 1, a = 1$",
+              "$z = 9, a = 9$",
+              "$z = -1, a = 0$",
+              "$z = 2, a = 0$"
+            ],
+            "correctIndex": 0,
+            "enTakeaway": "$z = w_1 x_1 + w_2 x_2 + b = (3)(2) + (4)(-1) + (-1) = 6 - 4 - 1 = 1$, and $\\text{ReLU}(1) = 1$.",
+            "arExplanation": "نضرب ونجمع: $3 \\times 2 + 4 \\times (-1) - 1 = 6 - 4 - 1 = 1$. ولأن $1 > 0$ فإن $\\text{ReLU}(1) = 1$."
+          }
+        },
+        {
+          "id": "d3-c2-k2",
+          "title": "لماذا دوال التفعيل إجبارية؟ (Linear + Linear = Linear)",
+          "enTerm": "Why Activation Functions? Adding 'The Bend'",
+          "tag": "Slides 20–21",
+          "story": "سؤال اختباري محبوب جداً: «لماذا لا نحذف دوال التفعيل ونكدّس 50 طبقة خطية فوق بعضها لتصبح الشبكة أسرع؟» الجواب الرياضي الصادم: لأن **خطي داخل خطي يعطي خطياً دائماً!** تماماً مثلما أن مضاعفة سرعة السيارة 3 مرات ثم مضاعفتها 2 مرات تعادل ببساطة مضاعفتها 6 مرات بخطوة واحدة! لو حذفت دوال التفعيل من شبكة عميقة فيها 100 طبقة، فإن الشبكة كلها تنهار رياضياً إلى معادلة انحدار خطي واحدة ($y = W_{\\text{eff}} x + b_{\\text{eff}}$) ولا تستطيع رسم أي منحنًى أبداً! دالة التفعيل هي التي تضيف **«الانحناءة» (The Bend)**.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "h_1 = W_1 x + b_1, \\quad \\hat{y} = W_2 h_1 + b_2 = \\underbrace{(W_2 W_1)}_{W_{\\text{eff}}} x + \\underbrace{(W_2 b_1 + b_2)}_{b_{\\text{eff}}}",
+              "symbols": [
+                {
+                  "sym": "W_{\\text{eff}}",
+                  "name": "Collapsed Single Weight",
+                  "ar": "حاصل ضرب مصفوفتي الأوزان يتحول لمصفوفة خطية واحدة!"
+                },
+                {
+                  "sym": "b_{\\text{eff}}",
+                  "name": "Collapsed Single Bias",
+                  "ar": "مجموع الانحيازات يندمج في انحياز واحد؛ كأنك لم تبنِ أي طبقة مخفية أصلاً!"
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "إثبات رقمي: كيف تنهار طبقتان خطيتان إلى طبقة واحدة؟",
+              "given": "لنفترض طبقة مخفية بدون تفعيل $h_1 = 2x + 1$، وطبقة إخراج بدون تفعيل $\\hat{y} = 3h_1 + 4$.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: نعوّض $h_1$ داخل معادلة الطبقة الثانية",
+                  "detail": "$$\\hat{y} = 3(2x + 1) + 4 = 6x + 3 + 4 = 6x + 7$$"
+                },
+                {
+                  "label": "الخطوة 2: اختبر عند $x = 5$",
+                  "detail": "عبر الطبقتين: $h_1 = 2(5)+1 = 11$ ثم $\\hat{y} = 3(11)+4 = 37$. وبالمعادلة الواحدة: $6(5)+7 = 37$ بالضبط!"
+                },
+                {
+                  "label": "الخطوة 3: ماذا يتغيّر لو أضفنا ReLU بينهما؟",
+                  "detail": "تصبح $\\hat{y} = 3\\,\\text{ReLU}(2x + 1) + 4$. عند $x = -2$: $2(-2)+1 = -3 \\Rightarrow \\text{ReLU}(-3) = 0 \\Rightarrow \\hat{y} = 4$. وعند $x = 5$: $\\hat{y} = 37$. الآن صار للخط «كسرة/انحناءة» (Bend) عند $x = -0.5$ لا يمكن لأي خط مستقيم تمثيلها!"
+                }
+              ],
+              "result": "بدون دالة التفعيل، 2 أو 100 طبقة = انحدار خطي واحد ($6x + 7$). إضافة ReLU هي التي خلقت «الانحناءة» غير الخطية!"
+            }
+          ],
+          "microCheck": {
+            "question": "If you build a 10-layer neural network where every hidden layer has NO activation function (linear only), what function can the network represent?",
+            "options": [
+              "Any polynomial up to degree 10",
+              "Any continuous non-linear curve",
+              "Only a single linear transformation equivalent to a 1-layer linear model",
+              "Only binary probabilities between 0 and 1"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Linear + Linear = Linear: Without non-linear activations, a 10-layer network collapses into 1 linear regression.",
+            "arExplanation": "تركيب الدوال الخطية يعطي دالة خطية دائماً؛ لذا بدون دوال تفعيل غير خطية تصبح الطبقات المخفية بلا أي فائدة تمثيلية."
+          }
+        },
+        {
+          "id": "d3-c2-k3",
+          "title": "دوال التفعيل الأربع ومشتقاتها: Sigmoid و Tanh و ReLU و Leaky ReLU",
+          "enTerm": "Sigmoid, Tanh, ReLU & Leaky ReLU (Derivatives & Pitfalls)",
+          "tag": "Slide 22 + Notes P23–24",
+          "story": "كتب الدكتور في صفحات السبورة (ص23–24) بالتفصيل الدوال الأربع مع مشتقاتها ومشاكلها، لأن هذا من أهم مواضيع الاختبار! تخيّل أن المشتقة $f'(z)$ هي «إشارة القيادة» التي ترشد الأوزان أثناء التدريب (Backpropagation): لو أصبحت المشتقة صفراً أو قريبة جداً من الصفر، فإن التعلّم يتجمّد! في **Sigmoid** و **Tanh**، عندما يكبر $|z|$ يتسطّح المنحنى وتختفي المشتقة (**Vanishing Gradient**). فجاء **ReLU** ليحل ذلك للجهة الموجبة (مشتقته $1$ دائماً وسريع جداً)، لكن له عيب واحد في الجهة السالبة: إذا دخل عصبون في السالب ($z < 0$) تصبح مشتقته $0$ تماماً فيموت للأبد (**Dying ReLU**)! فجاء **Leaky ReLU** بميل صغير جداً ($\\alpha = 0.01$) في السالب حتى لا تصبح المشتقة صفراً أبداً!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Activation",
+                "Formula $f(z)$",
+                "Output Range",
+                "Derivative $f'(z)$",
+                "الميزة والمشكلة الأهم بالعربي"
+              ],
+              "rows": [
+                [
+                  "Sigmoid",
+                  "$\\sigma(z) = \\frac{1}{1+e^{-z}}$",
+                  "$(0, 1)$",
+                  "$\\sigma(z)(1 - \\sigma(z))$",
+                  "تُخرج احتمالاً (لمخرج التصنيف الثنائي)، لكنها تعاني من **Vanishing Gradient** عند القيم المتطرفة."
+                ],
+                [
+                  "Tanh",
+                  "$\\frac{e^z - e^{-z}}{e^z + e^{-z}}$",
+                  "$(-1, 1)$",
+                  "$1 - \\tanh^2(z)$",
+                  "متمركزة حول الصفر (Zero-centered)، لكنها تعاني من نفس مشكلة **Vanishing Gradient** في الأطراف."
+                ],
+                [
+                  "ReLU",
+                  "$\\max(0, z)$",
+                  "$[0, \\infty)$",
+                  "$1$ if $z > 0$, $0$ if $z < 0$",
+                  "الأكثر شعبية في الطبقات المخفية وسريعة التقارب، لكنها تعاني من **Dying ReLU** (تجمّد العصبونات السالبة)."
+                ],
+                [
+                  "Leaky ReLU",
+                  "$\\max(\\alpha z, z)$ (e.g. $\\alpha = 0.01$)",
+                  "$(-\\infty, \\infty)$",
+                  "$1$ if $z > 0$, $\\alpha$ if $z < 0$",
+                  "تحل مشكلة **Dying ReLU** بإعطاء ميل صغير $\\alpha$ للقيم السالبة فلا تموت المشتقة أبداً!"
+                ]
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي شامل: مقارنة الدوال الأربع ومشتقاتها عند $z = -4$ و $z = 0$ و $z = +4$",
+              "given": "نختبر نفس الإشارة $z$ على الدوال الأربع (مع $\\alpha = 0.01$ لـ Leaky ReLU) لنرى بأعيننا كيف يحدث Vanishing Gradient و Dying ReLU!",
+              "steps": [
+                {
+                  "label": "أولاً: عند $z = -4$ (قيمة سالبة متطرفة)",
+                  "detail": "• **Sigmoid:** $\\sigma(-4) \\approx 0.018$، والمشتقة $\\sigma'(-4) = 0.018 \\times 0.982 \\approx 0.0177$ (قريبة جداً من 0 ← Vanishing!).\n• **Tanh:** $\\tanh(-4) \\approx -0.9993$، والمشتقة $1 - (-0.9993)^2 \\approx 0.0013$ (مختفية تقريباً ← Vanishing!).\n• **ReLU:** $f(-4) = 0$، والمشتقة $f'(-4) = 0$ تماماً (العصبون مات ← Dying ReLU!).\n• **Leaky ReLU:** $f(-4) = 0.01(-4) = -0.04$، والمشتقة $f'(-4) = 0.01 \\neq 0$ (العصبون ما زال حياً!)."
+                },
+                {
+                  "label": "ثانياً: عند $z = 0$ (المنتصف)",
+                  "detail": "• **Sigmoid:** $\\sigma(0) = 0.5$، وأقصى مشتقة لها على الإطلاق هي $\\sigma'(0) = 0.5(1-0.5) = 0.25$!\n• **Tanh:** $\\tanh(0) = 0$، وأقصى مشتقة لها $1 - 0^2 = 1.0$.\n• **ReLU / Leaky ReLU:** $f(0) = 0$."
+                },
+                {
+                  "label": "ثالثاً: عند $z = +4$ (قيمة موجبة كبيرة)",
+                  "detail": "• **Sigmoid:** $\\sigma(4) \\approx 0.982$، والمشتقة $\\approx 0.0177$ (تتلاشى!).\n• **Tanh:** $\\tanh(4) \\approx 0.9993$، والمشتقة $\\approx 0.0013$ (تتلاشى!).\n• **ReLU و Leaky ReLU:** $f(4) = 4$، والمشتقة $f'(4) = 1.0$ كاملة بلا أي تلاشي!"
+                }
+              ],
+              "result": "لاحظ الرقم الخطير: أقصى مشتقة لـ Sigmoid هي $0.25$ فقط! لو ضربت $0.25$ في نفسه عبر 10 طبقات تحصل على $0.25^{10} \\approx 0.000001$ (تلاشي كامل!). بينما ReLU تحافظ على مشتقة $= 1$ في الموجب، و Leaky ReLU تمنع الموت في السالب."
+            },
+            {
+              "type": "widget",
+              "widgetType": "activationSim",
+              "heading": "مختبر دوال التفعيل ومشتقاتها: شاهد Vanishing Gradient و Dying ReLU مباشرة"
+            }
+          ],
+          "microCheck": {
+            "question": "A neuron uses ReLU and consistently receives $z < 0$, causing its gradient to stay 0 forever. What is this issue called and which activation function directly fixes it?",
+            "options": [
+              "Exploding Gradient; fixed by Sigmoid",
+              "Dying ReLU; fixed by Leaky ReLU (which gives a small slope α for z < 0)",
+              "Symmetry Problem; fixed by Zero Initialization",
+              "Underfitting; fixed by removing all activations"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Dying ReLU occurs when neurons get stuck at z < 0 (gradient = 0). Leaky ReLU fixes it with a small negative slope α.",
+            "arExplanation": "عندما يبقى $z < 0$ تكون مشتقة ReLU صفراً دائماً فيتوقف العصبون عن التعلّم (Dying ReLU)، وتعالجها Leaky ReLU بإعطاء ميل $\\alpha$ صغير في السالب."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: الخلط بين **Vanishing Gradient** (مشكلة Sigmoid و Tanh عند القيم المتطرفة $|z|$ الكبيرة) وبين **Dying ReLU** (مشكلة ReLU عندما تبقى $z < 0$ فتكون المشتقة 0 بالضبط).",
+        "فخ شائع: مدى Sigmoid هو $(0, 1)$ (موجب دائماً، مناسب لاحتمال التصنيف الثنائي)، بينما مدى Tanh هو $(-1, 1)$ (متمركز حول الصفر Zero-centered).",
+        "فخ شائع: مشتقة Sigmoid هي $\\sigma(z)(1 - \\sigma(z))$ — احفظها جيداً لأننا سنستخدمها مباشرة في حساب Backpropagation!"
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة الثانية:",
+        "questions": [
+          {
+            "id": "d3-c2-rq1",
+            "conceptTitle": "معادلة العصبون الواحد",
+            "question": "اكتب معادلتي العصبون الواحد (الخطية ثم التفعيل) واشرح دور الأوزان $w$ والانحياز $b$.",
+            "requiredTerms": ["Linear Combination", "Bias", "Activation", "Hidden Layers"],
+            "referenceAnswer": "A single neuron first computes the linear combination z = w^T x + b (weights scale each input feature and bias shifts the threshold), then applies a non-linear activation a = sigma(z). Networks connect Input, Hidden, and Output layers."
+          },
+          {
+            "id": "d3-c2-rq2",
+            "conceptTitle": "لماذا دوال التفعيل إجبارية؟",
+            "question": "ماذا يحدث رياضياً لو بنينا شبكة من 20 طبقة مخفية بدون أي دالة تفعيل غير خطية؟",
+            "requiredTerms": ["Linear", "Non-linearity", "collapses", "bend"],
+            "referenceAnswer": "Because Linear + Linear = Linear, stacking 20 linear layers collapses mathematically into a single linear regression (W_eff x + b_eff). Activation functions introduce non-linearity ('the bend') needed to model complex patterns."
+          },
+          {
+            "id": "d3-c2-rq3",
+            "conceptTitle": "مقارنة Sigmoid و Tanh و ReLU و Leaky ReLU",
+            "question": "قارن بين Sigmoid و Tanh و ReLU و Leaky ReLU من حيث المعادلة، المدى، المشكلة الرئيسية، وكيف تحل Leaky ReLU مشكلة ReLU.",
+            "requiredTerms": ["Sigmoid", "Tanh", "ReLU", "Leaky ReLU", "Vanishing Gradient", "Dying ReLU"],
+            "referenceAnswer": "Sigmoid outputs (0,1) with derivative s(1-s) and Tanh outputs (-1,1), both suffer from Vanishing Gradient at extreme values. ReLU = max(0,z) converges fast in hidden layers but suffers from Dying ReLU when z<0 (gradient 0). Leaky ReLU = max(alpha*z, z) fixes Dying ReLU by keeping a small non-zero slope alpha for negative z."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Linear", "Non-linearity", "Sigmoid", "Tanh", "ReLU", "Leaky ReLU", "Vanishing Gradient", "Dying ReLU"],
+        "referenceAnswer": "A neuron computes z = w^T x + b followed by a = sigma(z). Without non-linear activations, stacked layers collapse into a single linear model. Sigmoid (0,1) and Tanh (-1,1) suffer from Vanishing Gradient at extremes; ReLU max(0,z) is fast but suffers from Dying ReLU for z<0, which Leaky ReLU max(alpha*z, z) solves with a small negative slope."
+      },
+      "quiz": [
+        {
+          "id": "d3-c2-q1",
+          "question": "What is the derivative $\\sigma'(z)$ of the Sigmoid function $\\sigma(z) = \\frac{1}{1+e^{-z}}$, and what is its maximum possible value?",
+          "options": [
+            "$\\sigma'(z) = \\sigma(z)(1 - \\sigma(z))$, maximum value is $0.25$ at $z = 0$",
+            "$\\sigma'(z) = 1 - \\sigma(z)$, maximum value is $1.0$ at $z = 0$",
+            "$\\sigma'(z) = 1$ for all $z > 0$",
+            "$\\sigma'(z) = \\sigma(z)^2$, maximum value is $1.0$ at $z \\to \\infty$"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Sigmoid derivative is σ(z)(1 - σ(z)), peaking at 0.25 (at z = 0) and vanishing near 0 at extremes.",
+          "arExplanation": "مشتقة Sigmoid هي $\\sigma(z)(1-\\sigma(z))$، وعند $z=0$ تكون $\\sigma(0)=0.5$ فتعطي $0.5 \\times 0.5 = 0.25$ وهي أعلى قيمة لها."
+        },
+        {
+          "id": "d3-c2-q2",
+          "question": "What is the main advantage of Tanh over Sigmoid, and what major weakness do they share?",
+          "options": [
+            "Tanh is zero-centered with range (-1, 1); both suffer from Vanishing Gradient at extreme values",
+            "Tanh outputs probabilities in (0, 1); both suffer from Dying ReLU",
+            "Tanh has constant gradient 1 everywhere; both are non-differentiable at 0",
+            "Tanh is purely linear; both ignore bias terms"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "Tanh is zero-centered (-1, 1), unlike Sigmoid (0, 1), but BOTH suffer from Vanishing Gradient at extreme z.",
+          "arExplanation": "تتفوق Tanh بكون مخرجاتها متمركزة حول الصفر بين $-1$ و $1$، لكن كلتيهما يتسطّح منحناهما عند القيم المتطرفة فتتلاشى المشتقة (Vanishing Gradient)."
+        },
+        {
+          "id": "d3-c2-q3",
+          "question": "For Leaky ReLU defined as $f(z) = \\max(0.01z, z)$, what are $f(-10)$ and $f'(-10)$?",
+          "options": [
+            "$f(-10) = 0$ and $f'(-10) = 0$",
+            "$f(-10) = -0.1$ and $f'(-10) = 0.01$",
+            "$f(-10) = -10$ and $f'(-10) = 1$",
+            "$f(-10) = 0.1$ and $f'(-10) = -0.01$"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "For z < 0, Leaky ReLU gives f(z) = αz and derivative f'(z) = α (non-zero, preventing dead neurons).",
+          "arExplanation": "لأن $z = -10 < 0$ نضرب في $\\alpha = 0.01$: فتصبح القيمة $0.01 \\times (-10) = -0.1$ والمشتقة ثابتة $= 0.01$."
+        },
+        {
+          "id": "d3-c2-q4",
+          "question": "Why is ReLU generally preferred over Sigmoid in the hidden layers of deep neural networks?",
+          "options": [
+            "ReLU outputs valid probabilities that sum to 1",
+            "ReLU avoids vanishing gradients for positive inputs (derivative = 1) and converges much faster",
+            "ReLU has zero parameters to train in the network",
+            "ReLU guarantees the network will never suffer from Dying ReLU"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "ReLU is the hidden-layer default because its positive derivative is 1 (no saturation) and it converges quickly.",
+          "arExplanation": "في المنطقة الموجبة مشتقة ReLU تساوي $1$ دائماً فلا تتلاشى الإشارة عبر الطبقات العميقة، وحسابها سريع جداً."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c2-1",
+          "front": "Why are non-linear activation functions strictly required in hidden layers?",
+          "back": "Because Linear + Linear = Linear. Without non-linear activations, any deep network collapses into a single linear regression.",
+          "arHint": "بدون تفعيل غير خطي تنهار كل الطبقات إلى معادلة خطية واحدة."
+        },
+        {
+          "id": "fc-d3-c2-2",
+          "front": "Sigmoid: formula, output range, derivative, and main limitation?",
+          "back": "Formula: 1 / (1 + e^-z) | Range: (0, 1)\nDerivative: σ(z)(1 - σ(z))\nLimitation: Vanishing Gradient at extreme values.",
+          "arHint": "تُخرج احتمالاً بين 0 و 1، مشكلتها تلاشي التدرج في الأطراف."
+        },
+        {
+          "id": "fc-d3-c2-3",
+          "front": "Tanh: output range, advantage over Sigmoid, and shared limitation?",
+          "back": "Range: (-1, 1) — zero-centered.\nShared limitation: Vanishing Gradient at extreme values.",
+          "arHint": "مداها (-1, 1) متمركزة حول الصفر، لكنها تعاني أيضاً من تلاشي التدرج."
+        },
+        {
+          "id": "fc-d3-c2-4",
+          "front": "ReLU vs. Leaky ReLU: formula, derivative for z < 0, and problem solved?",
+          "back": "ReLU: max(0, z), derivative = 0 for z < 0 (Dying ReLU).\nLeaky ReLU: max(αz, z), derivative = α for z < 0 (solves Dying ReLU).",
+          "arHint": "Leaky ReLU تعطي ميلاً صغيراً α للقيم السالبة فتمنع موت العصبون."
+        }
+      ]
+    },
+    {
+      "id": "d3-c3",
+      "number": 3,
+      "title": "من العصبون إلى الطبقات، أشكال المصفوفات، وحساب المعاملات",
+      "enTitle": "Layers, Matrix Shapes, Parameter Counting & Output Design",
+      "bigPicture": "هنا أحد أكثر الأسئلة المضمونة في اختبارات كاوست! خصّص الدكتور عدة صفحات سبورة (ص29–31 و ص73–74) لحساب أبعاد المصفوفات $W, b$ وإجمالي عدد المعاملات في أي شبكة عصبية، وكذلك كيفية اختيار شكل طبقة الإخراج ودالة الخسارة لكل مهمة، ولماذا «العمق» أفضل عملياً من «العرض».",
+      "estimatedMinutes": 26,
+      "concepts": [
+        {
+          "id": "d3-c3-k1",
+          "title": "تمثيل الطبقة بالمصفوفات وحساب عدد المعاملات (مثالا الدكتور: 311 و 72)",
+          "enTerm": "Vectorization (Z = Wx + b) & Parameter Counting",
+          "tag": "Slide 28 + Notes P29–31, P73–74",
+          "story": "بدلاً من حساب كل عصبون في الطبقة بحلقة `for` بطيئة، نرصّ أوزان جميع عصبونات الطبقة $\\ell$ كصفوف داخل مصفوفة واحدة $W^{(\\ell)}$ (كل صف يخص عصبوناً واحداً!) ونضع انحيازاتها في عمود واحد $b^{(\\ell)}$، فتنفّذ البطاقة الرسومية (GPU) الطبقة كلها بعملية ضرب مصفوفات واحدة: $Z^{(\\ell)} = W^{(\\ell)} a^{(\\ell-1)} + b^{(\\ell)}$. ولحساب عدد المعاملات القابلة للتعلّم (Trainable Parameters) في أي طبقة كثيفة، القاعدة في غاية البساطة: **كل عصبون في الطبقة الحالية متصل بكل عصبون في الطبقة السابقة (وزن لكل وصلة) + انحياز واحد خاص به!**",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "W^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times n_{\\ell-1}}, \\quad b^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times 1} \\implies \\text{Params}(\\ell) = n_\\ell \\times n_{\\ell-1} + n_\\ell",
+              "symbols": [
+                {
+                  "sym": "n_{\\ell-1}",
+                  "name": "Previous Layer Size (Inputs)",
+                  "ar": "عدد العصبونات/المدخلات القادمة من الطبقة السابقة (عدد أعمدة $W$)."
+                },
+                {
+                  "sym": "n_\\ell",
+                  "name": "Current Layer Size (Neurons)",
+                  "ar": "عدد العصبونات في الطبقة الحالية (عدد صفوف $W$ وعدد عناصر $b$)."
+                },
+                {
+                  "sym": "n_\\ell \\times n_{\\ell-1}",
+                  "name": "Weights Count",
+                  "ar": "عدد الوصلات (الأوزان) بين الطبقتين."
+                },
+                {
+                  "sym": "+ n_\\ell",
+                  "name": "Biases Count",
+                  "ar": "إضافة انحياز (Bias) واحد لكل عصبون في الطبقة الحالية — لا تنسَها أبداً في الاختبار!"
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال السبورة 1 (صفحات 29–31): شبكة 8 ← 20 ← 5 ← 3 ← 2 = 311 معاملاً",
+              "given": "طبقة إدخال بها $8$ ميزات، تليها 3 طبقات مخفية فيها $20$ ثم $5$ ثم $3$ عصبونات، ثم طبقة إخراج فيها $2$ عصبون.",
+              "steps": [
+                {
+                  "label": "الطبقة 1 ($8 \\to 20$)",
+                  "detail": "$W^{(1)}$ بأبعاد $(20 \\times 8)$ و $b^{(1)}$ بأبعاد $(20 \\times 1)$: $$20 \\times 8 + 20 = 160 + 20 = 180$$"
+                },
+                {
+                  "label": "الطبقة 2 ($20 \\to 5$)",
+                  "detail": "$W^{(2)}$ بأبعاد $(5 \\times 20)$ و $b^{(2)}$ بأبعاد $(5 \\times 1)$: $$5 \\times 20 + 5 = 100 + 5 = 105$$"
+                },
+                {
+                  "label": "الطبقة 3 ($5 \\to 3$)",
+                  "detail": "$W^{(3)}$ بأبعاد $(3 \\times 5)$ و $b^{(3)}$ بأبعاد $(3 \\times 1)$: $$3 \\times 5 + 3 = 15 + 3 = 18$$"
+                },
+                {
+                  "label": "طبقة الإخراج 4 ($3 \\to 2$)",
+                  "detail": "$W^{(4)}$ بأبعاد $(2 \\times 3)$ و $b^{(4)}$ بأبعاد $(2 \\times 1)$: $$2 \\times 3 + 2 = 6 + 2 = 8$$"
+                }
+              ],
+              "result": "المجموع الكلي = $180 + 105 + 18 + 8 = 311$ معاملاً قابلاً للتعلّم! (ملاحظة: طبقة الإدخال Input Layer لا تُحسب كطبقة لها أوزان أو انحياز)."
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال السبورة 2 (صفحات 73–74): شبكة 8 ← 4 ← 3 ← 4 ← 1 = 72 معاملاً",
+              "given": "طبقة إدخال $8$، طبقات مخفية $[4, 3, 4]$، وطبقة إخراج $1$ (كما رسمها الدكتور في نهاية المحاضرة).",
+              "steps": [
+                {
+                  "label": "حساب كل طبقة بالقاعدة $n_\\ell \\times n_{\\ell-1} + n_\\ell$",
+                  "detail": "• الطبقة 1 ($8 \\to 4$): $4 \\times 8 + 4 = 36$\n• الطبقة 2 ($4 \\to 3$): $3 \\times 4 + 3 = 15$\n• الطبقة 3 ($3 \\to 4$): $4 \\times 3 + 4 = 16$\n• الإخراج 4 ($4 \\to 1$): $1 \\times 4 + 1 = 5$"
+                },
+                {
+                  "label": "جمع معاملات الطبقات الأربع",
+                  "detail": "$$36 + 15 + 16 + 5 = 72$$"
+                }
+              ],
+              "result": "الإجمالي = $72$ معاملاً بالضبط ($60$ وزناً + $12$ انحيازاً). جرّب التبديل بين المثالين في المحاكي أدناه!"
+            },
+            {
+              "type": "widget",
+              "widgetType": "paramCounterSim",
+              "heading": "حاسبة معاملات الشبكة العصبية وأبعاد المصفوفات (مثالا الدكتور التفاعليان)"
+            }
+          ],
+          "microCheck": {
+            "question": "A fully connected layer receives 10 inputs from the previous layer and has 6 neurons. What are the shapes of $W$ and $b$, and how many total trainable parameters does this layer have?",
+            "options": [
+              "$W: (10, 6)$, $b: (10, 1)$, total = 70",
+              "$W: (6, 10)$, $b: (6, 1)$, total = 66",
+              "$W: (6, 10)$, $b: (6, 1)$, total = 60",
+              "$W: (10, 10)$, $b: (6, 1)$, total = 106"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Layer with n_out=6 and n_in=10 has W shape (6, 10), b shape (6, 1), and 6×10 + 6 = 66 parameters.",
+            "arExplanation": "أبعاد $W$ هي (عصبونات الحالية × المدخلات) = $(6, 10)$ أي $60$ وزناً، زائد $6$ انحيازات في $b$، فالمجموع $= 66$."
+          }
+        },
+        {
+          "id": "d3-c3-k2",
+          "title": "تصميم شكل الشبكة وطبقة الإخراج ودالة الخسارة لكل مهمة",
+          "enTerm": "Network Shapes & Typical Losses by Task",
+          "tag": "Slides 25–27",
+          "story": "عندما تبدأ ببناء شبكة عصبية، هناك جزآن **مفروضان عليك** من طبيعة المسألة وجزء واحد **تختاره أنت**: (1) عدد عصبونات طبقة الإدخال يساوي دائماً عدد الميزات $k$ في بياناتك. (2) عدد عصبونات طبقة الإخراج وتفعيلها ودالة الخسارة تفرضها عليك المهمة (انحدار أم تصنيف ثنائي أم متعدد الفئات؟). (3) أما عدد الطبقات المخفية وعصبوناتها فهي **معاملات فائقة (Hyperparameters)** تختارها أنت بالتجربة والـ Validation!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Task Type",
+                "Output Layer Shape & Activation",
+                "Typical Loss Function",
+                "مثال عملي بالعربي"
+              ],
+              "rows": [
+                [
+                  "Single-output Regression",
+                  "1 neuron, Linear ($\\hat{y} \\in \\mathbb{R}$)",
+                  "MSE",
+                  "توقع رقم واحد مستمر مثل سعر منزل أو درجة حرارة."
+                ],
+                [
+                  "Multi-output Regression",
+                  "$m$ neurons, Linear ($\\hat{y} \\in \\mathbb{R}^m$)",
+                  "MSE across all $m$ outputs",
+                  "توقع عدة أرقام معاً مثل إحداثيات $[x, y]$ أو $[\\text{Price}, \\text{Rent}]$."
+                ],
+                [
+                  "Binary Classification",
+                  "1 neuron, Sigmoid ($\\hat{p} \\in (0, 1)$)",
+                  "Binary Cross-Entropy (BCE)",
+                  "تصنيف بين فئتين فقط مثل بريد مزعج / عادي أو مريض / سليم."
+                ],
+                [
+                  "Multiclass Classification ($C$ classes)",
+                  "$C$ neurons, Softmax ($\\sum \\hat{p}_c = 1$)",
+                  "Cross-Entropy",
+                  "تصنيف بين $C$ فئات حصرية مثل أرقام $0$–$9$ ($C = 10$ عصبونات)."
+                ]
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: تصميم مدخلات ومخرجات وخسارة 3 مسائل حقيقية",
+              "given": "جدول طبي يحتوي $12$ ميزة لكل مريض، ونريد استخدامه في 3 مهام مختلفة.",
+              "steps": [
+                {
+                  "label": "المهمة 1: توقع ضغط الدم الانقباضي والانبساطي معاً (رقمان)",
+                  "detail": "الإدخال = $12$، الإخراج = $2$ عصبون بدون تفعيل (Linear)، ودالة الخسارة = **MSE** على المخرجين."
+                },
+                {
+                  "label": "المهمة 2: هل المريض مصاب بالسكري أم لا؟ (نعم/لا)",
+                  "detail": "الإدخال = $12$، الإخراج = $1$ عصبون مع **Sigmoid** ليُخرج احتمالاً مثل $0.83$، والخسارة = **Binary Cross-Entropy**."
+                },
+                {
+                  "label": "المهمة 3: تصنيف مرحلة المرض إلى 4 درجات (0، 1، 2، 3)",
+                  "detail": "الإدخال = $12$، الإخراج = $4$ عصبونات مع **Softmax** (تُخرج مثلاً $[0.05, 0.15, 0.70, 0.10]$ مجموعها $1.0$)، والخسارة = **Cross-Entropy**."
+                }
+              ],
+              "result": "لاحظ القاعدة السريعة: الإدخال دائماً = عدد الميزات ($12$)، أما الإخراج والتفعيل والخسارة فتتغير حسب نوع الهدف المطلوب."
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "تدريب سريع: اختر طبقة الإخراج ودالة الخسارة المناسبة لكل مهمة",
+              "config": {
+                "instruction": "لكل سيناريو أدناه، حدّد تصميم طبقة الإخراج والخسارة الصحيحة:",
+                "choices": [
+                  "1 Linear + MSE",
+                  "m Linear + MSE",
+                  "1 Sigmoid + BCE",
+                  "C Softmax + Cross-Entropy"
+                ],
+                "items": [
+                  {
+                    "text": "Predict whether a bank transaction is Fraud (1) or Legitimate (0).",
+                    "answer": "1 Sigmoid + BCE",
+                    "why": "تصنيف ثنائي (فئتان فقط) ← عصبون واحد مع Sigmoid وخسارة Binary Cross-Entropy."
+                  },
+                  {
+                    "text": "Classify an image into 5 flower species (Rose, Tulip, Daisy, Lily, Orchid).",
+                    "answer": "C Softmax + Cross-Entropy",
+                    "why": "تصنيف متعدد الفئات ($C=5$) ← 5 عصبونات مع Softmax (مجموعها 1) وخسارة Cross-Entropy."
+                  },
+                  {
+                    "text": "Predict a house's selling price in SAR.",
+                    "answer": "1 Linear + MSE",
+                    "why": "انحدار بمخرج رقمي واحد مستمر ← عصبون خطي واحد وخسارة MSE."
+                  },
+                  {
+                    "text": "Predict bounding box coordinates [x_center, y_center, width, height] (4 numbers).",
+                    "answer": "m Linear + MSE",
+                    "why": "انحدار متعدد المخرجات ($m=4$ أرقام متصلة) ← 4 عصبونات خطية وخسارة MSE."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "You are building a neural network to classify handwritten digits (0 through 9) from 784 pixel features. What should the Input Layer size, Output Layer size/activation, and Loss Function be?",
+            "options": [
+              "Input: 10, Output: 784 Linear, Loss: MSE",
+              "Input: 784, Output: 1 Sigmoid, Loss: Binary Cross-Entropy",
+              "Input: 784, Output: 10 Softmax, Loss: Cross-Entropy",
+              "Input: 784, Output: 10 ReLU, Loss: MSE"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Multiclass (10 digits) with 784 features → Input 784, Output 10 with Softmax, Loss = Cross-Entropy.",
+            "arExplanation": "لدينا $784$ ميزة للإدخال و $10$ فئات للإخراج، لذا نضع $10$ عصبونات مع Softmax ودالة خسارة Cross-Entropy."
+          }
+        },
+        {
+          "id": "d3-c3-k3",
+          "title": "العمق مقابل العرض، الميزات الهرمية، والسلسلة العودية الأمامية",
+          "enTerm": "Depth vs. Width, Hierarchical Features & Recursive Forward Chain",
+          "tag": "Slides 32–33 + Notes P17, P34",
+          "story": "تقول نظرية التقريب الشامل إن طبقة مخفية واحدة «عريضة جداً» تكفي نظرياً لأي دالة، فلماذا يبني العلماء شبكات **عميقة** (عدة طبقات متوسطة) بدلاً من طبقة واحدة عملاقة؟ كتب الدكتور الإجابة بوضوح (ص17 و 32): الشبكة العميقة **أكثر كفاءة بكثير** وتبني فهماً **هرمياً (Hierarchical Features)** طبقة بعد طبقة! في تمييز الوجوه مثلاً: الطبقة 1 ترى البكسلات فتستخرج «حوافاً (Edges)»، الطبقة 2 تجمع الحواف لصنع «أشكالاً (Shapes: عين، أنف)»، والطبقة 3 تجمع الأشكال لتتعرف على «الوجه (Face)»! ورياضياً، كل طبقة تأخذ مخرج الطبقة التي قبلها في سلسلة عودية بسيطة.",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Layer 0",
+                  "en": "h⁽⁰⁾ = x (Raw Pixels)",
+                  "ar": "المدخل الخام كما هو (قيم البكسلات أو الميزات)."
+                },
+                {
+                  "num": "Layer 1",
+                  "en": "h⁽¹⁾ = σ(W₁ h⁽⁰⁾ + b₁) → Edges",
+                  "ar": "الطبقة المخفية الأولى تستخرج أنماطاً بسيطة مثل الحواف والخطوط."
+                },
+                {
+                  "num": "Layer 2",
+                  "en": "h⁽²⁾ = σ(W₂ h⁽¹⁾ + b₂) → Shapes",
+                  "ar": "الطبقة الثانية تركّب الحواف لتكوّن أجزاء وأشكالاً (عين، أذن، عجلة)."
+                },
+                {
+                  "num": "Output",
+                  "en": "ŷ = Softmax(W₃ h⁽²⁾ + b₃) → Face / Class",
+                  "ar": "طبقة الإخراج تدمج الأشكال لتصدر القرار النهائي (وجه، سيارة، فئة)."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: تتبّع السلسلة العودية لشبكة صغيرة (2 ← 2 ← 1) خطوة بخطوة",
+              "given": "مدخل $h^{(0)} = x = \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}$، الطبقة 1 (ReLU): $W_1 = \\begin{bmatrix} 1 & -1 \\\\ 0 & 2 \\end{bmatrix}, b_1 = \\begin{bmatrix} 0 \\\\ -1 \\end{bmatrix}$، والإخراج (Linear): $W_2 = \\begin{bmatrix} 3 & 1 \\end{bmatrix}, b_2 = [2]$.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: حساب الطبقة المخفية $z^{(1)} = W_1 h^{(0)} + b_1$",
+                  "detail": "$$z^{(1)} = \\begin{bmatrix} 1(1) + (-1)(2) \\\\ 0(1) + 2(2) \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ -1 \\end{bmatrix} = \\begin{bmatrix} -1 \\\\ 3 \\end{bmatrix}$$"
+                },
+                {
+                  "label": "الخطوة 2: تطبيق ReLU للحصول على $h^{(1)}$",
+                  "detail": "$$h^{(1)} = \\text{ReLU}\\begin{bmatrix} -1 \\\\ 3 \\end{bmatrix} = \\begin{bmatrix} 0 \\\\ 3 \\end{bmatrix}$$"
+                },
+                {
+                  "label": "الخطوة 3: تمرير $h^{(1)}$ إلى طبقة الإخراج لحساب $\\hat{y}$",
+                  "detail": "$$\\hat{y} = W_2 h^{(1)} + b_2 = (3)(0) + (1)(3) + 2 = 5$$"
+                }
+              ],
+              "result": "هكذا تتدفق الأرقام فعلياً داخل أي شبكة عصبية عميقة: ناتج كل طبقة $h^{(\\ell-1)}$ يصبح هو المدخل المباشر للطبقة التالية $h^{(\\ell)}$ حتى نصل إلى $\\hat{y} = 5$!"
+            }
+          ],
+          "microCheck": {
+            "question": "Why are deeper networks preferred in practice over a single huge shallow hidden layer, even though 1 layer can theoretically approximate any function?",
+            "options": [
+              "Deeper networks never require activation functions",
+              "Deeper networks are more parameter-efficient and learn hierarchical features (e.g., Pixel → Edge → Shape → Face)",
+              "Shallow networks cannot run on CPUs",
+              "Deeper networks always have fewer than 10 parameters"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Going deep is more efficient in practice because layers build hierarchical representations (Pixel → Edge → Shape → Face).",
+            "arExplanation": "الشبكات العميقة تبني ميزات هرمية متدرجة (بكسلات ← حواف ← أشكال ← وجوه) بكفاءة أعلى بكثير وعدد عصبونات منطقي مقارنة بطبقة واحدة عملاقة."
+          }
+        }
+      ],
+      "examTraps": [
+        "أشهر فخ في حساب المعاملات: نسيان إضافة الانحياز ($+ n_\\ell$)! دائماً تذكّر: `أوزان + انحيازات = n_curr × n_prev + n_curr`.",
+        "فخ ثاني: طبقة الإدخال (Input Layer) ليس لها أوزان ولا انحياز — تبدأ الحساب دائماً من الوصلات بين Input و Hidden 1.",
+        "فخ ثالث: في مصفوفة الأوزان $W^{(\\ell)}$، الصفوف هي عصبونات الطبقة **الحالية** $n_\\ell$ والأعمدة هي عصبونات الطبقة **السابقة** $n_{\\ell-1}$، أي $(n_\\ell, n_{\\ell-1})$ وليس العكس!"
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة الثالثة:",
+        "questions": [
+          {
+            "id": "d3-c3-rq1",
+            "conceptTitle": "أبعاد المصفوفات وحساب المعاملات",
+            "question": "ما أبعاد $W^{(\\ell)}$ و $b^{(\\ell)}$ لطبقة فيها $n_\\ell$ عصبوناً وتستقبل $n_{\\ell-1}$ مدخلاً؟ وكيف نحسب إجمالي المعاملات لشبكة $8 \\to 4 \\to 1$؟",
+            "requiredTerms": ["Matrix", "Weights", "Bias", "Params"],
+            "referenceAnswer": "W has shape (n_l, n_{l-1}) and b has shape (n_l, 1), giving n_l * n_{l-1} + n_l parameters. For 8 -> 4 -> 1: Layer 1 has 4*8 + 4 = 36, Layer 2 has 1*4 + 1 = 5, total = 41 parameters."
+          },
+          {
+            "id": "d3-c3-rq2",
+            "conceptTitle": "تصميم الإخراج والخسارة لكل مهمة",
+            "question": "ما عدد عصبونات الإخراج، دالة التفعيل، ودالة الخسارة لكل من: Single Regression و Binary Classification و Multiclass Classification ($C$ classes)؟",
+            "requiredTerms": ["MSE", "Sigmoid", "Binary Cross-Entropy", "Softmax", "Cross-Entropy"],
+            "referenceAnswer": "Single Regression: 1 Linear neuron + MSE. Binary Classification: 1 Sigmoid neuron + Binary Cross-Entropy. Multiclass (C classes): C Softmax neurons + Cross-Entropy."
+          },
+          {
+            "id": "d3-c3-rq3",
+            "conceptTitle": "العمق والميزات الهرمية",
+            "question": "لماذا نفضّل العمق (Depth) عملياً على العرض المفرط (Width)؟ وما معنى الميزات الهرمية؟",
+            "requiredTerms": ["Depth", "Hierarchical Features", "Edge", "Shape", "Face"],
+            "referenceAnswer": "Although 1 huge layer can theoretically fit any function, deeper networks are far more efficient in practice because each layer builds hierarchical features from the previous one (Pixels -> Edges -> Shapes -> Face)."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Weights", "Bias", "Sigmoid", "Softmax", "MSE", "Cross-Entropy", "Hierarchical Features"],
+        "referenceAnswer": "For layer l, W has shape (n_l, n_{l-1}) and b has shape (n_l, 1) with n_l*n_{l-1}+n_l parameters. Output design depends on the task: Linear+MSE for regression, 1 Sigmoid+BCE for binary, C Softmax+Cross-Entropy for multiclass. Deeper networks are more efficient because they learn hierarchical features (Pixels -> Edges -> Shapes -> Face)."
+      },
+      "quiz": [
+        {
+          "id": "d3-c3-q1",
+          "question": "Calculate the total number of trainable parameters in a fully connected network with architecture: Input = 8, Hidden = [20, 5, 3], Output = 2.",
+          "options": [
+            "281",
+            "301",
+            "311",
+            "319"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "(20×8+20) + (5×20+5) + (3×5+3) + (2×3+2) = 180 + 105 + 18 + 8 = 311.",
+          "arExplanation": "هذا مثال الدكتور حرفياً من السبورة ص29–31: $180 + 105 + 18 + 8 = 311$ معاملاً (لا تنسَ جمع $20+5+3+2 = 30$ انحيازاً!)."
+        },
+        {
+          "id": "d3-c3-q2",
+          "question": "Calculate the total number of trainable parameters in a network with architecture: Input = 8, Hidden = [4, 3, 4], Output = 1.",
+          "options": [
+            "57",
+            "72",
+            "80",
+            "64"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "(4×8+4) + (3×4+3) + (4×3+4) + (1×4+1) = 36 + 15 + 16 + 5 = 72.",
+          "arExplanation": "مثال السبورة الثاني (ص73–74): الأوزان = $32 + 12 + 12 + 4 = 60$ وزناً، زائد الانحيازات = $4 + 3 + 4 + 1 = 12$ انحيازاً، فالمجموع = $60 + 12 = 72$ معاملاً!"
+        },
+        {
+          "id": "d3-c3-q3",
+          "question": "In the vectorized layer equation $Z = Wx + b$, what does each ROW of the matrix $W$ represent?",
+          "options": [
+            "One training sample in the dataset",
+            "The weight vector of one neuron in the current layer",
+            "The bias values of all hidden layers",
+            "The loss values across epochs"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Each row of W stores the weights of one neuron in the current layer.",
+          "arExplanation": "كل صف في $W$ يمثل متجه أوزان عصبون واحد في الطبقة الحالية، وعند ضربه في العمود $x$ نحصل على $z$ لكل عصبون دفعة واحدة."
+        },
+        {
+          "id": "d3-c3-q4",
+          "question": "Which part of a neural network's architecture is a tunable hyperparameter chosen by the engineer rather than strictly dictated by the dataset/task?",
+          "options": [
+            "The number of input features k",
+            "The number of output neurons for C-class classification",
+            "The number of hidden layers and neurons per hidden layer",
+            "The ground truth labels y"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Input size is fixed by features; output size is fixed by task; hidden layers/units are tunable hyperparameters.",
+          "arExplanation": "عدد المدخلات تفرضه البيانات، وعدد المخرجات تفرضه المهمة، بينما عدد الطبقات المخفية وعرضها هو Hyperparameter نختاره ونضبطه."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c3-1",
+          "front": "What are the matrix shapes and parameter count formula for dense layer l (receiving n_{l-1} inputs, having n_l neurons)?",
+          "back": "W shape: (n_l, n_{l-1})\nb shape: (n_l, 1)\nTotal params = n_l × n_{l-1} + n_l",
+          "arHint": "عدد عصبونات الطبقة الحالية × السابقة + عدد عصبونات الحالية (للانحياز)."
+        },
+        {
+          "id": "fc-d3-c3-2",
+          "front": "Match the 4 tasks to their Output Activation & Typical Loss: Single Regression, Multi Regression, Binary Clf, Multiclass Clf (C classes).",
+          "back": "• Single Reg: 1 Linear + MSE\n• Multi Reg: m Linear + MSE\n• Binary Clf: 1 Sigmoid + Binary Cross-Entropy\n• Multiclass Clf: C Softmax + Cross-Entropy",
+          "arHint": "الانحدار: خطي + MSE | الثنائي: 1 Sigmoid + BCE | متعدد الفئات: C Softmax + CE."
+        },
+        {
+          "id": "fc-d3-c3-3",
+          "front": "Why do we stack multiple layers (Deep) instead of 1 giant wide hidden layer?",
+          "back": "Deeper networks are far more efficient and learn hierarchical features (Pixels → Edges → Shapes → Face).",
+          "arHint": "العمق يبني ميزات هرمية متدرجة بكفاءة أعلى من طبقة واحدة ضخمة."
+        },
+        {
+          "id": "fc-d3-c3-4",
+          "front": "Write the recursive forward equations for a 3-layer multiclass neural network.",
+          "back": "h^(0) = x\nh^(1) = σ(W_1 h^(0) + b_1)\nh^(2) = σ(W_2 h^(1) + b_2)\nŷ = Softmax(W_3 h^(2) + b_3)",
+          "arHint": "كل طبقة تأخذ مخرج سابقتها h^(l-1) وتمرره عبر W و b والتفعيل."
+        }
+      ]
+    },
+    {
+      "id": "d3-c4",
+      "number": 4,
+      "title": "تهيئة الأوزان، التمرير الأمامي، والانتشار الخلفي بقاعدة السلسلة",
+      "enTitle": "Weight Initialization, Forward Pass & Backpropagation (Chain Rule)",
+      "bigPicture": "بعد أن بنينا هيكل الشبكة، كيف تتعلّم أوزانها فعلياً؟ نبدأ بتهيئة عشوائية ذكية للأوزان (ونفهم بالأرقام لماذا التصفير كارثة!)، ثم نمشي للأمام لإصدار توقع وحساب الخسارة (Forward Pass)، ثم نمشي للخلف بـ «قاعدة السلسلة» (Backpropagation) لنحاسب كل وزن على نصيبه من الخطأ ونعدّله!",
+      "estimatedMinutes": 28,
+      "concepts": [
+        {
+          "id": "d3-c4-k1",
+          "title": "تهيئة الأوزان: لماذا التهيئة العشوائية وليست الصفرية؟ (مشكلة التماثل)",
+          "enTerm": "Random vs. Zero Initialization (The Symmetry Problem)",
+          "tag": "Slides 35–37 + Notes P36",
+          "story": "كتب الدكتور ملاحظة مهمة جداً في صفحة 36: **«التهيئة الصفرية غير مستحسنة؛ التهيئة العشوائية أفضل لتسمح للعصبونات بتعلّم ميزات فريدة وتجنّب مشكلة التماثل (Symmetry Problem)»**. تخيّل أنك وظّفت 10 محققين لكشف جريمة، وأعطيت العشرة بالضبط نفس الورقة ونفس التعليمات الصفرية: كلهم سيفكرون بنفس الطريقة تماماً، ويخطئون بنفس الطريقة، ويعدّلون أفكارهم بنفس الطريقة للأبد! فكأنك وظّفت محققاً واحداً فقط وليس 10! أما لو أعطيت كل عصبون أوزاناً ابتدائية **عشوائية صغيرة مختلفة**، فكل عصبون ينطلق في اتجاه مختلف ويتخصص في اكتشاف ميزة فريدة (واحد للحواف الأفقية، وآخر للعمودية، وهكذا).",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Initialization",
+                "Behavior During Training",
+                "النتيجة بالعربي"
+              ],
+              "rows": [
+                [
+                  "Zero Initialization ($W = 0$)",
+                  "All hidden neurons get identical $z$, identical $a$, identical gradients $\\frac{\\partial J}{\\partial w}$",
+                  "مشكلة التماثل (Symmetry Problem): كل عصبونات الطبقة تصبح نسخة متطابقة للأبد كأنها عصبون واحد!"
+                ],
+                [
+                  "Random Initialization (Small Random $W$)",
+                  "Breaks symmetry; each neuron receives different gradients",
+                  "يكسر التماثل فيتخصص كل عصبون بتعلّم ميزة فريدة مختلفة عن زملائه."
+                ]
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "إثبات رقمي لمشكلة التماثل: عصبونان مخفيان بدآ بوزن $w = 0$",
+              "given": "مدخل $x = 3$، وعصبونان مخفيان $H_1, H_2$ كِلاهما يبدأ بوزن $w_1 = w_2 = 0$ وانحياز $b_1 = b_2 = 0$ (تفعيل Sigmoid)، ويتصلان بمخرج واحد.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: التمرير الأمامي (Forward Pass)",
+                  "detail": "العصبون $H_1$: $z_1 = 0(3) + 0 = 0 \\Rightarrow a_1 = \\sigma(0) = 0.5$.\nالعصبون $H_2$: $z_2 = 0(3) + 0 = 0 \\Rightarrow a_2 = \\sigma(0) = 0.5$. (متطابقان تماماً!)"
+                },
+                {
+                  "label": "الخطوة 2: الانتشار الخلفي (Backward Pass)",
+                  "detail": "بما أن $a_1 = a_2$ ووزني خروجهما متساويان ($0$)، سيتلقى $H_1$ و $H_2$ نفس التدرج تماماً (مثلاً $\\frac{\\partial J}{\\partial w_1} = \\frac{\\partial J}{\\partial w_2} = -0.2$)."
+                },
+                {
+                  "label": "الخطوة 3: بعد التحديث بمعدل تعلّم $\\alpha = 0.5$",
+                  "detail": "$w_{1,\\text{new}} = 0 - 0.5(-0.2) = 0.1$ و $w_{2,\\text{new}} = 0 - 0.5(-0.2) = 0.1$. بعد 1000 خطوة سيبقى $w_1 = w_2$ للأبد!"
+                }
+              ],
+              "result": "لو بدأنا بدل ذلك بـ $w_1 = 0.2$ و $w_2 = -0.3$ (عشوائي)، لأنتج كل عصبون مخرجاً مختلفاً وتلقى تدرجاً مختلفاً وتعلّم نمطاً فريداً!"
+            }
+          ],
+          "microCheck": {
+            "question": "Why is initializing all neural network weights to zero NOT recommended?",
+            "options": [
+              "Zero causes division by zero during the forward pass",
+              "It causes the Symmetry Problem: all neurons in a layer compute identical outputs and receive identical gradients, failing to learn distinct features",
+              "Python cannot multiply matrices containing zeros",
+              "Zero initialization makes the learning rate automatically become negative"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Random initialization breaks symmetry so each neuron learns unique features; zero initialization traps all neurons in identical updates.",
+            "arExplanation": "التصفير يجعل كل عصبونات الطبقة متماثلة تماماً في المخرج والتدرج والتحديث (Symmetry Problem)، فلا تستفيد من وجود عدة عصبونات."
+          }
+        },
+        {
+          "id": "d3-c4-k2",
+          "title": "التمرير الأمامي وحساب الخسارة (Forward Pass)",
+          "enTerm": "Forward Pass (Prediction Only — No Learning Yet)",
+          "tag": "Slide 38",
+          "story": "التمرير الأمامي (Forward Pass) يشبه «إجراء الامتحان»: نأخذ عينة التدريب $x$ ونمرّرها طبقة تلو طبقة من اليسار إلى اليمين حتى تصدر الشبكة إجابتها النهائية $\\hat{y}$، ثم نقارنها بالإجابة الصحيحة $y$ لنحسب درجة الخطأ (الخسارة $J$). انتبه جداً لجملة الدكتور الذهبية في سلايد 38: **«في التمرير الأمامي لم يحدث أي تعلّم بعد — هذه مجرد عملية تنبؤ وقياس للخطأ!»** التعلّم الحقيقي يبدأ في الخطوة التالية (Backward Pass) عندما نستخدم هذا الخطأ لتعديل الأوزان.",
+          "blocks": [
+            {
+              "type": "flowSteps",
+              "steps": [
+                {
+                  "num": "Step 1",
+                  "en": "a⁽⁰⁾ = x",
+                  "ar": "نضع بيانات الإدخال في الطبقة صفر."
+                },
+                {
+                  "num": "Step 2",
+                  "en": "z⁽ˡ⁾ = W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾",
+                  "ar": "لكل طبقة $\\ell$: نحسب التركيبة الخطية."
+                },
+                {
+                  "num": "Step 3",
+                  "en": "a⁽ˡ⁾ = σ(z⁽ˡ⁾)",
+                  "ar": "نطبّق دالة التفعيل (ReLU / Sigmoid / Softmax)."
+                },
+                {
+                  "num": "Step 4",
+                  "en": "ŷ = a⁽ᴸ⁾ → Compute Loss J(θ)",
+                  "ar": "المخرج الأخير هو التوقع $\\hat{y}$؛ نقارنه بـ $y$ لحساب الخسارة $J$."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي (الجزء 1): التمرير الأمامي لعصبون واحد بـ Sigmoid",
+              "given": "عصبون واحد بمدخل $x = 2$، وزن $w = 0.5$، انحياز $b = 0$، هدف حقيقي $y = 1$، وتفعيل Sigmoid، ودالة خسارة $J = \\frac{1}{2}(a - y)^2$. (سنكمل نفس الأرقام في المفهوم التالي للانتشار الخلفي!).",
+              "steps": [
+                {
+                  "label": "الخطوة 1: حساب $z = wx + b$",
+                  "detail": "$$z = (0.5)(2) + 0 = 1.0$$"
+                },
+                {
+                  "label": "الخطوة 2: حساب المخرج $a = \\sigma(z)$",
+                  "detail": "$$a = \\sigma(1.0) = \\frac{1}{1 + e^{-1}} \\approx 0.731$$"
+                },
+                {
+                  "label": "الخطوة 3: حساب الخسارة $J = \\frac{1}{2}(a - y)^2$",
+                  "detail": "$$J = \\frac{1}{2}(0.731 - 1)^2 = \\frac{1}{2}(-0.269)^2 \\approx 0.0362$$"
+                }
+              ],
+              "result": "توقّع العصبون $a = 0.731$ (أقل من الحقيقة $y = 1$) بخسارة $J = 0.0362$. لاحظ أن الوزن $w = 0.5$ لم يتغير بعد — مجرد قياس!"
+            }
+          ],
+          "microCheck": {
+            "question": "What happens to the network's weights during the Forward Pass?",
+            "options": [
+              "Weights are updated immediately after each hidden layer",
+              "Nothing — weights stay fixed; the Forward Pass only computes predictions and the loss",
+              "Weights are reset to random numbers",
+              "Half of the weights are set to zero"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Forward Pass = prediction & loss evaluation only (no weight updates yet).",
+            "arExplanation": "التمرير الأمامي يحسب $\\hat{y}$ والخسارة $J$ فقط بدون تعديل أي وزن؛ التعديل يحدث بعد حساب التدرجات في Backward Pass."
+          }
+        },
+        {
+          "id": "d3-c4-k3",
+          "title": "الانتشار الخلفي بقاعدة السلسلة وإعادة استخدام المشتقات (Backpropagation)",
+          "enTerm": "Backpropagation, Chain Rule & Multi-Layer Reuse",
+          "tag": "Slides 39–45 + Notes P40–43",
+          "story": "الآن نريد أن نعرف: **كيف أغيّر الوزن $w$ حتى تنخفض الخسارة $J$؟** المشكلة أن $w$ لا يلمس $J$ مباشرة، بل عبر سلسلة من 3 حلقات: $w \\xrightarrow{} z \\xrightarrow{} a \\xrightarrow{} J$! هنا نستخدم **قاعدة السلسلة (Chain Rule)** من التفاضل: نضرب تأثير كل حلقة في الحلقة التي تليها، فنبدأ من الخسارة $J$ ونرجع **للخلف** (لذلك سُمّيت **Backpropagation** = الانتشار الخلفي!). والعبقرية في الشبكات متعددة الطبقات (صفحة السبورة 43) هي **إعادة الاستخدام (Reuse)**: المشتقات التي حسبناها للطبقة 3 نحفظها ونستخدمها فوراً لحساب مشتقات الطبقة 2 دون إعادة الحساب من الصفر!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\frac{\\partial J}{\\partial w} = \\frac{\\partial J}{\\partial a} \\cdot \\frac{\\partial a}{\\partial z} \\cdot \\frac{\\partial z}{\\partial w} = (a - y) \\cdot a(1 - a) \\cdot x",
+              "symbols": [
+                {
+                  "sym": "\\frac{\\partial J}{\\partial a} = a - y",
+                  "name": "Loss Sensitivity",
+                  "ar": "مشتقة $J = \\frac{1}{2}(a-y)^2$ بالنسبة لـ $a$ (النصف يختصر مع الأس $2$!)."
+                },
+                {
+                  "sym": "\\frac{\\partial a}{\\partial z} = a(1-a)",
+                  "name": "Sigmoid Derivative",
+                  "ar": "مشتقة دالة التفعيل Sigmoid عند $z$."
+                },
+                {
+                  "sym": "\\frac{\\partial z}{\\partial w} = x",
+                  "name": "Linear Derivative",
+                  "ar": "مشتقة $z = wx + b$ بالنسبة لـ $w$ هي $x$ (وبالنسبة لـ $b$ هي $1$!)."
+                },
+                {
+                  "sym": "w \\leftarrow w - \\alpha \\frac{\\partial J}{\\partial w}",
+                  "name": "Gradient Descent Update",
+                  "ar": "نعدّل الوزن عكس اتجاه التدرج بمعدل التعلّم $\\alpha$."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي (الجزء 2): الانتشار الخلفي وتحديث الوزن لنفس العصبون!",
+              "given": "نكمل من مثالنا السابق: $x = 2, w = 0.5, b = 0, y = 1, a = 0.731, J = 0.0362$، ومع معدل تعلّم $\\alpha = 1.0$.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: احسب الحلقات الثلاث لقاعدة السلسلة",
+                  "detail": "• $\\frac{\\partial J}{\\partial a} = a - y = 0.731 - 1 = -0.269$\n• $\\frac{\\partial a}{\\partial z} = a(1 - a) = 0.731 \\times 0.269 \\approx 0.197$\n• $\\frac{\\partial z}{\\partial w} = x = 2$ (وللانحياز: $\\frac{\\partial z}{\\partial b} = 1$)"
+                },
+                {
+                  "label": "الخطوة 2: اضرب الحلقات الثلاث معاً لحساب التدرج",
+                  "detail": "$$\\frac{\\partial J}{\\partial w} = (-0.269)(0.197)(2) \\approx -0.106 \\qquad \\text{و} \\qquad \\frac{\\partial J}{\\partial b} = (-0.269)(0.197)(1) \\approx -0.053$$"
+                },
+                {
+                  "label": "الخطوة 3: حدّث $w$ و $b$ بقاعدة Gradient Descent ($\\alpha = 1.0$)",
+                  "detail": "• $w_{\\text{new}} = 0.5 - (1.0)(-0.106) = 0.606$ (زاد الوزن لأن التدرج سالب!)\n• $b_{\\text{new}} = 0 - (1.0)(-0.053) = 0.053$"
+                },
+                {
+                  "label": "الخطوة 4: تحقّق من التعلّم بإعادة التمرير الأمامي!",
+                  "detail": "$z_{\\text{new}} = (0.606)(2) + 0.053 = 1.265 \\Rightarrow a_{\\text{new}} = \\sigma(1.265) \\approx 0.780$ (اقترب من $y=1$!)، وهبطت الخسارة من $0.0362$ إلى $\\frac{1}{2}(0.780-1)^2 = 0.0242$!"
+                }
+              ],
+              "result": "في خطوة Backpropagation واحدة، ارتفع التوقع من $0.731$ إلى $0.780$ وهبطت الخسارة بمقدار الثلث! وفي الشبكة متعددة الطبقات، الطبقة السابقة تعيد استخدام المقدار المشترك $\\delta = \\frac{\\partial J}{\\partial a}\\frac{\\partial a}{\\partial z} = -0.053$ دون إعادة حسابه!"
+            }
+          ],
+          "microCheck": {
+            "question": "For a single Sigmoid neuron with $J = \\frac{1}{2}(a - y)^2$, $a = \\sigma(z)$, and $z = wx + b$, what is $\\frac{\\partial J}{\\partial w}$ by the Chain Rule?",
+            "options": [
+              "$(a - y) + a(1 - a) + x$",
+              "$(a - y) \\cdot a(1 - a) \\cdot x$",
+              "$(a - y)^2 \\cdot w$",
+              "$a(1 - a) / x$"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Chain Rule multiplies local derivatives backwards: ∂J/∂w = (∂J/∂a)(∂a/∂z)(∂z/∂w) = (a - y)·a(1 - a)·x.",
+            "arExplanation": "قاعدة السلسلة **تضرب** مشتقات الحلقات المتتالية (وليس جمعها): $(a-y) \\cdot a(1-a) \\cdot x$."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: في قاعدة السلسلة نضرب المشتقات ($\\cdot$) ولا نجمعها! وبالنسبة للانحياز $b$ فإن $\\frac{\\partial z}{\\partial b} = 1$ وليس $x$.",
+        "فخ شائع: لماذا نسمّيه Backpropagation (انتشاراً خلفياً)؟ لأننا نبدأ من طبقة الخسارة الأخيرة $L$ ونعود للخلف نحو الطبقة 1، مع **إعادة استخدام** التدرجات المحسوبة للطبقات المتأخرة لتسريع الحساب.",
+        "تذكّر: التمرير الأمامي (Forward Pass) = توقع وحساب خسارة فقط؛ الانتشار الخلفي (Backward Pass) = حساب التدرجات؛ المُحسّن (Optimizer) = تحديث الأوزان باستخدام تلك التدرجات."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة الرابعة:",
+        "questions": [
+          {
+            "id": "d3-c4-rq1",
+            "conceptTitle": "تهيئة الأوزان ومشكلة التماثل",
+            "question": "لماذا نستخدم التهيئة العشوائية (Random Initialization) بدلاً من تصفير جميع الأوزان (Zero Initialization)؟",
+            "requiredTerms": ["Random Initialization", "Zero Initialization", "Symmetry Problem", "unique features"],
+            "referenceAnswer": "Zero initialization causes the Symmetry Problem: every neuron in a layer produces the exact same output and receives the exact same gradient forever. Random initialization breaks symmetry so each neuron can learn unique features."
+          },
+          {
+            "id": "d3-c4-rq2",
+            "conceptTitle": "التمرير الأمامي (Forward Pass)",
+            "question": "ما الخطوات الأربع التي تحدث في Forward Pass؟ وهل تتغيّر الأوزان خلاله؟",
+            "requiredTerms": ["Forward Pass", "Prediction", "Loss", "No weight updates"],
+            "referenceAnswer": "Forward Pass starts with a^(0)=x, computes z^(l)=W^(l)a^(l-1)+b^(l) and a^(l)=sigma(z^(l)) layer by layer up to y_hat=a^(L), and evaluates the loss J. No learning or weight updates occur yet."
+          },
+          {
+            "id": "d3-c4-rq3",
+            "conceptTitle": "الانتشار الخلفي وقاعدة السلسلة",
+            "question": "كيف يحسب Backpropagation مشتقة الخسارة بالنسبة لوزن معيّن $w$؟ ولماذا يُعدّ فعّالاً جداً في الشبكات العميقة؟",
+            "requiredTerms": ["Backpropagation", "Chain Rule", "Reuse", "Gradient Descent"],
+            "referenceAnswer": "Backpropagation applies the Chain Rule backwards from the loss: dJ/dw = (dJ/da)(da/dz)(dz/dw) = (a-y)a(1-a)x for a Sigmoid neuron with squared error. It is efficient in deep networks because earlier layers reuse intermediate gradients already computed for later layers."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Random Initialization", "Symmetry Problem", "Forward Pass", "Backpropagation", "Chain Rule", "Reuse"],
+        "referenceAnswer": "Random initialization breaks the Symmetry Problem caused by zero initialization. Forward Pass computes predictions and loss without updating weights. Backpropagation moves backwards using the Chain Rule (reusing intermediate derivatives across layers) to compute dJ/dw and dJ/db so the optimizer can update parameters."
+      },
+      "quiz": [
+        {
+          "id": "d3-c4-q1",
+          "question": "What is the key computational reason Backpropagation moves backwards (from output layer L down to layer 1) in a deep network?",
+          "options": [
+            "Because inputs x are only available after the loss is computed",
+            "To reuse intermediate derivatives already computed for later layers, avoiding redundant calculations",
+            "Because activation functions only work in reverse",
+            "To force all weights to become zero"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Backpropagation works backwards so earlier layers reuse intermediate chain-rule derivatives already computed for deeper layers.",
+          "arExplanation": "الحساب من الخلف للأمام يسمح للطبقة 2 مثلاً بإعادة استخدام التدرجات التي حُسبت للطبقة 3 (ملاحظة السبورة ص43) بدل إعادة حسابها لكل وزن على حدة."
+        },
+        {
+          "id": "d3-c4-q2",
+          "question": "A single Sigmoid neuron has $x = 3$, output $a = 0.5$, true label $y = 1$, and loss $J = \\frac{1}{2}(a - y)^2$. What is $\\frac{\\partial J}{\\partial w}$?",
+          "options": [
+            "$-0.375$",
+            "$+0.375$",
+            "$-0.125$",
+            "$-1.500$"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "∂J/∂w = (a - y)·a(1 - a)·x = (0.5 - 1)·(0.5)(0.5)·3 = (-0.5)(0.25)(3) = -0.375.",
+          "arExplanation": "بالتعويض المباشر: $(a-y) = -0.5$، و $a(1-a) = 0.25$، و $x = 3$؛ حاصل ضربهم $= (-0.5)(0.25)(3) = -0.375$."
+        },
+        {
+          "id": "d3-c4-q3",
+          "question": "Using the gradient $\\frac{\\partial J}{\\partial w} = -0.375$ from the previous question, if $w_{\\text{old}} = 0.2$ and learning rate $\\alpha = 0.4$, what is $w_{\\text{new}}$?",
+          "options": [
+            "$0.05$",
+            "$0.35$",
+            "$-0.175$",
+            "$0.575$"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "w_new = w_old - α(∂J/∂w) = 0.2 - 0.4(-0.375) = 0.2 + 0.15 = 0.35.",
+          "arExplanation": "نطرح مقداراً سالباً فيصبح جمعاً: $0.2 - (0.4)(-0.375) = 0.2 + 0.15 = 0.35$."
+        },
+        {
+          "id": "d3-c4-q4",
+          "question": "Which sequence correctly orders the 4 stages of ONE neural network training iteration?",
+          "options": [
+            "Backward Pass → Optimizer Update → Forward Pass → Compute Loss",
+            "Forward Pass → Compute Loss → Backward Pass (Gradients) → Optimizer Update",
+            "Optimizer Update → Forward Pass → Zero Init → Compute Loss",
+            "Compute Loss → Forward Pass → Backward Pass → Random Init"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Training Loop: Forward Pass → Compute Loss → Backward Pass (Gradients) → Optimizer Update.",
+          "arExplanation": "الترتيب المنطقي الثابت: توقّع للأمام ← احسب الخسارة ← احسب التدرجات للخلف ← حدّث الأوزان بالمُحسّن."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c4-1",
+          "front": "Why must we use Random Initialization instead of Zero Initialization for neural network weights?",
+          "back": "Zero initialization causes the Symmetry Problem (all neurons compute identical outputs and gradients). Random initialization breaks symmetry so neurons learn distinct features.",
+          "arHint": "التهيئة العشوائية تكسر التماثل ليتمكن كل عصبون من تعلّم ميزة فريدة."
+        },
+        {
+          "id": "fc-d3-c4-2",
+          "front": "What is the role of Forward Pass vs. Backward Pass?",
+          "back": "Forward Pass: computes predictions ŷ and loss J (no learning yet).\nBackward Pass (Backpropagation): uses the Chain Rule backwards to compute ∂J/∂w and ∂J/∂b.",
+          "arHint": "الأمامي للتوقع وحساب الخطأ فقط؛ الخلفي لحساب المشتقات بقاعدة السلسلة."
+        },
+        {
+          "id": "fc-d3-c4-3",
+          "front": "Write the Chain Rule formula for ∂J/∂w and ∂J/∂b in a 1-neuron Sigmoid model with J = ½(a - y)².",
+          "back": "∂J/∂w = (a - y) · a(1 - a) · x\n∂J/∂b = (a - y) · a(1 - a) · 1",
+          "arHint": "مشتقة الخسارة × مشتقة Sigmoid × مشتقة الجزء الخطي (x للوزن و 1 للانحياز)."
+        },
+        {
+          "id": "fc-d3-c4-4",
+          "front": "Why does Backpropagation compute gradients from Layer L back to Layer 1?",
+          "back": "So earlier layers can reuse intermediate Chain Rule derivatives already computed for deeper layers.",
+          "arHint": "لإعادة استخدام المشتقات الجزئية المحسوبة للطبقات المتأخرة دون تكرار."
+        }
+      ]
+    },
+    {
+      "id": "d3-c5",
+      "number": 5,
+      "title": "التدريب بالدفعات: Steps و Epochs و Shuffling وأنواع Gradient Descent",
+      "enTitle": "Mini-Batch Training, Epochs, Shuffling & GD Variants",
+      "bigPicture": "عندما ندرّب شبكة عميقة على مليون صورة، لا نستطيع وضع المليون صورة في ذاكرة البطاقة الرسومية دفعة واحدة، ولا نريد تحديث الوزن بعد كل صورة واحدة ببطء وفوضى! الحل القياسي هو **التدريب بالدفعات المصغّرة (Mini-Batch)**، وسنتقن هنا حسابات الخطوات والحقب (Steps & Epochs) والفرق الدقيق بين Batch GD و SGD و Mini-Batch GD.",
+      "estimatedMinutes": 20,
+      "concepts": [
+        {
+          "id": "d3-c5-k1",
+          "title": "حجم الدفعة، الخطوات في الحقبة، وأهمية الخلط (Batch Size, Steps, Epochs, Shuffling)",
+          "enTerm": "Mini-Batch, Step (Iteration), Epoch & Shuffling",
+          "tag": "Slides 47–49",
+          "story": "تخيّل أن لديك كتاباً من $1{,}000$ صفحة (Dataset) وتقرؤه بتركيز على جلسات، كل جلسة تقرأ فيها $32$ صفحة (Batch Size). الجلسة الواحدة تُسمّى **خطوة تدريب (Training Step / Iteration)** وفي نهايتها تحدّث فهمك (تحديث الأوزان). عندما تنهي جميع صفحات الكتاب مرة كاملة من أوله لآخره تكون قد أتممت **حقبة واحدة (1 Epoch)**. ولماذا نخلط الصفحات (**Shuffle**) قبل بداية كل حقبة جديدة؟ تخيّل أن الكتاب مرتّب: أول 500 صفحة كلها عن القطط وآخر 500 صفحة كلها عن الكلاب! لو لم تخلطه، ستقضي النصف الأول من الحقبة تظن أن كل العالم قطط (تدرجات متحيزة Biased Gradients)، ثم تنسى القطط في النصف الثاني! الخلط يضمن أن كل دفعة فيها مزيج عادل ومتوازن.",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\text{Steps per Epoch} = \\left\\lceil \\frac{\\text{Number of Training Samples}}{\\text{Batch Size}} \\right\\rceil",
+              "symbols": [
+                {
+                  "sym": "\\text{Step}",
+                  "name": "Training Step (Iteration)",
+                  "ar": "معالجة دفعة واحدة فقط: `Forward → Loss → Backward → Update` (= تحديث واحد للأوزان)."
+                },
+                {
+                  "sym": "\\text{Batch Size}",
+                  "name": "Samples per Step",
+                  "ar": "عدد العينات التي تعالجها الشبكة في الخطوة الواحدة (مثلاً 32 أو 64)."
+                },
+                {
+                  "sym": "\\text{Epoch}",
+                  "name": "Full Dataset Pass",
+                  "ar": "مرور كامل واحد على جميع عينات التدريب."
+                },
+                {
+                  "sym": "\\lceil \\cdot \\rceil",
+                  "name": "Ceiling Function",
+                  "ar": "التقريب للأعلى لأن العينات المتبقية تشكّل دفعة أخيرة أصغر وتُحسب كخطوة!"
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: حساب عدد الخطوات والتحديثات في 10 Epochs",
+              "given": "مجموعة تدريب فيها $1{,}000$ عينة، وحجم الدفعة `batch_size = 32`، وعدد الحقب `epochs = 10`.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: حساب عدد الخطوات في الحقبة الواحدة",
+                  "detail": "$$\\frac{1000}{32} = 31.25 \\implies \\text{Steps per Epoch} = \\lceil 31.25 \\rceil = 32 \\text{ steps}$$"
+                },
+                {
+                  "label": "الخطوة 2: كم عينة في الدفعة الأخيرة (الخطوة 32)؟",
+                  "detail": "أول $31$ دفعة تستهلك $31 \\times 32 = 992$ عينة، فيتبقى $1000 - 992 = 8$ عينات فقط للدفعة رقم $32$!"
+                },
+                {
+                  "label": "الخطوة 3: إجمالي عدد تحديثات الأوزان خلال 10 Epochs",
+                  "detail": "$$\\text{Total Updates} = 32 \\text{ steps/epoch} \\times 10 \\text{ epochs} = 320 \\text{ weight updates}$$"
+                }
+              ],
+              "result": "تذكّر الفرق في الاختبار: **1 Epoch** = رؤية كل البيانات مرة واحدة، لكنه يتضمن **32 تحديثاً للأوزان** وليس تحديثاً واحداً! وقبل كل Epoch من العشرة نعمل `Shuffle`."
+            }
+          ],
+          "microCheck": {
+            "question": "A training set has 500 samples, batch size is 64, and you train for 5 epochs. How many weight updates (training steps) occur in total?",
+            "options": [
+              "5 updates",
+              "35 updates",
+              "40 updates (8 steps per epoch × 5 epochs)",
+              "500 updates"
+            ],
+            "correctIndex": 2,
+            "enTakeaway": "Steps/epoch = ceil(500 / 64) = ceil(7.81) = 8. Over 5 epochs: 8 × 5 = 40 weight updates.",
+            "arExplanation": "عدد الخطوات في الحقبة = $\\lceil 500 / 64 \\rceil = \\lceil 7.81 \\rceil = 8$ خطوات (7 دفعات من 64 + دفعة أخيرة من 52). في 5 حقب: $8 \\times 5 = 40$ تحديثاً."
+          }
+        },
+        {
+          "id": "d3-c5-k2",
+          "title": "مقارنة أنواع الانحدار التدريجي الثلاثة: Batch GD مقابل SGD مقابل Mini-Batch GD",
+          "enTerm": "Batch GD vs. Stochastic GD (SGD) vs. Mini-Batch GD",
+          "tag": "Slides 50–55",
+          "story": "كلهم يستخدمون نفس معادلة التحديث الأساسية $\\theta_{\\text{new}} = \\theta_{\\text{old}} - \\alpha \\nabla_\\theta J(\\theta)$، والفرق الوحيد بينهم هو: **كم عينة نقرأ قبل أن نأخذ خطوة واحدة؟** تخيّل 3 مسافرين يسألون الناس عن اتجاه المسجد: **Batch GD** يسأل كل سكان المدينة ($N$ عينة) قبل أن يمشي خطوة واحدة (دقيق وناعم جداً لكنه بطيء ويحتاج ذاكرة هائلة!). **SGD** يسأل شخصاً واحداً فقط ويمشي فوراً (سريع البدء ومتذبذب جداً، وقد يقفز أحياناً من حفرة محلية Local Minimum، لكنه لا يستغل التوازي في الـ GPU!). أما **Mini-Batch GD** (الخيار الافتراضي في التعلّم العميق) فيسأل مجموعة صغيرة (مثلاً 32 أو 64 شخصاً) فيجمع بين استقرار التوجيه وسرعة الـ GPU!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Variant",
+                "Samples / Update",
+                "Trajectory & Trade-off",
+                "متى يُستخدم بالعربي"
+              ],
+              "rows": [
+                [
+                  "Batch GD",
+                  "All $N$ samples",
+                  "Smooth & stable, but slow per step and needs huge RAM",
+                  "للبيانات الصغيرة فقط لأن خطوة واحدة تتطلب تحميل كل البيانات."
+                ],
+                [
+                  "Stochastic GD (SGD)",
+                  "1 sample",
+                  "Very noisy, can escape local minima, cannot parallelize on GPU",
+                  "ضوضائي جداً وبطيء عملياً لعدم استفادته من معالجة المصفوفات المتوازية."
+                ],
+                [
+                  "Mini-Batch GD (Default)",
+                  "Small batch $B$ (e.g., 32–256)",
+                  "Oscillating but directed, stable & fast, GPU efficient",
+                  "المعيار الافتراضي في Deep Learning: يوازن السرعة والذاكرة والاستقرار."
+                ]
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: مقارنة الأنواع الثلاثة على بيانات من $10{,}000$ عينة في حقبة واحدة",
+              "given": "نريد إتمام **حقبة واحدة (1 Epoch)** على $N = 10{,}000$ عينة.",
+              "steps": [
+                {
+                  "label": "Batch GD ($B = 10{,}000$)",
+                  "detail": "تحديث **واحد فقط** للأوزان في كامل الحقبة! الذاكرة المطلوبة ضخمة، والمسار ناعم ومباشر نحو القاع."
+                },
+                {
+                  "label": "Stochastic GD ($B = 1$)",
+                  "detail": "$10{,}000$ تحديث للأوزان في الحقبة الواحدة! لكن كل تحديث يعتمد على عينة واحدة فيتأرجح المسار بشدة، والـ GPU يضيع وقته دون توازي."
+                },
+                {
+                  "label": "Mini-Batch GD ($B = 64$)",
+                  "detail": "$\\lceil 10{,}000 / 64 \\rceil = 157$ تحديثاً في الحقبة! كل دفعة تُحسب بالتوازي على الـ GPU بلمح البصر، والمسار متذبذب قليلاً لكنه متجه بثبات نحو القاع."
+                }
+              ],
+              "result": "لهذا يعتمد 99% من تدريب الشبكات العميقة على **Mini-Batch GD** (وهو ما يُسمى اختصاراً في PyTorch باسم `SGD` عند تمرير `DataLoader` بدفعات!)."
+            }
+          ],
+          "microCheck": {
+            "question": "Why is Mini-Batch Gradient Descent the standard default in Deep Learning over pure Batch GD and pure 1-sample SGD?",
+            "options": [
+              "It guarantees zero noise and always reaches a loss of 0.0",
+              "It balances gradient stability with fast GPU parallelization and manageable memory usage",
+              "It requires no learning rate hyperparameter",
+              "It eliminates the need to shuffle data between epochs"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Mini-Batch GD is the DL default: fast & GPU-efficient (unlike 1-sample SGD) and memory-friendly with frequent updates (unlike full Batch GD).",
+            "arExplanation": "Mini-Batch يجمع أفضل ما في العالمين: يستغل توازي الـ GPU بذاكرة معقولة، ويعطي تدرجات مستقرة نسبياً وتحديثات سريعة."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: الخلط بين **Step** و **Epoch**! الـ Epoch هو مرور كامل على كل البيانات، والـ Step هو دفعة واحدة فقط ($\\text{Steps/Epoch} = \\lceil N / B \\rceil$).",
+        "فخ شائع: في سلايدات كاوست، تذكّر أن **SGD (عينة واحدة)** قد يساعد أحياناً في الهروب من القيعان المحلية (Local Minima) بسبب ضوضائه العالية، لكنه بطيء فعلياً لأنه لا يستفيد من توازي الـ GPU.",
+        "فخ شائع: لماذا نخلط البيانات بين الحقب (`shuffle=True`)؟ لمنع التدرجات المتحيّزة (Biased Gradients) الناتجة عن تكرار نفس الأنماط المرتّبة في كل دفعة، مما يحسّن استقرار التعلّم والتعميم."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة الخامسة:",
+        "questions": [
+          {
+            "id": "d3-c5-rq1",
+            "conceptTitle": "Batch Size و Steps و Epochs و Shuffling",
+            "question": "عرّف كل من Training Step و Batch Size و Epoch، واكتب قانون Steps per Epoch، واشرح لماذا نخلط البيانات بين الحقب.",
+            "requiredTerms": ["Step", "Batch Size", "Epoch", "Shuffle", "Biased Gradients"],
+            "referenceAnswer": "A training step processes one mini-batch (Forward, Loss, Backward, Update). Batch size is samples per step. An epoch is one full pass over the dataset, taking ceil(N / batch_size) steps. Shuffling between epochs prevents batches from repeatedly seeing grouped patterns, avoiding biased gradients and improving stability and generalization."
+          },
+          {
+            "id": "d3-c5-rq2",
+            "conceptTitle": "مقارنة Batch GD و SGD و Mini-Batch GD",
+            "question": "قارن بين Batch GD و SGD و Mini-Batch GD من حيث عدد العينات في التحديث، استقرار المسار، الذاكرة، وكفاءة الـ GPU.",
+            "requiredTerms": ["Batch GD", "SGD", "Mini-Batch GD", "GPU", "Local Minima"],
+            "referenceAnswer": "Batch GD uses all data (smooth/stable, expensive, high RAM). SGD uses 1 sample (very noisy, can escape local minima, slow due to no GPU parallelization). Mini-Batch GD uses a small batch (default: fast, GPU-efficient, oscillating but directed)."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Step", "Epoch", "Shuffle", "Batch GD", "SGD", "Mini-Batch GD", "GPU"],
+        "referenceAnswer": "An epoch is one full pass over the dataset comprising ceil(N/B) steps, and shuffling prevents biased gradients from ordered batches. Batch GD is smooth but memory-heavy; 1-sample SGD is noisy and cannot parallelize on GPUs; Mini-Batch GD is the GPU-efficient default balancing speed and stability."
+      },
+      "quiz": [
+        {
+          "id": "d3-c5-q1",
+          "question": "Why should training data be shuffled at the start of every epoch during mini-batch training?",
+          "options": [
+            "To reduce the total number of parameters in the network",
+            "To prevent mini-batches from repeatedly seeing the same grouped patterns (biased gradients), improving stability and generalization",
+            "To convert a classification problem into a regression problem",
+            "Because GPUs cannot read data in sequential order"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Shuffling between epochs breaks ordered groupings, preventing biased gradients and improving generalization.",
+          "arExplanation": "الخلط يمنع تكوين دفعات متحيّزة (مثل دفعة كلها فئة واحدة)، فيضمن تدرجات ممثِّلة وتعلّماً أكثر استقراراً وتعميماً أفضل."
+        },
+        {
+          "id": "d3-c5-q2",
+          "question": "You have 1,000 training samples and use a batch size of 32. How many steps make up 1 epoch, and how many samples are in the very last batch?",
+          "options": [
+            "31 steps; last batch has 32 samples",
+            "32 steps; last batch has 8 samples",
+            "32 steps; last batch has 32 samples",
+            "1,000 steps; last batch has 1 sample"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "ceil(1000 / 32) = 32 steps. 31 full batches = 992 samples, leaving 8 samples in the 32nd batch.",
+          "arExplanation": "$31 \\times 32 = 992$ عينة، فتتبقى $8$ عينات تُشكّل الخطوة رقم $32$."
+        },
+        {
+          "id": "d3-c5-q3",
+          "question": "Which gradient descent variant uses 1 sample per update, producing a very noisy path that can sometimes escape local minima, yet runs slowly because it cannot parallelize well on GPUs?",
+          "options": [
+            "Batch Gradient Descent",
+            "Stochastic Gradient Descent (SGD)",
+            "Mini-Batch Gradient Descent",
+            "Normal Equation"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Pure 1-sample SGD = very noisy, may escape local minima, poor GPU parallelization.",
+          "arExplanation": "تحديث الوزن بعد كل عينة واحدة هو SGD الصافي: ضوضائي جداً ولا يستفيد من عمليات المصفوفات المتوازية على الـ GPU."
+        },
+        {
+          "id": "d3-c5-q4",
+          "question": "Which statement is TRUE about full Batch Gradient Descent on a 5-million-image dataset?",
+          "options": [
+            "It performs 5 million weight updates per epoch",
+            "It produces a smooth gradient direction, but is computationally expensive per update and requires massive memory",
+            "It is the fastest method for training deep CNNs on GPUs",
+            "It randomly drops 90% of the images each step"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Batch GD gives smooth exact gradients, but requires loading all N samples for a single update (huge RAM, slow).",
+          "arExplanation": "Batch GD يحسب التدرج الدقيق على كل البيانات فيكون مساره ناعماً، لكنه يحتاج ذاكرة هائلة ووقتاً طويلاً جداً لإنتاج تحديث واحد فقط."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c5-1",
+          "front": "Define Training Step, Batch Size, and Epoch, plus the formula for Steps per Epoch.",
+          "back": "Step = 1 mini-batch (Forward → Loss → Backward → Update).\nBatch Size = samples per step.\nEpoch = 1 full pass over dataset.\nSteps/Epoch = ceil(N / Batch Size).",
+          "arHint": "الخطوة = دفعة واحدة | الحقبة = مرور كامل على كل البيانات = تقريب للأعلى لـ (عدد العينات / حجم الدفعة)."
+        },
+        {
+          "id": "fc-d3-c5-2",
+          "front": "Why do we shuffle the training set between epochs?",
+          "back": "To avoid biased gradients from seeing the same grouped patterns repeatedly, yielding more stable learning and better generalization.",
+          "arHint": "لمنع التدرجات المتحيّزة وضمان تنوّع كل دفعة واستقرار التعلّم."
+        },
+        {
+          "id": "fc-d3-c5-3",
+          "front": "Compare Batch GD, SGD (1 sample), and Mini-Batch GD in one line each.",
+          "back": "• Batch GD: all data — smooth, expensive, huge RAM.\n• SGD: 1 sample — noisy, can escape local minima, no GPU parallelism.\n• Mini-Batch: small batch — fast, GPU-efficient, standard default.",
+          "arHint": "Batch ناعم ومكلف | SGD ضوضائي ولا يوازي | Mini-Batch هو المعيار الذهبي."
+        }
+      ]
+    },
+    {
+      "id": "d3-c6",
+      "number": 6,
+      "title": "المُحسِّنات الذكية (1): Momentum و AdaGrad و RMSProp",
+      "enTitle": "Smart Optimizers (Part 1): Momentum, AdaGrad & RMSProp",
+      "bigPicture": "الانحدار التدريجي العادي (GD) له نقطتا ضعف قاتلتان: أولاً يتأرجح ذهاباً وإياباً داخل الوديان الضيقة (Ravine Problem)، وثانياً يستخدم نفس معدل التعلّم $\\alpha$ لجميع الأوزان بالتساوي رغم أن بعض الميزات نادرة وبعضها متكرر جداً! هنا نشاهد التطور التاريخي المذهل للمُحسّنات: كيف عالج **Momentum** مشكلة الوادي، وكيف ابتكر **AdaGrad** معدل تعلّم مخصصاً لكل وزن، وكيف أنقذ **RMSProp** معدل التعلّم من الموت!",
+      "estimatedMinutes": 26,
+      "concepts": [
+        {
+          "id": "d3-c6-k1",
+          "title": "مشكلة الوادي الضيق ومُحسّن الزخم (Momentum)",
+          "enTerm": "Momentum & The Ravine Problem",
+          "tag": "Slides 56–57",
+          "story": "تخيّل وادياً طويلاً وعميقاً جدرانه الجانبية شديدة الانحدار (ميل حاد في المحور $y$)، بينما قاعه ينحدر بلطف نحو الهدف (ميل خفيف في المحور $x$). في **SGD العادي**، يرى النموذج الجدار الحاد فيقفز بعنف للضفة المقابلة ثم يرتد للضفة الأولى في مسار متعرّج بطيء جداً (**Ravine Problem**)! الحل الفيزيائي العبقري هو **Momentum (الزخم)**: تخيّل كرة بولينغ ثقيلة تتدحرج في الوادي! بدلاً من الاعتماد على الميل اللحظي فقط، تحتفظ الكرة بـ «ذاكرة سرعة» ($v_t$) من الخطوات السابقة ($\\beta \\approx 0.9$): الارتدادات المتعاكسة ($+10, -10, +10$) **تُلغي بعضها البعض**، بينما الاتجاه الثابت نحو القاع ($+2, +2, +2$) **يتراكم ويتسارع**!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "v_t = \\beta v_{t-1} + (1 - \\beta) \\nabla_\\theta J(\\theta_t), \\qquad \\theta_{t+1} = \\theta_t - \\alpha v_t",
+              "symbols": [
+                {
+                  "sym": "v_t",
+                  "name": "Velocity (EMA of Gradients)",
+                  "ar": "متجه السرعة/الزخم الذي يتذكر اتجاه الخطوات السابقة (يبدأ $v_0 = 0$)."
+                },
+                {
+                  "sym": "\\beta \\approx 0.9",
+                  "name": "Momentum Coefficient",
+                  "ar": "وزن الذاكرة: $90\\%$ من السرعة السابقة + $10\\%$ من التدرج الجديد."
+                },
+                {
+                  "sym": "\\alpha",
+                  "name": "Learning Rate",
+                  "ar": "حجم الخطوة التي نمشيها في اتجاه السرعة المهدّأة $v_t$."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: كيف يُلغي Momentum التذبذب ويسرّع الاتجاه الثابت؟",
+              "given": "نحسب 3 خطوات مع $\\beta = 0.9$ و $v_0 = 0$ لمحورَين: محور الجدار المتذبذب ($g_y = +10, -10, +10$) ومحور القاع الثابت ($g_x = +2, +2, +2$).",
+              "steps": [
+                {
+                  "label": "الخطوة $t = 1$",
+                  "detail": "• المتذبذب: $v_{y,1} = 0.9(0) + 0.1(+10) = +1.0$\n• الثابت: $v_{x,1} = 0.9(0) + 0.1(+2) = +0.2$"
+                },
+                {
+                  "label": "الخطوة $t = 2$",
+                  "detail": "• المتذبذب: $v_{y,2} = 0.9(1.0) + 0.1(-10) = 0.9 - 1.0 = -0.1$ (تقريباً **صفر**! ألغى الارتداد نفسه!)\n• الثابت: $v_{x,2} = 0.9(0.2) + 0.1(+2) = 0.18 + 0.2 = +0.38$ (تضاعفت السرعة تقريباً!)"
+                },
+                {
+                  "label": "الخطوة $t = 3$",
+                  "detail": "• المتذبذب: $v_{y,3} = 0.9(-0.1) + 0.1(+10) = +0.91$ (تخميد مستمر حول الصفر بدل $+10$!)\n• الثابت: $v_{x,3} = 0.9(0.38) + 0.1(+2) = +0.542$ (تواصل التسارع نحو القاع!)"
+                }
+              ],
+              "result": "تخيّل الفرق: بدون Momentum كان المحور المتذبذب يقفز بـ $\\pm 10$ كل خطوة! مع Momentum تضاءل إلى $\\approx 0$ بينما الاتجاه الثابت ينمو باطّراد نحو القاع."
+            }
+          ],
+          "microCheck": {
+            "question": "How does Momentum solve the Ravine Problem during neural network optimization?",
+            "options": [
+              "By setting the learning rate to zero whenever the gradient is positive",
+              "By keeping a moving average of past gradients so opposing oscillations cancel out while consistent directions accelerate",
+              "By training on only 1 sample per epoch",
+              "By removing all bias parameters from hidden layers"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Momentum (β ≈ 0.9) acts like a heavy ball: opposing ravine bounces cancel out, consistent downhill gradients accumulate speed.",
+            "arExplanation": "المتوسط المتحرك للتدرجات يجعل الارتدادات المتعاكسة تُلغي بعضها بينما التدرجات المتسقة في نفس الاتجاه تتجمع وتسرّع الوصول للقاع."
+          }
+        },
+        {
+          "id": "d3-c6-k2",
+          "title": "معدل التعلّم التكيّفي لكل معامل: AdaGrad ومشكلة موت معدل التعلّم",
+          "enTerm": "AdaGrad & The Vanishing Learning Rate",
+          "tag": "Slides 58–60 + Notes P59",
+          "story": "تخيّل أنك تدرّب نموذجاً على بيانات طبية فيها ميزة شائعة تظهر في كل سطر (العمر) وميزة نادرة جداً تظهر مرة كل 1000 مريض (طفرة جينية نادرة). لو أعطيت الميزتين نفس معدل التعلّم $\\eta$، فإن الميزة الشائعة ستطغى وتتجاوز القاع (Overshoot)، بينما الميزة النادرة لن تتحرك تقريباً! فابتكر **AdaGrad (Adaptive Gradient)** فكرة ذكية: يحتفظ لكل معامل بصندوق $G_t$ يجمع فيه **مربعات جميع تدرجاته السابقة**، ثم يقسم $\\eta$ على $\\sqrt{G_t} + \\epsilon$. النتيجة: الميزة النادرة (صندوقها صغير) تأخذ خطوات **أكبر**، والميزة الشائعة (صندوقها كبير) تأخذ خطوات **أصغر**! لكن هناك عيب قاتل: **AdaGrad لا ينسى أبداً!** فالصندوق $G_t$ يكبر إلى ما لا نهاية حتى يصبح معدل التعلّم الفعلي صفراً فيتوقف التعلّم مبكراً (**Vanishing Learning Rate**)!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "G_t = G_{t-1} + g_t^2, \\qquad \\theta_{t+1} = \\theta_t - \\frac{\\eta}{\\sqrt{G_t} + \\epsilon}\\, g_t",
+              "symbols": [
+                {
+                  "sym": "g_t",
+                  "name": "Current Gradient",
+                  "ar": "تدرج المعامل في الخطوة الحالية $t$."
+                },
+                {
+                  "sym": "G_t",
+                  "name": "Cumulative Sum of Squared Gradients",
+                  "ar": "مجموع مربعات كل التدرجات منذ الخطوة 1 حتى $t$ — يزداد دائماً ولا ينقص أبداً!"
+                },
+                {
+                  "sym": "\\epsilon \\sim 10^{-8}",
+                  "name": "Stability Constant",
+                  "ar": "رقم صغير جداً يمنع القسمة على صفر عندما يكون $G_t = 0$."
+                },
+                {
+                  "sym": "\\frac{\\eta}{\\sqrt{G_t}+\\epsilon}",
+                  "name": "Effective Learning Rate",
+                  "ar": "معدل التعلّم المخصص لهذا المعامل — يتناقص مع نمو $G_t$ حتى يموت!"
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: كيف يعطي AdaGrad الميزة النادرة خطوة أكبر ثم يقتل التعلّم لاحقاً؟",
+              "given": "معدل تعلّم $\\eta = 0.1$ و $\\epsilon \\approx 0$. قارن معاملَين بعد 100 خطوة: معامل شائع تلقى $g = 2$ في كل خطوة، ومعامل نادر كان تدرجه $0$ في أول 99 خطوة ثم $g_{100} = 2$ في الخطوة 100.",
+              "steps": [
+                {
+                  "label": "المعامل النادر في الخطوة 100",
+                  "detail": "$G_{100} = 0 + 2^2 = 4 \\implies \\sqrt{G_{100}} = 2$.\nمعدل التعلّم الفعلي = $\\frac{0.1}{2} = 0.05$ ← خطوة التحديث = $0.05 \\times 2 = 0.10$ (تكيّف سريع وقوي!)."
+                },
+                {
+                  "label": "المعامل الشائع في الخطوة 100",
+                  "detail": "$G_{100} = 100 \\times (2^2) = 400 \\implies \\sqrt{G_{100}} = 20$.\nمعدل التعلّم الفعلي = $\\frac{0.1}{20} = 0.005$ (أصغر 10 مرات!)."
+                },
+                {
+                  "label": "ماذا يحدث للمعامل الشائع بعد $10{,}000$ خطوة؟",
+                  "detail": "$G_{10000} = 40{,}000 \\implies \\sqrt{G} = 200 \\implies \\text{LR} = \\frac{0.1}{200} = 0.0005$ ويستمر بالتقلص نحو الصفر حتى يتجمّد التدريب قبل الوصول للقاع!"
+                }
+              ],
+              "result": "تفسير السبورة (ص59): الميزات النادرة تحصل على تحديثات أكبر للتكيّف السريع، والميزات المتكررة تحصل على تحديثات أصغر لمنع الطغيان (Dominate) — لكن لأن $G_t$ يجمع للأبد يموت معدل التعلّم!"
+            }
+          ],
+          "microCheck": {
+            "question": "Why does AdaGrad often stop learning too early in deep neural networks?",
+            "options": [
+              "Because it divides by the negative gradient",
+              "Because $G_t$ accumulates all squared gradients forever without forgetting, making the effective learning rate vanish toward zero",
+              "Because it multiplies the learning rate by 2 at every step",
+              "Because it only updates rare features once per epoch"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "AdaGrad never forgets past gradients: G_t grows monotonically → effective LR η/√G_t vanishes to 0.",
+            "arExplanation": "لأن $G_t$ يجمع مربعات التدرجات منذ بداية التدريب بلا نسيان، يكبر المقام باستمرار حتى يصبح معدل التعلّم شبه صفر (Vanishing Learning Rate)."
+          }
+        },
+        {
+          "id": "d3-c6-k3",
+          "title": "إصلاح AdaGrad بالنسيان التدريجي: مُحسّن RMSProp",
+          "enTerm": "RMSProp (Exponential Moving Average)",
+          "tag": "Slides 61–62",
+          "story": "حل مشكلة AdaGrad بسيط ومبهر في آنٍ واحد: بدل أن تحتفظ بذاكرة تجمع مربعات التدرجات منذ أول يوم في التاريخ ($G_t = G_{t-1} + g_t^2$)، اجعلها **ذاكرة متجددة تنسى الماضي القديم تدريجياً** عبر **المتوسط الأسي المتحرك (Exponential Moving Average — EMA)**! هذا بالضبط ما يفعله **RMSProp** (Root Mean Square Propagation): يحتفظ بـ $90\\%$ من المتوسط السابق + $10\\%$ من مربع التدرج الحالي ($\\alpha \\approx 0.9$). النتيجة: المقام يستقر عند مستوى التدرجات الحديثة بدلاً من الانفجار إلى اللانهاية، فلا يموت معدل التعلّم أبداً!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "E[g^2]_t = \\alpha E[g^2]_{t-1} + (1 - \\alpha) g_t^2, \\qquad \\theta_{t+1} = \\theta_t - \\frac{\\eta}{\\sqrt{E[g^2]_t} + \\epsilon}\\, g_t",
+              "symbols": [
+                {
+                  "sym": "E[g^2]_t",
+                  "name": "EMA of Squared Gradients",
+                  "ar": "متوسط متحرك لمربعات التدرجات الأخيرة (ينسى التدرجات القديمة)."
+                },
+                {
+                  "sym": "\\alpha \\approx 0.9",
+                  "name": "Decay Rate",
+                  "ar": "معامل التلاشي — يحدد كم نتذكر من الماضي ($0.9$) وكم نأخذ من الجديد ($0.1$)."
+                },
+                {
+                  "sym": "\\sqrt{E[g^2]_t}",
+                  "name": "Root Mean Square (RMS)",
+                  "ar": "الجذر التربيعي للمتوسط المربع — ومنه جاء اسم RMSProp!"
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: مقارنة AdaGrad مقابل RMSProp عندما يكون $g_t = 10$ باستمرار",
+              "given": "لنفترض أن التدرج ثابت $g_t = 10$ (إذن $g_t^2 = 100$)، ومع $\\alpha = 0.9$ في RMSProp. قارن المقام بعد خطوات كثيرة!",
+              "steps": [
+                {
+                  "label": "في AdaGrad ($G_t = G_{t-1} + 100$)",
+                  "detail": "• خطوة 1: $G_1 = 100$\n• خطوة 10: $G_{10} = 1{,}000$\n• خطوة 100: $G_{100} = 10{,}000$ ← ينفجر بلا توقف ومعدل التعلّم يموت!"
+                },
+                {
+                  "label": "في RMSProp ($E[g^2]_t = 0.9 E[g^2]_{t-1} + 0.1 \\times 100$)",
+                  "detail": "• خطوة 1: $0.9(0) + 10 = 10$\n• خطوة 2: $0.9(10) + 10 = 19$\n• خطوة 3: $0.9(19) + 10 = 27.1$\n• بعد 100 خطوة: يستقر تماماً عند $E[g^2] = 100$ (لأن $0.9(100) + 10 = 100$!)، إذن $\\sqrt{E[g^2]} = 10$ ثابت ولا ينفجر!"
+                }
+              ],
+              "result": "في AdaGrad نما المقام إلى $10{,}000$ فمات التعلّم؛ أما في RMSProp فاستقر عند $100$ (متوسط $g^2$ الفعلي)، فبقي معدل التعلّم التكيّفي حياً طوال التدريب!"
+            },
+            {
+              "type": "widget",
+              "widgetType": "optimizerSim",
+              "heading": "محاكي الوادي الضيق: شاهد الفرق البصري بين SGD و Momentum و RMSProp و Adam"
+            }
+          ],
+          "microCheck": {
+            "question": "What exact mathematical change turns AdaGrad into RMSProp and prevents the vanishing learning rate?",
+            "options": [
+              "Replacing the cumulative sum $G_t$ with an Exponential Moving Average $E[g^2]_t = \\alpha E[g^2]_{t-1} + (1 - \\alpha)g_t^2$",
+              "Removing the square root from the denominator",
+              "Setting $\\epsilon = 100$",
+              "Adding L1 regularization to the loss function"
+            ],
+            "correctIndex": 0,
+            "enTakeaway": "RMSProp fixes AdaGrad by replacing the unbounded sum G_t with an Exponential Moving Average (EMA) that forgets old gradients.",
+            "arExplanation": "استبدال الجمع التراكمي اللامتناهي بمتوسط أسي متحرك (EMA) يجعل RMSProp ينسى التدرجات القديمة فيستقر المقام ولا يموت معدل التعلّم."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: في **AdaGrad** الميزات **النادرة** تأخذ خطوات **أكبر** (لأن $G_t$ صغير)، والميزات **المتكررة** تأخذ خطوات **أصغر** (لأن $G_t$ كبير) — لا تعكسها في الاختبار!",
+        "فخ شائع: لا تخلط بين دور **Momentum** (متوسط التدرجات نفسها $g_t$ لتوجيه الحركة وتقليل التذبذب) وبين دور **RMSProp** (متوسط **مربعات** التدرجات $g_t^2$ لضبط حجم الخطوة لكل معامل!).",
+        "تذكّر أن $\\epsilon \\approx 10^{-8}$ في AdaGrad و RMSProp و Adam وظيفته الأساسية منع القسمة على صفر."
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة السادسة:",
+        "questions": [
+          {
+            "id": "d3-c6-rq1",
+            "conceptTitle": "مُحسّن الزخم (Momentum)",
+            "question": "ما مشكلة الوادي الضيق (Ravine Problem)؟ واكتب معادلتي Momentum واشرح كيف يحلها.",
+            "requiredTerms": ["Ravine Problem", "Momentum", "Velocity", "Oscillations", "Beta"],
+            "referenceAnswer": "In a steep narrow ravine, standard GD bounces off steep walls while progressing slowly along the valley floor. Momentum maintains a velocity v_t = beta*v_{t-1} + (1-beta)*g_t and updates theta_{t+1} = theta_t - alpha*v_t (beta ≈ 0.9), cancelling opposing oscillations and accelerating consistent directions."
+          },
+          {
+            "id": "d3-c6-rq2",
+            "conceptTitle": "مُحسّن AdaGrad وعيبه",
+            "question": "كيف يكيّف AdaGrad معدل التعلّم للميزات النادرة مقابل المتكررة؟ وما مشكلته الرئيسية؟",
+            "requiredTerms": ["AdaGrad", "Rare Features", "Frequent Features", "Vanishing Learning Rate"],
+            "referenceAnswer": "AdaGrad accumulates G_t = G_{t-1} + g_t^2 and scales updates by eta/(sqrt(G_t)+eps). Rare features (small G_t) get larger updates; frequent features (large G_t) get smaller updates. Because G_t never forgets old gradients, it grows forever and causes a Vanishing Learning Rate."
+          },
+          {
+            "id": "d3-c6-rq3",
+            "conceptTitle": "مُحسّن RMSProp",
+            "question": "كيف يحل RMSProp مشكلة AdaGrad؟ اكتب معادلته.",
+            "requiredTerms": ["RMSProp", "Exponential Moving Average", "Forgets", "Stabilizes"],
+            "referenceAnswer": "RMSProp replaces AdaGrad's unbounded sum with an Exponential Moving Average: E[g^2]_t = alpha*E[g^2]_{t-1} + (1-alpha)*g_t^2 (alpha ≈ 0.9). By forgetting old gradients, E[g^2]_t stabilizes and the learning rate does not vanish."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Ravine Problem", "Momentum", "AdaGrad", "Vanishing Learning Rate", "RMSProp", "Exponential Moving Average"],
+        "referenceAnswer": "Momentum fixes the Ravine Problem via an EMA of gradients that cancels oscillations and builds speed. AdaGrad adapts per-parameter learning rates (larger for rare features, smaller for frequent features) using cumulative squared gradients G_t, causing a Vanishing Learning Rate. RMSProp fixes this using an Exponential Moving Average of squared gradients that forgets old gradients."
+      },
+      "quiz": [
+        {
+          "id": "d3-c6-q1",
+          "question": "In AdaGrad, how does the optimizer treat parameters associated with rare (infrequent) features compared to frequent features?",
+          "options": [
+            "Rare features receive larger effective learning rates; frequent features receive smaller effective learning rates",
+            "Rare features receive smaller effective learning rates; frequent features receive larger effective learning rates",
+            "Both always receive the exact same constant learning rate",
+            "Rare features are permanently frozen at zero"
+          ],
+          "correctIndex": 0,
+          "enTakeaway": "AdaGrad: small accumulated G_t (rare features) → larger LR; large G_t (frequent features) → smaller LR.",
+          "arExplanation": "الميزة النادرة يكون مجموع مربعات تدرجاتها $G_t$ صغيراً، فيكون المقام صغيراً ومعدل التعلّم الفعلي $\\eta / \\sqrt{G_t}$ أكبر لتتعلّم بسرعة."
+        },
+        {
+          "id": "d3-c6-q2",
+          "question": "What is the purpose of the tiny constant $\\epsilon \\approx 10^{-8}$ in the denominator of AdaGrad and RMSProp?",
+          "options": [
+            "To double the speed of convergence",
+            "To prevent division by zero for numerical stability",
+            "To apply L2 weight decay",
+            "To shuffle mini-batches automatically"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "ε (~10^-8) prevents division by zero when accumulated squared gradients are 0.",
+          "arExplanation": "إضافة $\\epsilon$ في المقام تمنع القسمة على صفر عندما تكون التدرجات صفراً في البداية."
+        },
+        {
+          "id": "d3-c6-q3",
+          "question": "Suppose Momentum has $\\beta = 0.9$, $v_0 = 0$, and gradients $g_1 = 4$, $g_2 = 4$. Using $v_t = \\beta v_{t-1} + (1 - \\beta)g_t$, what is $v_2$?",
+          "options": [
+            "$0.40$",
+            "$0.76$",
+            "$4.00$",
+            "$7.60$"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "v_1 = 0.9(0) + 0.1(4) = 0.40; v_2 = 0.9(0.40) + 0.1(4) = 0.36 + 0.40 = 0.76.",
+          "arExplanation": "أولاً: $v_1 = 0.1 \\times 4 = 0.40$. ثانياً: $v_2 = 0.9(0.40) + 0.1(4) = 0.36 + 0.40 = 0.76$."
+        },
+        {
+          "id": "d3-c6-q4",
+          "question": "Which statement accurately distinguishes Momentum from RMSProp?",
+          "options": [
+            "Momentum averages squared gradients $g_t^2$, while RMSProp averages raw gradients $g_t$",
+            "Momentum averages raw gradients $g_t$ to smooth direction, while RMSProp averages squared gradients $g_t^2$ to adapt step size per parameter",
+            "Momentum causes vanishing learning rate, while RMSProp causes the Symmetry Problem",
+            "They are two different names for the exact same equation"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Momentum tracks EMA of g_t (direction); RMSProp tracks EMA of g_t² (per-parameter adaptive step scale).",
+          "arExplanation": "Momentum يتتبع اتجاه التدرج ($g_t$)، بينما RMSProp يتتبع حجم مربع التدرج ($g_t^2$) لضبط مقياس الخطوة لكل معامل."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c6-1",
+          "front": "What problem does Momentum solve, and what are its update equations?",
+          "back": "Solves the Ravine Problem.\nv_t = β v_{t-1} + (1 - β) g_t  (β ≈ 0.9)\nθ_{t+1} = θ_t - α v_t",
+          "arHint": "يحل مشكلة تذبذب الوادي الضيق بمتوسط متحرك للتدرجات."
+        },
+        {
+          "id": "fc-d3-c6-2",
+          "front": "AdaGrad: key advantage for rare vs. frequent features, and fatal limitation?",
+          "back": "Advantage: Larger LR for rare features, smaller LR for frequent features.\nLimitation: G_t grows forever → Vanishing Learning Rate.",
+          "arHint": "ميزة نادرة ← خطوة أكبر؛ عيبه أنه لا ينسى فيموت معدل التعلّم."
+        },
+        {
+          "id": "fc-d3-c6-3",
+          "front": "How does RMSProp fix AdaGrad?",
+          "back": "Replaces cumulative sum G_t with an Exponential Moving Average: E[g^2]_t = α E[g^2]_{t-1} + (1 - α) g_t^2 (α ≈ 0.9), forgetting old gradients so LR stabilizes.",
+          "arHint": "يستخدم متوسطاً أسياً متحركاً ينسى الماضي فلا يموت معدل التعلّم."
+        }
+      ]
+    },
+    {
+      "id": "d3-c7",
+      "number": 7,
+      "title": "Adam و AdamW، قرارات التصميم، ومعماريات الشبكات (MLP, CNN, RNN)",
+      "enTitle": "Adam, AdamW, Design Choices & Core NN Architectures",
+      "bigPicture": "نصل إلى ذروة اليوم الثالث! سنجمع بين Momentum و RMSProp في مُحسّن واحد عبقري (**Adam**) ونفهم بالأرقام لماذا نحتاج «تصحيح الانحياز» (Bias Correction)، ثم نكتشف الخلل الدقيق في دمج Adam مع L2 الذي أنتج البطل الحديث (**AdamW**). وأخيراً نرتّب خريطة قرارات التصميم ونفرّق بين المعماريات الثلاث الكبرى: **MLP** و **CNN** و **RNN**.",
+      "estimatedMinutes": 26,
+      "concepts": [
+        {
+          "id": "d3-c7-k1",
+          "title": "مُحسّن Adam ولماذا نحتاج تصحيح الانحياز (Bias Correction)؟",
+          "enTerm": "Adam (Momentum + RMSProp + Bias Correction)",
+          "tag": "Slides 63–65 + Notes P65",
+          "story": "سأل العلماء: «لماذا نختار بين Momentum (توجيه ذكي) أو RMSProp (حجم خطوة تكيّفي لكل معامل) بينما يمكننا دمجهما معاً؟» وهكذا وُلد **Adam** (Adaptive Moment Estimation): يحسب $m_t$ (العزم الأول = Momentum بـ $\\beta_1 = 0.9$) ويحسب $v_t$ (العزم الثاني = RMSProp بـ $\\beta_2 = 0.999$). لكن ظهرت مشكلة ذكية في أولى خطوات التدريب (أثبتها الدكتور على السبورة ص65!): لأننا نبدأ بـ $m_0 = 0$ و $v_0 = 0$، يكون $m_1 = 0.9(0) + 0.1 g_1 = 0.1 g_1$ فقط (أي $10\\%$ فقط من التدرج الحقيقي — منحاز بقوة نحو الصفر!) و $v_1 = 0.001 g_1^2$ فقط ($0.1\\%$ فقط!). الحل السحري: **تصحيح الانحياز (Bias Correction)** بالقسمة على $(1 - \\beta^t)$ فيرجع المقياس سليماً $100\\%$ من أول خطوة، ومع تقدّم الخطوات ($t \\to \\infty$) تصبح $\\beta^t \\to 0$ فيختفي التصحيح تلقائياً!",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "m_t = \\beta_1 m_{t-1} + (1-\\beta_1)g_t, \\quad v_t = \\beta_2 v_{t-1} + (1-\\beta_2)g_t^2 \\\\[6pt] \\hat{m}_t = \\frac{m_t}{1 - \\beta_1^t}, \\quad \\hat{v}_t = \\frac{v_t}{1 - \\beta_2^t}, \\qquad \\theta_{t+1} = \\theta_t - \\frac{\\eta}{\\sqrt{\\hat{v}_t} + \\epsilon}\\hat{m}_t",
+              "symbols": [
+                {
+                  "sym": "m_t \\;(\\beta_1=0.9)",
+                  "name": "1st Moment (Momentum)",
+                  "ar": "متوسط التدرجات — يحدد **اتجاه** الحركة."
+                },
+                {
+                  "sym": "v_t \\;(\\beta_2=0.999)",
+                  "name": "2nd Moment (RMSProp)",
+                  "ar": "متوسط مربعات التدرجات — يحدد **مقياس الخطوة** لكل معامل."
+                },
+                {
+                  "sym": "\\hat{m}_t, \\hat{v}_t",
+                  "name": "Bias-Corrected Estimates",
+                  "ar": "تعالج انحياز البداية نحو الصفر لأن $m_0 = v_0 = 0$."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "إثبات السبورة الرقمي (ص65): خطوة Adam الأولى $t = 1$ مع تصحيح الانحياز",
+              "given": "وزن $\\theta_0 = 1.0$، تدرج أول خطوة $g_1 = 2.0$، $\\beta_1 = 0.9$، $\\beta_2 = 0.999$، $m_0 = 0$، $v_0 = 0$، $\\eta = 0.1$، و $\\epsilon \\approx 0$.",
+              "steps": [
+                {
+                  "label": "الخطوة 1: احسب $m_1$ و $v_1$ الخام (قبل التصحيح)",
+                  "detail": "• $m_1 = 0.9(0) + 0.1(2.0) = 0.2$ (أصغر 10 مرات من $g_1 = 2.0$!)\n• $v_1 = 0.999(0) + 0.001(2.0^2) = 0.004$ (أصغر 1000 مرة من $g_1^2 = 4$!)"
+                },
+                {
+                  "label": "الخطوة 2: طبّق تصحيح الانحياز (Bias Correction) عند $t = 1$",
+                  "detail": "• $\\hat{m}_1 = \\frac{0.2}{1 - 0.9^1} = \\frac{0.2}{0.1} = 2.0$ (عاد بالضبط إلى $g_1$!)\n• $\\hat{v}_1 = \\frac{0.004}{1 - 0.999^1} = \\frac{0.004}{0.001} = 4.0$ (عاد بالضبط إلى $g_1^2$!)"
+                },
+                {
+                  "label": "الخطوة 3: احسب تحديث الوزن $\\theta_1$",
+                  "detail": "$$\\theta_1 = 1.0 - \\frac{0.1}{\\sqrt{4.0}} \\times 2.0 = 1.0 - \\frac{0.1}{2} \\times 2 = 1.0 - 0.1 = 0.9$$"
+                },
+                {
+                  "label": "الخطوة 4: ماذا يحدث للتصحيح عند $t = 100$؟",
+                  "detail": "$0.9^{100} \\approx 0.000026 \\implies 1 - \\beta_1^{100} \\approx 1.0$، أي أن القسمة على $1$ تتلاشى تلقائياً بعد استقرار التدريب!"
+                }
+              ],
+              "result": "بدون تصحيح الانحياز عند $t=1$ لكانت النسبة $\\frac{0.2}{\\sqrt{0.004}} = 3.16$ (أكبر من الحقيقي بثلاث مرات وتسبب قفزة خاطئة!). تصحيح الانحياز يضبط البداية بدقة جراحية."
+            }
+          ],
+          "microCheck": {
+            "question": "Why does Adam divide $m_t$ by $(1 - \\beta_1^t)$ and $v_t$ by $(1 - \\beta_2^t)$?",
+            "options": [
+              "To apply L1 sparsity regularization",
+              "To correct initialization bias toward zero during early training steps (since $m_0 = v_0 = 0$)",
+              "To force the learning rate to vanish after 10 epochs",
+              "To make Adam identical to Batch GD"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Bias correction fixes the zero-initialization bias of m_t and v_t in early steps; as t grows, β^t → 0 and the factor approaches 1.",
+            "arExplanation": "لأن $m_0 = v_0 = 0$ تكون القيم الأولية منحازة نحو الصفر بشدة؛ القسمة على $(1 - \\beta^t)$ تعيدها لحجمها الصحيح في البداية وتختفي تلقائياً مع زيادة $t$."
+          }
+        },
+        {
+          "id": "d3-c7-k2",
+          "title": "لماذا يتفوق AdamW على Adam؟ فصل تناقص الأوزان (Decoupled Weight Decay)",
+          "enTerm": "AdamW (Decoupled Weight Decay) — Modern Default",
+          "tag": "Slides 66–70 + Notes P67–68",
+          "story": "معلومة اختبارية رائعة ومكتوبة في سبورة الدكتور (ص67–68)! في **SGD العادي**، إضافة عقوبة Ridge (L2) إلى دالة الخسارة تعادل رياضياً تقليص كل وزن بنسبة ثابتة $(1 - \\eta\\lambda)w$ في كل خطوة (**Weight Decay**). لكن عندما فعلوا نفس الشيء مع **Adam** (أضافوا $\\lambda w$ داخل التدرج $g_t$)، حدثت مشكلة خفية: لأن Adam يقسم التدرج كله على $\\sqrt{\\hat{v}_t}$، فإن عقوبة الوزن أيضاً انقسمت على $\\sqrt{\\hat{v}_t}$! فأصبحت الأوزان ذات التدرجات الكبيرة تحصل على **تنظيم ضعيف جداً** بدل تقليص منتظم! فجاء **AdamW** بحل بسيط وعبقري: **افصل تناقص الأوزان (Decoupled Weight Decay)** عن التدرج، وطبّق $-\\eta\\lambda\\theta_t$ مباشرة على الوزن بعد خطوة Adam! والقاعدة الذهبية في سلايد 70: **ابدأ دائماً بـ AdamW!**",
+          "blocks": [
+            {
+              "type": "mathCard",
+              "latex": "\\theta_{t+1} = \\theta_t - \\underbrace{\\frac{\\eta}{\\sqrt{\\hat{v}_t} + \\epsilon}\\hat{m}_t}_{\\text{Adaptive Adam Step}} - \\underbrace{\\eta \\lambda \\theta_t}_{\\text{Decoupled Weight Decay}}",
+              "symbols": [
+                {
+                  "sym": "\\text{Adam + L2}",
+                  "name": "Coupled (Buggy) Decay",
+                  "ar": "يُضيف $\\lambda \\theta_t$ داخل التدرج $g_t$ فيُقسم على $\\sqrt{\\hat{v}_t}$ ويعتمد على تاريخ التدرجات!"
+                },
+                {
+                  "sym": "-\\eta\\lambda\\theta_t",
+                  "name": "Decoupled Weight Decay (AdamW)",
+                  "ar": "يقلّص كل وزن بنسبة منتظمة $(1 - \\eta\\lambda)$ بمعزل عن $\\sqrt{\\hat{v}_t}$ ← تعميم أفضل!"
+                },
+                {
+                  "sym": "\\lambda \\approx 0.01",
+                  "name": "Weight Decay Coefficient",
+                  "ar": "قوة تقليص الأوزان لمنع Overfitting."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال رقمي: مقارنة تقليص الوزن في Adam + L2 مقابل AdamW",
+              "given": "لنفترض وزناً كبيراً $\\theta = 10$ نريد تقليصه بمعامل $\\lambda = 0.01$ و $\\eta = 0.1$، وكان لهذا الوزن تدرج تاريخي كبير $\\sqrt{\\hat{v}_t} = 20$ (مع افتراض تدرج الخسارة الحالي $= 0$ لعزل أثر التنظيم فقط).",
+              "steps": [
+                {
+                  "label": "في Adam + L2 (المترابط Coupled)",
+                  "detail": "نضيف $\\lambda\\theta = 0.01(10) = 0.1$ للتدرج، ثم يقسمه Adam على $\\sqrt{\\hat{v}_t} = 20$: $$\\text{Shrinkage} = \\frac{0.1}{20} \\times 0.1 = 0.0005 \\text{ فقط!}$$ (ضعُف التنظيم 20 مرة بسبب تاريخ التدرجات الكبير!)."
+                },
+                {
+                  "label": "في AdamW (المفصول Decoupled)",
+                  "detail": "لا يمرّ التنظيم عبر $\\sqrt{\\hat{v}_t}$ أبداً، بل يُطرح مباشرة: $$\\text{Shrinkage} = \\eta \\lambda \\theta = (0.1)(0.01)(10) = 0.01$$ فيتقلص الوزن بانتظام إلى $\\theta_{\\text{new}} = (1 - 0.001)(10) = 9.99$!"
+                }
+              ],
+              "result": "في **AdamW** تحصل كل الأوزان على تقليص حقيقي ومنتظم بغضّ النظر عن $\\sqrt{\\hat{v}_t}$، مما يمنح تعميماً (Generalization) أفضل بكثير — لذلك هو الخيار الافتراضي الأول حديثاً!"
+            }
+          ],
+          "microCheck": {
+            "question": "What is the exact difference between AdamW and standard Adam with L2 regularization, and what is the rule of thumb for choosing an optimizer?",
+            "options": [
+              "AdamW removes Momentum; rule of thumb is to start with AdaGrad",
+              "AdamW decouples weight decay from the adaptive gradient scaling (applying $-\\eta\\lambda\\theta_t$ directly); rule of thumb is to start with AdamW",
+              "AdamW uses L1 penalty instead of L2; rule of thumb is to start with full Batch GD",
+              "AdamW sets $\\beta_1 = \\beta_2 = 0$; rule of thumb is to start with 1-sample SGD"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "AdamW decouples weight decay (-ηλθ) from √v_t scaling for better generalization. Rule of thumb: Start with AdamW!",
+            "arExplanation": "يفصل AdamW تناقص الأوزان عن القسمة على $\\sqrt{\\hat{v}_t}$ ليحقق تنظيماً منتظماً وتعميماً أفضل، والقاعدة العملية الحديثة هي البدء بـ AdamW."
+          }
+        },
+        {
+          "id": "d3-c7-k3",
+          "title": "قرارات تصميم الشبكة العصبية والمعماريات الثلاث الأساسية (MLP, CNN, RNN)",
+          "enTerm": "Design Choices & Core Architectures: MLP, CNN, RNN",
+          "tag": "Slides 71 & 75",
+          "story": "في نهاية اليوم الثالث يضع الدكتور أمامك «لوحة القيادة الكاملة» لمهندس التعلّم العميق: قبل أن تكتب سطر كود واحد، تتخذ مجموعتين من القرارات: **(1) معمارية النموذج (Model Architecture)** و **(2) استراتيجية التدريب (Training Strategy)**. وأول قرار في المعمارية يعتمد على **نوع بياناتك**: إذا كانت جداول أرقام (Tabular) فاختر **MLP**، وإذا كانت صوراً (Images) فاختر **CNN**، وإذا كانت سلاسل زمنية أو نصوصاً متتابعة (Sequences / Time Series) فاختر **RNN** ومتغيراتها!",
+          "blocks": [
+            {
+              "type": "compareTable",
+              "headers": [
+                "Architecture",
+                "Full Name & Mechanism",
+                "Best Data Type",
+                "أمثلة تطبيقية بالعربي"
+              ],
+              "rows": [
+                [
+                  "MLP",
+                  "Multilayer Perceptron (Fully Connected Layers)",
+                  "Tabular / Structured Data",
+                  "جداول أسعار المنازل، بيانات العملاء، القياسات الطبية الرقمية."
+                ],
+                [
+                  "CNN",
+                  "Convolutional Neural Network (Spatial Filters)",
+                  "Images & Grids (2D/3D)",
+                  "تصنيف الصور، الأشعة الطبية، كشف الأجسام في الكاميرا."
+                ],
+                [
+                  "RNN & Variants",
+                  "Recurrent Neural Network (Memory across steps)",
+                  "Sequences & Time Series",
+                  "توقع أسعار الأسهم/الطقس عبر الزمن، الكلام، السلاسل النصية."
+                ]
+              ]
+            },
+            {
+              "type": "termCards",
+              "cards": [
+                {
+                  "en": "1. Model Architecture Decisions",
+                  "enSub": "Architecture (MLP/CNN/RNN) • Depth & Width • Hidden Activations • Output Shape & Activation",
+                  "ar": "اختيار نوع الشبكة حسب نوع البيانات، عدد الطبقات المخفية وعصبوناتها، دوال التفعيل (غالباً ReLU)، وتصميم طبقة الإخراج حسب المهمة."
+                },
+                {
+                  "en": "2. Training Strategy Decisions",
+                  "enSub": "Loss Function • Optimizer (Start with AdamW) • Hyperparameters (LR, Batch Size, Epochs)",
+                  "ar": "اختيار دالة الخسارة المناسبة، المُحسّن (ابدأ بـ AdamW)، وضبط المعاملات الفائقة: معدل التعلّم، حجم الدفعة، وعدد الحقب."
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "title": "مثال تصميمي متكامل: كيف تملأ بطاقة القرار لـ 3 مشاريع حقيقية؟",
+              "given": "طُلب منك تصميم خطة كاملة (Architecture + Output + Loss + Optimizer) لثلاث مسائل مختلفة.",
+              "steps": [
+                {
+                  "label": "المشروع 1: جدول بنكي بـ 15 عموداً لتوقع تسرّب العميل (Churn: Yes/No)",
+                  "detail": "• المعمارية: **MLP** (بيانات جدولية) بإدخال $15$ وطبقات مخفية ReLU.\n• الإخراج والخسارة: $1$ عصبون **Sigmoid** + **Binary Cross-Entropy**.\n• المُحسّن: **AdamW** مع Mini-Batch (مثلاً 32 أو 64)."
+                },
+                {
+                  "label": "المشروع 2: صور أشعة سينية لتشخيص 4 أنواع من الالتهاب الرئوي",
+                  "detail": "• المعمارية: **CNN** (بيانات صورية).\n• الإخراج والخسارة: $4$ عصبونات **Softmax** + **Cross-Entropy**.\n• المُحسّن: **AdamW**."
+                },
+                {
+                  "label": "المشروع 3: سلسلة قراءات استهلاك الكهرباء خلال آخر 24 ساعة لتوقع استهلاك الساعة القادمة",
+                  "detail": "• المعمارية: **RNN** (سلسلة زمنية Sequence).\n• الإخراج والخسارة: $1$ عصبون **Linear** + **MSE** (توقع رقم مستمر).\n• المُحسّن: **AdamW**."
+                }
+              ],
+              "result": "بهذه البطاقة الذهنية البسيطة (نوع البيانات ← المعمارية | نوع الهدف ← الإخراج والخسارة | المُحسّن ← AdamW) تحل أي سؤال تصميمي في الاختبار بثقة تامة!"
+            },
+            {
+              "type": "widget",
+              "widgetType": "classifier",
+              "heading": "تدريب سريع: اختر المعمارية الأنسب لكل نوع بيانات",
+              "config": {
+                "instruction": "حدّد المعمارية الأساسية الأنسب لكل مسألة:",
+                "choices": ["MLP", "CNN", "RNN & Variants"],
+                "items": [
+                  {
+                    "text": "Tabular CSV of 20 patient lab measurements to predict hospital readmission.",
+                    "answer": "MLP",
+                    "why": "بيانات جدولية منظمة (Tabular) ← الشبكة الكثيفة MLP هي الأنسب."
+                  },
+                  {
+                    "text": "Detecting skin cancer from 256×256 dermatology photographs.",
+                    "answer": "CNN",
+                    "why": "بيانات صورية (Images) ← الشبكة الالتفافية CNN تلتقط الأنماط المكانية."
+                  },
+                  {
+                    "text": "Forecasting next-day solar power output from the past 30 days of hourly readings.",
+                    "answer": "RNN & Variants",
+                    "why": "سلسلة زمنية متتابعة (Time Series / Sequence) ← RNN ومتغيراتها."
+                  }
+                ]
+              }
+            }
+          ],
+          "microCheck": {
+            "question": "Which pairing of Data Type → Core Neural Network Architecture is completely correct?",
+            "options": [
+              "Images → MLP; Tabular → RNN; Time Series → CNN",
+              "Tabular → MLP; Images → CNN; Sequences & Time Series → RNN & variants",
+              "Tabular → CNN; Images → RNN; Sequences → MLP",
+              "All three data types must strictly use 1-layer linear perceptrons"
+            ],
+            "correctIndex": 1,
+            "enTakeaway": "Core Architectures: MLP → Tabular | CNN → Images | RNN & variants → Sequences & Time Series.",
+            "arExplanation": "التقسيم القياسي: MLP للجداول، CNN للصور، و RNN ومتغيراتها للسلاسل الزمنية والبيانات المتتابعة."
+          }
+        }
+      ],
+      "examTraps": [
+        "فخ شائع: في **Adam**، العزم الأول $m_t$ يمثل **Momentum** ($\\beta_1 = 0.9$) والعزم الثاني $v_t$ يمثل **RMSProp** ($\\beta_2 = 0.999$) — لا تقلب الرمزين!",
+        "فخ شائع: **Adam + L2** ليس مكافئاً لـ **AdamW**! في SGD يتكافآن، أما في Adam فوجود المقام $\\sqrt{\\hat{v}_t}$ يكسر التكافؤ، ولهذا اخترعوا AdamW بفصل تناقص الأوزان.",
+        "فخ شائع: القاعدة العملية لاختيار المُحسّن في الاختبار (سلايد 70): **Start with AdamW!**"
+      ],
+      "activeRecall": {
+        "prompt": "أجب من ذاكرتك على الأسئلة التالية التي تغطي مفاهيم المجموعة السابعة:",
+        "questions": [
+          {
+            "id": "d3-c7-rq1",
+            "conceptTitle": "مُحسّن Adam وتصحيح الانحياز",
+            "question": "ما المكوّنات الثلاثة التي يجمعها Adam؟ ولماذا نحتاج تصحيح الانحياز (Bias Correction) في الخطوات الأولى، وماذا يحدث له عندما يكبر $t$؟",
+            "requiredTerms": ["Adam", "Momentum", "RMSProp", "Bias Correction", "Zero"],
+            "referenceAnswer": "Adam combines Momentum (m_t, beta1=0.9), RMSProp adaptive LR (v_t, beta2=0.999), and Bias Correction (m_hat = m_t/(1-beta1^t), v_hat = v_t/(1-beta2^t)). Bias correction fixes initialization bias toward zero in early steps (since m_0=v_0=0) and fades away as t grows because beta^t approaches 0."
+          },
+          {
+            "id": "d3-c7-rq2",
+            "conceptTitle": "مُحسّن AdamW",
+            "question": "ما العيب في دمج Adam مع L2 التقليدي؟ وكيف يحله AdamW؟ وما القاعدة العملية عند اختيار المُحسّن؟",
+            "requiredTerms": ["AdamW", "Decoupled Weight Decay", "L2", "Generalization"],
+            "referenceAnswer": "In standard Adam + L2, the penalty lambda*w is added to the gradient and scaled by 1/sqrt(v_t), breaking uniform weight decay. AdamW uses Decoupled Weight Decay (-eta*lambda*theta_t applied directly), giving uniform decay and better generalization. Rule of thumb: Start with AdamW."
+          },
+          {
+            "id": "d3-c7-rq3",
+            "conceptTitle": "قرارات التصميم والمعماريات الثلاث",
+            "question": "ما المعماريات الثلاث الأساسية للشبكات العصبية ونوع البيانات المناسب لكل منها؟ وما القرارات الرئيسية في Model Architecture و Training Strategy؟",
+            "requiredTerms": ["MLP", "CNN", "RNN", "Tabular", "Images", "Sequences"],
+            "referenceAnswer": "MLP (fully connected) is for tabular data, CNN is for images, and RNN & variants are for sequences/time series. Design decisions split into Model Architecture (architecture, depth/width, activations, output shape) and Training Strategy (loss function, optimizer, LR, batch size, epochs)."
+          }
+        ],
+        "minWords": 15,
+        "requiredTerms": ["Adam", "Bias Correction", "AdamW", "Decoupled Weight Decay", "MLP", "CNN", "RNN"],
+        "referenceAnswer": "Adam combines Momentum, RMSProp, and Bias Correction (fixing early zero-initialization bias). AdamW decouples weight decay from adaptive gradient scaling for better generalization and is the recommended starting optimizer. Core architectures map to data types: MLP for tabular, CNN for images, and RNN for sequences/time series."
+      },
+      "quiz": [
+        {
+          "id": "d3-c7-q1",
+          "question": "In Adam with $\\beta_1 = 0.9$ and $m_0 = 0$, if the first gradient is $g_1 = 5$, what are $m_1$ (uncorrected) and $\\hat{m}_1$ (bias-corrected)?",
+          "options": [
+            "$m_1 = 5.0$, $\\hat{m}_1 = 0.5$",
+            "$m_1 = 0.5$, $\\hat{m}_1 = 5.0$",
+            "$m_1 = 4.5$, $\\hat{m}_1 = 5.0$",
+            "$m_1 = 0.5$, $\\hat{m}_1 = 0.55$"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "m_1 = 0.9(0) + 0.1(5) = 0.5; m_hat_1 = 0.5 / (1 - 0.9^1) = 0.5 / 0.1 = 5.0.",
+          "arExplanation": "قبل التصحيح: $m_1 = 0.1 \\times 5 = 0.5$ فقط! وبعد القسمة على $(1 - 0.9^1) = 0.1$ نرجع إلى $\\hat{m}_1 = 5.0$."
+        },
+        {
+          "id": "d3-c7-q2",
+          "question": "Why does coupling L2 regularization into the gradient of standard Adam fail to act as true uniform Weight Decay?",
+          "options": [
+            "Because Adam ignores all gradients larger than 1",
+            "Because the L2 term $\\lambda w$ gets divided by $\\sqrt{\\hat{v}_t}$, making weight shrinkage depend on gradient history instead of decaying uniformly",
+            "Because Adam does not use a learning rate $\\eta$",
+            "Because L2 regularization only works for ReLU networks"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Coupled L2 inside Adam gets scaled by 1/√v_t; AdamW decouples weight decay (-ηλθ) so every weight decays uniformly.",
+          "arExplanation": "إدخال $\\lambda w$ داخل التدرج يجعله يُقسم على $\\sqrt{\\hat{v}_t}$، فيتأثر بتاريخ التدرجات؛ بينما AdamW يطبّق $-\\eta\\lambda\\theta_t$ مباشرة."
+        },
+        {
+          "id": "d3-c7-q3",
+          "question": "Which optimizer is recommended by the lecture's Rule of Thumb as the best modern starting point for most Deep Learning tasks?",
+          "options": [
+            "Pure 1-sample SGD without momentum",
+            "AdaGrad",
+            "AdamW",
+            "Full Batch GD"
+          ],
+          "correctIndex": 2,
+          "enTakeaway": "Rule of Thumb (Slide 70): Start with AdamW!",
+          "arExplanation": "توصية السلايد 70 الصريحة: ابدأ بـ **AdamW** لأنه يجمع سرعة Adam وتكيّفه مع التعميم الممتاز لفصل Weight Decay."
+        },
+        {
+          "id": "d3-c7-q4",
+          "question": "You need to build a Deep Learning model to predict daily stock volatility from the past 60 days of sequential market prices. Which architecture and output/loss pair should you start with?",
+          "options": [
+            "CNN + Softmax + Cross-Entropy",
+            "RNN (or variant) + 1 Linear output + MSE",
+            "MLP + 1 Sigmoid output + Binary Cross-Entropy",
+            "CNN + 1 Sigmoid output + MSE"
+          ],
+          "correctIndex": 1,
+          "enTakeaway": "Sequential time-series data → RNN; predicting a continuous number → 1 Linear output + MSE.",
+          "arExplanation": "البيانات سلسلة زمنية (60 يوماً متتابعة) ← **RNN**، والمطلوب توقع رقم مستمر (التقلب) ← عصبون خطي واحد + **MSE**."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc-d3-c7-1",
+          "front": "What 3 ideas does Adam combine, and what are its default β values?",
+          "back": "1. Momentum (m_t, β1 = 0.9)\n2. RMSProp adaptive LR (v_t, β2 = 0.999)\n3. Bias Correction (divide by 1 - β^t)",
+          "arHint": "يجمع الزخم + التكيّف لكل معامل + تصحيح انحياز البداية."
+        },
+        {
+          "id": "fc-d3-c7-2",
+          "front": "Why does Adam need Bias Correction at t = 1, and what happens as t → ∞?",
+          "back": "Since m_0 = v_0 = 0, m_1 = 0.1 g_1 (biased toward 0). Dividing by (1 - β^t) restores the true scale. As t → ∞, β^t → 0 so the denominator → 1.",
+          "arHint": "يعوض انحياز البداية الصفرية في الخطوات الأولى، ثم يتلاشى أثره تلقائياً."
+        },
+        {
+          "id": "fc-d3-c7-3",
+          "front": "How does AdamW improve upon Adam + L2?",
+          "back": "AdamW decouples weight decay from the gradient update (subtracting ηλθ directly instead of dividing λθ by √v_t), giving uniform decay and better generalization.",
+          "arHint": "يفصل تناقص الأوزان عن القسمة على √v_t فيحقق تعميماً أفضل — وهو الخيار الافتراضي الأول."
+        },
+        {
+          "id": "fc-d3-c7-4",
+          "front": "Map the 3 core Deep Learning architectures (MLP, CNN, RNN) to their primary data types.",
+          "back": "• MLP (Fully Connected) → Tabular data\n• CNN (Convolutional) → Images\n• RNN & variants (Recurrent) → Sequences & Time Series",
+          "arHint": "MLP للجداول | CNN للصور | RNN للسلاسل الزمنية والنصوص المتتابعة."
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ export const MASTER_AI_PROMPT = `أنت خبير تصميم تعليمي (Instru
 1. الشرح والأمثلة والتشبيهات من الصفر وتعليل الإجابات: باللغة العربية الواضحة والمريحة.
 2. المصطلحات المطلوب حفظها، القواعد المختصرة، جميع أسئلة microCheck و quiz، وبطاقات flashcards: باللغة الإنجليزية الدقيقة المطابقة للاختبار.
 3. قسّم المنهج إلى مجموعات مترابطة (clusters)، كل مجموعة تحتوي 2 إلى 4 مفاهيم (concepts) فقط لتقليل الحمل المعرفي.
-4. لكل مفهوم (concept): ابدأ بـ story (تشبيه واقعي من الصفر)، ثم blocks منظمة (termCards / compareTable / flowSteps / mathCard مع LaTeX وشرح كل رمز / codeBlock / widget)، ثم microCheck (سؤال MCQ إنجليزي واحد فوري).
+4. لكل مفهوم (concept): ابدأ بـ story (تشبيه واقعي من الصفر)، ثم blocks منظمة (termCards / compareTable / flowSteps / mathCard مع LaTeX وشرح كل رمز / workedExample بمثال رقمي محلول خطوة بخطوة لكل مفهوم رياضي / codeBlock / widget)، ثم microCheck (سؤال MCQ إنجليزي واحد فوري). يمكنك استخدام صيغ LaTeX داخل النص مثل $z = w^T x + b$ أو $$...$$ للمعادلات المستقلة.
 5. لكل مجموعة: أضف examTraps (فخاخ الاختبار)، activeRecall (أسئلة استرجاع مقسمة لكل مفهوم داخل مصفوفة questions: كل سؤال يختبر مفهوماً واحداً + requiredTerms بالإنجليزي + referenceAnswer بالإنجليزي)، quiz (4 إلى 6 أسئلة MCQ إنجليزية تطبيقية)، و flashcards (4 إلى 6 بطاقات إنجليزية مع arHint).
 6. أخرج كود JSON صافي فقط بدون أي نص خارجه أو علامات markdown.
 

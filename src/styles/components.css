@@ -606,6 +606,7 @@
   padding: 1px 7px;
   border-radius: 4px;
   direction: ltr;
+  unicode-bidi: isolate;
   display: inline-block;
   transition: filter 160ms var(--ease);
 }
@@ -654,6 +655,7 @@
   font-weight: 600;
   color: var(--term-ink);
   direction: ltr;
+  unicode-bidi: isolate;
   text-align: left;
   margin-bottom: 4px;
 }
@@ -663,6 +665,7 @@
   font-size: 0.76rem;
   color: var(--ink-muted);
   direction: ltr;
+  unicode-bidi: isolate;
   text-align: left;
   margin-bottom: 6px;
 }
@@ -713,7 +716,16 @@
   font-weight: 600;
   color: var(--term-ink);
   direction: ltr;
+  unicode-bidi: isolate;
   text-align: left;
+}
+
+.compare-table th.cell-ltr,
+.compare-table td.cell-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-family: var(--font-latin);
 }
 
 /* Flow Steps */
@@ -767,6 +779,7 @@
 
 .math-equation {
   direction: ltr;
+  unicode-bidi: isolate;
   overflow-x: auto;
   text-align: center;
   padding: 6px 0 12px;
@@ -775,6 +788,144 @@
 
 .math-equation .katex-display {
   margin: 0.3em 0;
+}
+
+/* BiDi Isolation & Inline / Display KaTeX inside Arabic Prose */
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline;
+  font-family: var(--font-latin);
+}
+
+.katex,
+.math-inline {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+  padding: 0 3px;
+  color: var(--ink-primary);
+}
+
+.math-inline .katex {
+  font-size: 1.02em;
+}
+
+.math-display {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: center;
+  overflow-x: auto;
+  padding: 10px 14px;
+  margin: 10px 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+}
+
+.math-display .katex-display {
+  margin: 0.15em 0;
+}
+
+/* Worked Numerical Example Block */
+.worked-example {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-default);
+  border-right: 3px solid var(--accent);
+}
+
+.worked-example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.worked-example-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.worked-example-given {
+  font-size: 0.87rem;
+  color: var(--ink-secondary);
+  line-height: 1.75;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 12px;
+}
+
+.worked-example-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.worked-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.865rem;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+}
+
+.worked-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.worked-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.worked-step-label {
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: 2px;
+}
+
+.worked-step-detail {
+  white-space: pre-line;
+}
+
+.worked-example-result {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  color: var(--ink-primary);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.worked-example-result strong {
+  color: var(--ok-ink);
 }
 
 .symbol-list {
@@ -966,6 +1117,7 @@
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   direction: ltr;
+  unicode-bidi: isolate;
   display: inline-block;
 }
 
@@ -995,6 +1147,7 @@
   font-weight: 600;
   color: var(--ink-primary);
   direction: ltr;
+  unicode-bidi: isolate;
   text-align: left;
   line-height: 1.55;
   margin-bottom: 14px;
@@ -1117,6 +1270,7 @@
   font-family: var(--font-latin);
   font-size: 0.86rem;
   direction: ltr;
+  unicode-bidi: isolate;
   text-align: left;
   padding: 8px 12px;
   margin: 8px 0;

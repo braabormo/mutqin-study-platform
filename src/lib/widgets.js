@@ -38,6 +38,12 @@ export function mountWidget(containerEl, widgetType, config = {}) {
       return mountSvmMarginSim(containerEl, config);
     case "giniSim":
       return mountGiniSim(containerEl, config);
+    case "activationSim":
+      return mountActivationSim(containerEl, config);
+    case "paramCounterSim":
+      return mountParamCounterSim(containerEl, config);
+    case "optimizerSim":
+      return mountOptimizerSim(containerEl, config);
     default:
       containerEl.innerHTML = `<p style="font-size:0.84rem; color:var(--ink-muted);">Widget "${esc(widgetType)}" is not supported.</p>`;
   }
@@ -781,4 +787,342 @@ function mountGiniSim(el) {
     el.querySelectorAll(".gn-p").forEach((b) => b.addEventListener("click", () => { blueCount = Number(b.dataset.b); render(); }));
   }
   render();
+}
+
+// 13. ACTIVATION FUNCTIONS & DERIVATIVES SIMULATOR (ReLU, Leaky ReLU, Sigmoid, Tanh)
+function mountActivationSim(el) {
+  let fn = "relu";
+  let z = -2.0;
+
+  const funcs = {
+    relu: {
+      name: "ReLU",
+      formula: "max(0, z)",
+      yRange: [-1.2, 5.2],
+      f: (x) => Math.max(0, x),
+      df: (x) => (x > 0 ? 1 : 0)
+    },
+    leaky: {
+      name: "Leaky ReLU (α=0.1)",
+      formula: "max(0.1z, z)",
+      yRange: [-1.2, 5.2],
+      f: (x) => (x >= 0 ? x : 0.1 * x),
+      df: (x) => (x >= 0 ? 1 : 0.1)
+    },
+    sigmoid: {
+      name: "Sigmoid σ(z)",
+      formula: "1 / (1 + e⁻ᶻ)",
+      yRange: [-0.2, 1.2],
+      f: (x) => 1 / (1 + Math.exp(-x)),
+      df: (x) => {
+        const s = 1 / (1 + Math.exp(-x));
+        return s * (1 - s);
+      }
+    },
+    tanh: {
+      name: "Tanh(z)",
+      formula: "(eᶻ − e⁻ᶻ) / (eᶻ + e⁻ᶻ)",
+      yRange: [-1.25, 1.25],
+      f: (x) => Math.tanh(x),
+      df: (x) => {
+        const t = Math.tanh(x);
+        return 1 - t * t;
+      }
+    }
+  };
+
+  el.innerHTML = `
+    <div class="btn-row" style="margin-bottom:12px;">
+      <button class="btn btn-xs btn-primary act-fn" data-fn="relu">ReLU</button>
+      <button class="btn btn-xs btn-secondary act-fn" data-fn="leaky">Leaky ReLU</button>
+      <button class="btn btn-xs btn-secondary act-fn" data-fn="sigmoid">Sigmoid</button>
+      <button class="btn btn-xs btn-secondary act-fn" data-fn="tanh">Tanh</button>
+      <button class="btn btn-xs btn-ghost act-z" data-z="-4">z = -4</button>
+      <button class="btn btn-xs btn-ghost act-z" data-z="0">z = 0</button>
+      <button class="btn btn-xs btn-ghost act-z" data-z="4">z = +4</button>
+    </div>
+    <div class="widget-split">
+      <div class="svg-wrapper"><svg class="act-svg" viewBox="0 0 400 200" width="100%" height="200"></svg></div>
+      <div class="widget-controls">
+        <label>Input <strong class="en-inline">z</strong>: <strong class="act-z-val tabular" dir="ltr">-2.0</strong>
+          <input type="range" class="act-sl" min="-5" max="5" step="0.1" value="-2" />
+        </label>
+        <div class="widget-kpi-row">
+          <div class="mini-kpi"><span>Output f(z)</span><strong class="act-fz tabular" dir="ltr"></strong></div>
+          <div class="mini-kpi"><span>Derivative f'(z)</span><strong class="act-dfz tabular" dir="ltr"></strong></div>
+        </div>
+        <div class="lab-insight act-msg"></div>
+      </div>
+    </div>
+  `;
+
+  const svg = el.querySelector(".act-svg");
+  const sl = el.querySelector(".act-sl");
+  const fzEl = el.querySelector(".act-fz");
+  const dfzEl = el.querySelector(".act-dfz");
+  const msgEl = el.querySelector(".act-msg");
+
+  function draw() {
+    const spec = funcs[fn];
+    el.querySelector(".act-z-val").textContent = z >= 0 ? `+${z.toFixed(1)}` : z.toFixed(1);
+    sl.value = z;
+    el.querySelectorAll(".act-fn").forEach((b) => {
+      const active = b.dataset.fn === fn;
+      b.classList.toggle("btn-primary", active);
+      b.classList.toggle("btn-secondary", !active);
+    });
+
+    const val = spec.f(z);
+    const der = spec.df(z);
+    fzEl.textContent = val.toFixed(3);
+    dfzEl.textContent = der.toFixed(4);
+    dfzEl.style.color = der < 0.05 ? "var(--err-ink)" : "var(--ok-ink)";
+
+    const [yMin, yMax] = spec.yRange;
+    const toX = (x) => 36 + ((x + 5) / 10) * 336;
+    const toY = (y) => 176 - ((y - yMin) / (yMax - yMin)) * 156;
+
+    let dF = "", dD = "";
+    for (let x = -5; x <= 5.01; x += 0.12) {
+      dF += (dF ? " L " : "M ") + `${toX(x).toFixed(1)} ${toY(spec.f(x)).toFixed(1)}`;
+      dD += (dD ? " L " : "M ") + `${toX(x).toFixed(1)} ${toY(spec.df(x)).toFixed(1)}`;
+    }
+
+    const xAxisY = toY(0);
+    const yAxisX = toX(0);
+
+    svg.innerHTML = `
+      <line x1="30" y1="${xAxisY}" x2="378" y2="${xAxisY}" stroke="var(--border-strong)" stroke-width="1.1" />
+      <line x1="${yAxisX}" y1="14" x2="${yAxisX}" y2="184" stroke="var(--border-strong)" stroke-width="1.1" />
+      <path d="${dD}" fill="none" stroke="#D97706" stroke-width="1.7" stroke-dasharray="4 3" />
+      <path d="${dF}" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+      <line x1="${toX(z)}" y1="14" x2="${toX(z)}" y2="184" stroke="var(--border-default)" stroke-width="1" stroke-dasharray="2 2" />
+      <circle cx="${toX(z)}" cy="${toY(val)}" r="5" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="1.8" />
+      <circle cx="${toX(z)}" cy="${toY(der)}" r="4" fill="#D97706" stroke="var(--bg-surface)" stroke-width="1.6" />
+      <text x="36" y="194" fill="var(--ink-muted)" font-size="9.5" font-family="IBM Plex Mono, monospace">-5</text>
+      <text x="${yAxisX - 3}" y="194" fill="var(--ink-muted)" font-size="9.5" font-family="IBM Plex Mono, monospace">0</text>
+      <text x="362" y="194" fill="var(--ink-muted)" font-size="9.5" font-family="IBM Plex Mono, monospace">+5</text>
+      <text x="276" y="24" fill="var(--accent)" font-size="9.5" font-family="IBM Plex Mono, monospace">━━ f(z)</text>
+      <text x="276" y="38" fill="#B45309" font-size="9.5" font-family="IBM Plex Mono, monospace">--- f'(z)</text>
+    `;
+
+    if (fn === "relu" && z <= 0) {
+      msgEl.innerHTML = `<span class="chip chip-err">Dying ReLU</span> عند <code class="en-inline">z ≤ 0</code> تكون المشتقة صفراً تماماً (<code class="en-inline">f'(z) = 0</code>) فيتوقف تحديث الوزن!`;
+    } else if (fn === "leaky" && z < 0) {
+      msgEl.innerHTML = `<span class="chip chip-ok">Alive! (Leaky ReLU)</span> رغم أن <code class="en-inline">z < 0</code>، بقيت المشتقة <code class="en-inline">α = 0.1</code> غير صفرية فلا يموت العصبون.`;
+    } else if ((fn === "sigmoid" || fn === "tanh") && Math.abs(z) >= 3) {
+      msgEl.innerHTML = `<span class="chip chip-err">Vanishing Gradient</span> في الأطراف (<code class="en-inline">|z| ≥ 3</code>) يتسطّح المنحنى وتصبح المشتقة شبه صفر (<code class="en-inline">${der.toFixed(4)}</code>) فيبطؤ التعلّم بشدة.`;
+    } else {
+      msgEl.innerHTML = `<strong>${esc(spec.name)}</strong> (<code class="en-inline">${esc(spec.formula)}</code>): المشتقة <code class="en-inline">${der.toFixed(3)}</code> نشطة وتسمح بتحديث الأوزان في الـ Backpropagation.`;
+    }
+  }
+
+  sl.addEventListener("input", () => { z = Number(sl.value); draw(); });
+  el.querySelectorAll(".act-fn").forEach((b) => b.addEventListener("click", () => { fn = b.dataset.fn; draw(); }));
+  el.querySelectorAll(".act-z").forEach((b) => b.addEventListener("click", () => { z = Number(b.dataset.z); draw(); }));
+  draw();
+}
+
+// 14. NEURAL NETWORK PARAMETER COUNTER SIMULATOR
+function mountParamCounterSim(el) {
+  let arch = [8, 20, 5, 3, 2]; // Instructor Whiteboard Ex 1 (= 311)
+
+  function render() {
+    let total = 0;
+    const rows = [];
+    for (let i = 1; i < arch.length; i++) {
+      const nIn = arch[i - 1];
+      const nOut = arch[i];
+      const weights = nOut * nIn;
+      const biases = nOut;
+      const layerParams = weights + biases;
+      total += layerParams;
+      const label = i === arch.length - 1 ? `Output Layer (L${i})` : `Hidden Layer ${i}`;
+      rows.push({ label, nIn, nOut, weights, biases, layerParams });
+    }
+
+    el.innerHTML = `
+      <div class="btn-row" style="margin-bottom:12px;">
+        <button class="btn btn-xs ${arch.join(",") === "8,20,5,3,2" ? "btn-primary" : "btn-secondary"} pc-preset" data-a="8,20,5,3,2">مثال الدكتور 1 (8→20→5→3→2)</button>
+        <button class="btn btn-xs ${arch.join(",") === "8,4,3,4,1" ? "btn-primary" : "btn-secondary"} pc-preset" data-a="8,4,3,4,1">مثال الدكتور 2 (8→4→3→4→1)</button>
+        <button class="btn btn-xs ${arch.join(",") === "4,6,3" ? "btn-primary" : "btn-secondary"} pc-preset" data-a="4,6,3">شبكة صغيرة (4→6→3)</button>
+      </div>
+      <div class="widget-controls">
+        <div class="widget-kpi-row">
+          <div class="mini-kpi"><span>Architecture</span><strong class="tabular" dir="ltr">${arch.join(" → ")}</strong></div>
+          <div class="mini-kpi"><span>Total Parameters</span><strong class="tabular" dir="ltr" style="color:var(--accent);">${total.toLocaleString()}</strong></div>
+        </div>
+        <div class="table-scroll" style="margin:6px 0;">
+          <table class="compare-table" dir="ltr" style="font-family:var(--font-mono); font-size:0.78rem;">
+            <thead>
+              <tr>
+                <th class="cell-ltr">Layer</th>
+                <th class="cell-ltr">W Shape (nₗ × nₗ₋₁)</th>
+                <th class="cell-ltr">b Shape</th>
+                <th class="cell-ltr">Calculation</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows
+                .map(
+                  (r) => `<tr>
+                    <td class="cell-ltr">${esc(r.label)}</td>
+                    <td class="cell-ltr">(${r.nOut} × ${r.nIn}) = ${r.weights}</td>
+                    <td class="cell-ltr">(${r.nOut} × 1) = ${r.biases}</td>
+                    <td class="cell-ltr"><strong>${r.weights} + ${r.biases} = ${r.layerParams}</strong></td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="lab-insight">
+          القاعدة الذهبية لكل طبقة: <code class="en-inline">Params(l) = n_l × n_(l-1) + n_l</code> (أوزان الوصلات + انحياز واحد لكل عصبون في الطبقة الحالية). المجموع = <strong dir="ltr">${rows.map((r) => r.layerParams).join(" + ")} = ${total}</strong>.
+        </div>
+      </div>
+    `;
+
+    el.querySelectorAll(".pc-preset").forEach((b) => {
+      b.addEventListener("click", () => {
+        arch = b.dataset.a.split(",").map(Number);
+        render();
+      });
+    });
+  }
+  render();
+}
+
+// 15. OPTIMIZER RAVINE SIMULATOR (SGD vs Momentum vs RMSProp vs Adam)
+function mountOptimizerSim(el) {
+  let opt = "sgd";
+  let lr = 0.45;
+
+  // Elongated ravine: J(x, y) = 0.08 x^2 + 1.8 y^2 (gentle along x, steep along y)
+  function simulate(method, eta) {
+    let x = -4.2, y = 1.15;
+    let vx = 0, vy = 0; // momentum / first moment
+    let sx = 0, sy = 0; // RMSProp / second moment
+    const eps = 1e-8;
+    const pts = [{ x, y }];
+
+    for (let t = 1; t <= 22; t++) {
+      const gx = 0.16 * x;
+      const gy = 3.6 * y;
+      if (method === "sgd") {
+        x -= eta * gx;
+        y -= eta * gy;
+      } else if (method === "momentum") {
+        const b = 0.85;
+        vx = b * vx + (1 - b) * gx;
+        vy = b * vy + (1 - b) * gy;
+        x -= eta * 2.2 * vx;
+        y -= eta * 2.2 * vy;
+      } else if (method === "rmsprop") {
+        const a = 0.9;
+        sx = a * sx + (1 - a) * gx * gx;
+        sy = a * sy + (1 - a) * gy * gy;
+        x -= (eta * 0.45 / (Math.sqrt(sx) + eps)) * gx;
+        y -= (eta * 0.45 / (Math.sqrt(sy) + eps)) * gy;
+      } else {
+        // Adam
+        const b1 = 0.85, b2 = 0.99;
+        vx = b1 * vx + (1 - b1) * gx;
+        vy = b1 * vy + (1 - b1) * gy;
+        sx = b2 * sx + (1 - b2) * gx * gx;
+        sy = b2 * sy + (1 - b2) * gy * gy;
+        const mhx = vx / (1 - Math.pow(b1, t));
+        const mhy = vy / (1 - Math.pow(b1, t));
+        const vhx = sx / (1 - Math.pow(b2, t));
+        const vhy = sy / (1 - Math.pow(b2, t));
+        x -= (eta * 0.55 / (Math.sqrt(vhx) + eps)) * mhx;
+        y -= (eta * 0.55 / (Math.sqrt(vhy) + eps)) * mhy;
+      }
+      x = Math.max(-4.8, Math.min(4.8, x));
+      y = Math.max(-1.6, Math.min(1.6, y));
+      pts.push({ x, y });
+    }
+    const last = pts[pts.length - 1];
+    const finalLoss = 0.08 * last.x * last.x + 1.8 * last.y * last.y;
+    return { pts, finalLoss };
+  }
+
+  el.innerHTML = `
+    <div class="btn-row" style="margin-bottom:12px;">
+      <button class="btn btn-xs btn-primary opt-m" data-m="sgd">SGD (Ravine Bounce)</button>
+      <button class="btn btn-xs btn-secondary opt-m" data-m="momentum">Momentum</button>
+      <button class="btn btn-xs btn-secondary opt-m" data-m="rmsprop">RMSProp</button>
+      <button class="btn btn-xs btn-secondary opt-m" data-m="adam">Adam</button>
+    </div>
+    <div class="widget-split">
+      <div class="svg-wrapper"><svg class="opt-svg" viewBox="0 0 400 190" width="100%" height="190"></svg></div>
+      <div class="widget-controls">
+        <label>Step Scale <strong class="en-inline">η</strong>: <strong class="opt-lr-val tabular" dir="ltr">0.45</strong>
+          <input type="range" class="opt-sl" min="0.15" max="0.55" step="0.05" value="0.45" />
+        </label>
+        <div class="widget-kpi-row">
+          <div class="mini-kpi"><span>Steps Simulated</span><strong class="tabular">22</strong></div>
+          <div class="mini-kpi"><span>Final Loss J(w)</span><strong class="opt-loss tabular" dir="ltr"></strong></div>
+        </div>
+        <div class="lab-insight opt-msg"></div>
+      </div>
+    </div>
+  `;
+
+  const svg = el.querySelector(".opt-svg");
+  const sl = el.querySelector(".opt-sl");
+  const lossEl = el.querySelector(".opt-loss");
+  const msgEl = el.querySelector(".opt-msg");
+
+  function draw() {
+    el.querySelector(".opt-lr-val").textContent = lr.toFixed(2);
+    el.querySelectorAll(".opt-m").forEach((b) => {
+      const active = b.dataset.m === opt;
+      b.classList.toggle("btn-primary", active);
+      b.classList.toggle("btn-secondary", !active);
+    });
+
+    const { pts, finalLoss } = simulate(opt, lr);
+    lossEl.textContent = finalLoss.toFixed(4);
+    lossEl.style.color = finalLoss < 0.08 ? "var(--ok-ink)" : finalLoss < 0.6 ? "var(--accent)" : "var(--err-ink)";
+
+    const toX = (x) => 200 + x * 38;
+    const toY = (y) => 95 - y * 48;
+
+    const ellipses = [0.2, 0.6, 1.4, 2.6]
+      .map((c) => {
+        const rx = Math.sqrt(c / 0.08) * 38;
+        const ry = Math.sqrt(c / 1.8) * 48;
+        return `<ellipse cx="200" cy="95" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="var(--border-default)" stroke-width="1" />`;
+      })
+      .join("");
+
+    let pathD = "";
+    pts.forEach((p, i) => {
+      pathD += (i === 0 ? "M " : " L ") + `${toX(p.x).toFixed(1)} ${toY(p.y).toFixed(1)}`;
+    });
+
+    const last = pts[pts.length - 1];
+    svg.innerHTML = `
+      ${ellipses}
+      <circle cx="200" cy="95" r="4.5" fill="var(--ok-dot)" />
+      <text x="208" y="99" fill="var(--ok-ink)" font-size="9.5" font-family="IBM Plex Mono, monospace">Min</text>
+      <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="2" />
+      <circle cx="${toX(pts[0].x)}" cy="${toY(pts[0].y)}" r="4.5" fill="var(--err-dot)" />
+      <circle cx="${toX(last.x)}" cy="${toY(last.y)}" r="4.5" fill="var(--accent)" stroke="var(--bg-surface)" stroke-width="1.6" />
+    `;
+
+    if (opt === "sgd") {
+      msgEl.innerHTML = `<strong>مشكلة الوادي الضيق (Ravine Problem):</strong> يرتد <code class="en-inline">SGD</code> ذهاباً وإياباً على الجدران الحادة بينما يتقدم ببطء شديد نحو القاع.`;
+    } else if (opt === "momentum") {
+      msgEl.innerHTML = `<strong>Momentum (β ≈ 0.9):</strong> التذبذبات المتعاكسة تُلغي بعضها بينما الاتجاه الثابت نحو القاع يتسارع ككرة ثقيلة متدحرجة.`;
+    } else if (opt === "rmsprop") {
+      msgEl.innerHTML = `<strong>RMSProp:</strong> يخفض خطوة المحور الحاد (ذو التدرجات الكبيرة) ويكبّر خطوة المحور الهادئ دون أن يموت معدل التعلّم مثل AdaGrad.`;
+    } else {
+      msgEl.innerHTML = `<strong>Adam (Momentum + RMSProp + Bias Correction):</strong> يجمع التوجيه بالزخم مع التكيّف لكل معامل فيصل للقاع بسلاسة وسرعة.`;
+    }
+  }
+
+  sl.addEventListener("input", () => { lr = Number(sl.value); draw(); });
+  el.querySelectorAll(".opt-m").forEach((b) => b.addEventListener("click", () => { opt = b.dataset.m; draw(); }));
+  draw();
 }

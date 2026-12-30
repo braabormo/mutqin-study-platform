@@ -14,6 +14,13 @@
     "default": false
   },
   {
+    "id": "kaust-2026-day3-theory",
+    "title": "KAUST Academy 2026 — Day 3: Fundamentals of Deep Learning (Theory)",
+    "subtitle": "7 مجموعات · 20 مفهوماً · 21 مثالاً رقمياً محلولاً · 28 سؤالاً إنجليزياً · 26 بطاقة SM-2 · 5 محاكيات تفاعلية",
+    "path": "./curricula/kaust-2026-day3-theory.json",
+    "default": false
+  },
+  {
     "id": "mutqin-demo-guide",
     "title": "دليل سريع: كيف تستخدم مُتقِن (Demo)",
     "subtitle": "مجموعة تجريبية واحدة (دقيقتان)",

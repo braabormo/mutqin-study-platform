@@ -77,12 +77,228 @@ function escapeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
+function hasArabic(str) {
+  return /[\u0600-\u06FF]/.test(String(str ?? ""));
+}
+
 function renderTex(latex, displayMode = false) {
   try {
     return katex.renderToString(latex, { displayMode, throwOnError: false, strict: false });
   } catch {
     return `<code dir="ltr">${escapeHtml(latex)}</code>`;
   }
+}
+
+function isolateLtrInRtlText(text) {
+  if (!text) return "";
+  // Process every contiguous non-Arabic span between Arabic words / Arabic punctuation
+  return text.replace(/[^\u0600-\u06FF،؛؟«»]+/g, (chunk) => {
+    let lead = "";
+    let trail = "";
+    let core = chunk;
+
+    // Strip leading whitespace and sentence punctuation (keep leading sign/currency/bar if part of expression)
+    const leadMatch = core.match(/^[\s:;,!.—–]+/);
+    if (leadMatch) {
+      lead += leadMatch[0];
+      core = core.slice(leadMatch[0].length);
+    }
+    // Strip leading hyphen/dash only if followed by whitespace (not a negative number or −log)
+    const leadDash = core.match(/^[-−](?=\s)/);
+    if (leadDash) {
+      lead += leadDash[0];
+      core = core.slice(leadDash[0].length);
+      const ws = core.match(/^\s+/);
+      if (ws) { lead += ws[0]; core = core.slice(ws[0].length); }
+    }
+
+    // Strip trailing whitespace and sentence punctuation
+    const trailMatch = core.match(/[\s:;,!.—–\-]+$/);
+    if (trailMatch) {
+      trail = trailMatch[0] + trail;
+      core = core.slice(0, core.length - trailMatch[0].length);
+    }
+
+    // Balance parentheses () and brackets [] so Arabic-side parens stay outside the LTR span
+    let changed = true;
+    while (changed && core.length) {
+      changed = false;
+      if (core.startsWith(")") || core.startsWith("]")) {
+        lead += core[0];
+        core = core.slice(1);
+        const ws = core.match(/^\s+/);
+        if (ws) { lead += ws[0]; core = core.slice(ws[0].length); }
+        changed = true;
+      }
+      if (core.endsWith("(") || core.endsWith("[")) {
+        trail = core[core.length - 1] + trail;
+        core = core.slice(0, -1);
+        const ws = core.match(/\s+$/);
+        if (ws) { trail = ws[0] + trail; core = core.slice(0, -ws[0].length); }
+        changed = true;
+      }
+      const openP = (core.match(/\(/g) || []).length;
+      const closeP = (core.match(/\)/g) || []).length;
+      if (closeP > openP && core.endsWith(")")) {
+        trail = ")" + trail;
+        core = core.slice(0, -1);
+        const ws = core.match(/[\s:;,!.]+$/);
+        if (ws) { trail = ws[0] + trail; core = core.slice(0, -ws[0].length); }
+        changed = true;
+      } else if (openP > closeP && core.startsWith("(")) {
+        lead += "(";
+        core = core.slice(1);
+        const ws = core.match(/^\s+/);
+        if (ws) { lead += ws[0]; core = core.slice(ws[0].length); }
+        changed = true;
+      }
+      const openB = (core.match(/\[/g) || []).length;
+      const closeB = (core.match(/\]/g) || []).length;
+      if (closeB > openB && core.endsWith("]")) {
+        trail = "]" + trail;
+        core = core.slice(0, -1);
+        changed = true;
+      } else if (openB > closeB && core.startsWith("[")) {
+        lead += "[";
+        core = core.slice(1);
+        changed = true;
+      }
+    }
+
+    const needsIsolation =
+      /[A-Za-zα-ωΑ-Ωŷθλσ∂∇∑√∈ℝ≤≥≠≈×÷−±²³ᵀ₀-₉]/.test(core) ||
+      /(?:^|[\s(\[])[+\-−]\d/.test(core) ||
+      /\$\d/.test(core) ||
+      /\d\s*[=<>/*^×÷+−-]\s*\d/.test(core);
+
+    if (!core || !needsIsolation) return escapeHtml(chunk);
+    return `${escapeHtml(lead)}<span class="bidi-ltr" dir="ltr">${escapeHtml(core)}</span>${escapeHtml(trail)}`;
+  });
+}
+
+function formatPlainSegment(seg, isLtr) {
+  if (!seg) return "";
+  // Support lightweight **bold** formatting inside prose
+  const parts = seg.split(/(\*\*[^*\n]+\*\*)/g);
+  return parts
+    .map((p) => {
+      if (p.startsWith("**") && p.endsWith("**") && p.length > 4) {
+        const inner = p.slice(2, -2);
+        return `<strong>${isLtr ? escapeHtml(inner) : isolateLtrInRtlText(inner)}</strong>`;
+      }
+      return isLtr ? escapeHtml(p) : isolateLtrInRtlText(p);
+    })
+    .join("");
+}
+
+function renderRichText(str, { isLtr = false } = {}) {
+  const input = String(str ?? "");
+  if (!input) return "";
+
+  const out = [];
+  let i = 0;
+  let plainBuf = "";
+
+  const flushPlain = () => {
+    if (plainBuf) {
+      out.push(formatPlainSegment(plainBuf, isLtr));
+      plainBuf = "";
+    }
+  };
+
+  while (i < input.length) {
+    // 1. Escaped dollar \$ -> literal $
+    if (input[i] === "\\" && input[i + 1] === "$") {
+      plainBuf += "$";
+      i += 2;
+      continue;
+    }
+
+    // 2. Display math: $$...$$
+    if (input[i] === "$" && input[i + 1] === "$") {
+      const end = input.indexOf("$$", i + 2);
+      if (end !== -1 && end > i + 2) {
+        const latex = input.slice(i + 2, end).trim();
+        if (latex && !hasArabic(latex)) {
+          flushPlain();
+          out.push(`<div class="math-display" dir="ltr">${renderTex(latex, true)}</div>`);
+          i = end + 2;
+          continue;
+        }
+      }
+    }
+
+    // 3. Display math: \[...\]
+    if (input[i] === "\\" && input[i + 1] === "[") {
+      const end = input.indexOf("\\]", i + 2);
+      if (end !== -1 && end > i + 2) {
+        const latex = input.slice(i + 2, end).trim();
+        if (latex && !hasArabic(latex)) {
+          flushPlain();
+          out.push(`<div class="math-display" dir="ltr">${renderTex(latex, true)}</div>`);
+          i = end + 2;
+          continue;
+        }
+      }
+    }
+
+    // 4. Inline math: \(...\)
+    if (input[i] === "\\" && input[i + 1] === "(") {
+      const end = input.indexOf("\\)", i + 2);
+      if (end !== -1 && end > i + 2) {
+        const latex = input.slice(i + 2, end).trim();
+        if (latex && !hasArabic(latex)) {
+          flushPlain();
+          out.push(`<span class="math-inline" dir="ltr">${renderTex(latex, false)}</span>`);
+          i = end + 2;
+          continue;
+        }
+      }
+    }
+
+    // 5. Inline math: $...$ (strict currency guard so $100K–$300K or [$200k, $220k] stay plain text)
+    if (input[i] === "$" && input[i + 1] !== "$" && input[i + 1] && !/\s/.test(input[i + 1])) {
+      let end = -1;
+      for (let j = i + 1; j < input.length; j++) {
+        if (input[j] === "\n") break;
+        if (input[j] === "$" && input[j - 1] !== "\\") {
+          end = j;
+          break;
+        }
+      }
+      if (end > i + 1) {
+        const candidate = input.slice(i + 1, end);
+        const charAfter = input[end + 1] || "";
+        const looksLikeCurrency =
+          /\d/.test(charAfter) ||
+          /^\d[\d,.]*[kKmMbB]?(?:\s*[,–—-])/.test(candidate);
+        if (!/\s$/.test(candidate) && !hasArabic(candidate) && !looksLikeCurrency) {
+          flushPlain();
+          out.push(`<span class="math-inline" dir="ltr">${renderTex(candidate, false)}</span>`);
+          i = end + 1;
+          continue;
+        }
+      }
+    }
+
+    // 6. Inline code: `...`
+    if (input[i] === "`") {
+      const end = input.indexOf("`", i + 1);
+      if (end > i + 1 && !input.slice(i + 1, end).includes("\n")) {
+        const code = input.slice(i + 1, end);
+        flushPlain();
+        out.push(`<code class="en-inline" dir="ltr">${escapeHtml(code)}</code>`);
+        i = end + 1;
+        continue;
+      }
+    }
+
+    plainBuf += input[i];
+    i += 1;
+  }
+
+  flushPlain();
+  return out.join("");
 }
 
 function pad2(n) {
@@ -275,7 +491,7 @@ function renderDashboard() {
 
   if (curr.alertNote) {
     alertBox.style.display = "block";
-    alertBox.innerHTML = `<strong>ملاحظة منهجية:</strong> ${escapeHtml(curr.alertNote)}`;
+    alertBox.innerHTML = `<strong>ملاحظة منهجية:</strong> ${renderRichText(curr.alertNote)}`;
   } else {
     alertBox.style.display = "none";
   }
@@ -385,9 +601,9 @@ function renderBlock(blk, widgetMounts) {
           .map(
             (c) => `
           <div class="term-card">
-            <div class="term-card-en en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(c.en)}</div>
-            ${c.enSub ? `<div class="term-card-en-sub en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(c.enSub)}</div>` : ""}
-            <div class="term-card-ar">${escapeHtml(c.ar)}</div>
+            <div class="term-card-en en-blur-target" onclick="this.classList.toggle('unblurred')">${renderRichText(c.en, { isLtr: true })}</div>
+            ${c.enSub ? `<div class="term-card-en-sub en-blur-target" onclick="this.classList.toggle('unblurred')">${renderRichText(c.enSub, { isLtr: true })}</div>` : ""}
+            <div class="term-card-ar">${renderRichText(c.ar)}</div>
           </div>
         `
           )
@@ -399,16 +615,26 @@ function renderBlock(blk, widgetMounts) {
     return `
       <div class="table-scroll">
         <table class="compare-table">
-          <thead><tr>${(blk.headers || []).map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead>
+          <thead><tr>${(blk.headers || [])
+            .map((h) =>
+              hasArabic(h)
+                ? `<th>${renderRichText(h)}</th>`
+                : `<th class="cell-ltr" dir="ltr">${renderRichText(h, { isLtr: true })}</th>`
+            )
+            .join("")}</tr></thead>
           <tbody>
             ${(blk.rows || [])
               .map(
                 (r) => `<tr>${r
-                  .map((cell, ci) =>
-                    ci === 0
-                      ? `<td class="col-en"><span class="en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(cell)}</span></td>`
-                      : `<td>${escapeHtml(cell)}</td>`
-                  )
+                  .map((cell, ci) => {
+                    const ltrCell = ci === 0 || !hasArabic(cell);
+                    if (ci === 0) {
+                      return `<td class="col-en" dir="ltr"><span class="en-blur-target" onclick="this.classList.toggle('unblurred')">${renderRichText(cell, { isLtr: true })}</span></td>`;
+                    }
+                    return ltrCell
+                      ? `<td class="cell-ltr" dir="ltr">${renderRichText(cell, { isLtr: true })}</td>`
+                      : `<td>${renderRichText(cell)}</td>`;
+                  })
                   .join("")}</tr>`
               )
               .join("")}
@@ -425,8 +651,8 @@ function renderBlock(blk, widgetMounts) {
             (st) => `
           <div class="flow-step">
             <span class="flow-step-num">${escapeHtml(st.num)}</span>
-            <div class="flow-step-en en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(st.en)}</div>
-            <div class="flow-step-ar">${escapeHtml(st.ar)}</div>
+            <div class="flow-step-en en-blur-target" onclick="this.classList.toggle('unblurred')">${renderRichText(st.en, { isLtr: true })}</div>
+            <div class="flow-step-ar">${renderRichText(st.ar)}</div>
           </div>
         `
           )
@@ -446,7 +672,7 @@ function renderBlock(blk, widgetMounts) {
                     (s) => `
                   <div class="symbol-row">
                     <div class="symbol-glyph">${renderTex(s.sym, false)}</div>
-                    <div class="symbol-text"><strong>${escapeHtml(s.name)}</strong><span>${escapeHtml(s.ar)}</span></div>
+                    <div class="symbol-text"><strong dir="${hasArabic(s.name) ? "rtl" : "ltr"}">${renderRichText(s.name, { isLtr: !hasArabic(s.name) })}</strong><span>${renderRichText(s.ar)}</span></div>
                   </div>
                 `
                   )
@@ -457,10 +683,37 @@ function renderBlock(blk, widgetMounts) {
       </div>
     `;
   }
+  if (blk.type === "workedExample") {
+    return `
+      <div class="worked-example">
+        <div class="worked-example-head">
+          <div class="worked-example-title">${renderRichText(blk.title || "مثال رقمي محلول خطوة بخطوة")}</div>
+          <span class="chip chip-accent">مثال رقمي محلول</span>
+        </div>
+        ${blk.given ? `<div class="worked-example-given"><strong>المعطيات:</strong> ${renderRichText(blk.given)}</div>` : ""}
+        <div class="worked-example-steps">
+          ${(blk.steps || [])
+            .map(
+              (st, idx) => `
+            <div class="worked-step">
+              <span class="worked-step-num">${pad2(idx + 1)}</span>
+              <div class="worked-step-body">
+                ${st.label ? `<div class="worked-step-label">${renderRichText(st.label)}</div>` : ""}
+                <div class="worked-step-detail">${renderRichText(st.detail)}</div>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+        ${blk.result ? `<div class="worked-example-result"><strong>النتيجة والاستنتاج:</strong> ${renderRichText(blk.result)}</div>` : ""}
+      </div>
+    `;
+  }
   if (blk.type === "codeBlock") {
     return `
-      <pre class="code-block">${escapeHtml(blk.code)}</pre>
-      ${blk.caption ? `<p class="code-caption">${escapeHtml(blk.caption)}</p>` : ""}
+      <pre class="code-block" dir="ltr">${escapeHtml(blk.code)}</pre>
+      ${blk.caption ? `<p class="code-caption">${renderRichText(blk.caption)}</p>` : ""}
     `;
   }
   if (blk.type === "widget") {
@@ -469,7 +722,7 @@ function renderBlock(blk, widgetMounts) {
     return `
       <div class="widget-frame">
         <div class="widget-frame-head">
-          <span class="widget-frame-title">${icon("terminal", 14)} ${escapeHtml(blk.heading || "محاكي تفاعلي")}</span>
+          <span class="widget-frame-title">${icon("terminal", 14)} ${renderRichText(blk.heading || "محاكي تفاعلي")}</span>
           <span class="chip">تفاعلي</span>
         </div>
         <div id="${wid}"></div>
@@ -494,13 +747,13 @@ function renderStageA(cl, container) {
           <div class="concept-header">
             <div class="concept-title-row">
               <span class="concept-num">${pad2(idx + 1)}</span>
-              <h3 class="concept-title">${escapeHtml(k.title)}</h3>
+              <h3 class="concept-title">${renderRichText(k.title)}</h3>
               ${k.enTerm ? `<span class="en-term en-blur-target" onclick="this.classList.toggle('unblurred')">${escapeHtml(k.enTerm)}</span>` : ""}
             </div>
             ${k.tag ? `<span class="chip">${escapeHtml(k.tag)}</span>` : ""}
           </div>
 
-          ${k.story ? `<p class="story-prose">${escapeHtml(k.story)}</p>` : ""}
+          ${k.story ? `<p class="story-prose">${renderRichText(k.story)}</p>` : ""}
 
           ${(k.blocks || []).map((b) => renderBlock(b, widgetMounts)).join("")}
 
@@ -513,14 +766,14 @@ function renderStageA(cl, container) {
                     ${passed ? `${icon("check", 12)} تم اجتياز الفحص` : "فحص فهم فوري · Micro-Check"}
                   </span>
                 </div>
-                <div class="en-question">${escapeHtml(k.microCheck.question)}</div>
+                <div class="en-question">${renderRichText(k.microCheck.question, { isLtr: true })}</div>
                 <div class="option-list" data-mc-concept="${escapeHtml(k.id)}">
                   ${k.microCheck.options
                     .map(
                       (opt, oi) =>
                         `<button class="option-btn ${passed && oi === k.microCheck.correctIndex ? "correct" : ""}" data-mc-idx="${oi}">
                           <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
-                          <span>${escapeHtml(opt)}</span>
+                          <span>${renderRichText(opt, { isLtr: true })}</span>
                         </button>`
                     )
                     .join("")}
@@ -529,8 +782,8 @@ function renderStageA(cl, container) {
                   ${
                     passed
                       ? `<div class="feedback-panel ok">
-                          ${k.microCheck.enTakeaway ? `<div class="en-rule"><strong>Memorize:</strong> ${escapeHtml(k.microCheck.enTakeaway)}</div>` : ""}
-                          <p>${escapeHtml(k.microCheck.arExplanation || "")}</p>
+                          ${k.microCheck.enTakeaway ? `<div class="en-rule"><strong>Memorize:</strong> ${renderRichText(k.microCheck.enTakeaway, { isLtr: true })}</div>` : ""}
+                          <p>${renderRichText(k.microCheck.arExplanation || "")}</p>
                         </div>`
                       : ""
                   }
@@ -547,7 +800,7 @@ function renderStageA(cl, container) {
   const trapsHtml = (cl.examTraps || []).length
     ? `<div class="traps-section">
         <div class="traps-title">${icon("alert-triangle", 15)} فخاخ اختبارية شائعة (Exam Traps)</div>
-        <ul>${cl.examTraps.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
+        <ul>${cl.examTraps.map((t) => `<li>${renderRichText(t)}</li>`).join("")}</ul>
       </div>`
     : "";
 
@@ -564,7 +817,7 @@ function renderStageA(cl, container) {
         </button>
       </div>
 
-      ${cl.bigPicture ? `<p class="big-picture-lead">${escapeHtml(cl.bigPicture)}</p>` : ""}
+      ${cl.bigPicture ? `<p class="big-picture-lead">${renderRichText(cl.bigPicture)}</p>` : ""}
 
       ${conceptsHtml}
       ${trapsHtml}
@@ -615,8 +868,8 @@ function renderStageA(cl, container) {
           fbEl.innerHTML = `
             <div class="feedback-panel ok">
               <div class="feedback-title">${icon("check-circle", 15)} إجابة دقيقة</div>
-              ${concept.microCheck.enTakeaway ? `<div class="en-rule"><strong>Memorize:</strong> ${escapeHtml(concept.microCheck.enTakeaway)}</div>` : ""}
-              <p>${escapeHtml(concept.microCheck.arExplanation || "")}</p>
+              ${concept.microCheck.enTakeaway ? `<div class="en-rule"><strong>Memorize:</strong> ${renderRichText(concept.microCheck.enTakeaway, { isLtr: true })}</div>` : ""}
+              <p>${renderRichText(concept.microCheck.arExplanation || "")}</p>
             </div>
           `;
           if (nowAll) {
@@ -666,13 +919,13 @@ function renderStageB(cl, container) {
                   </div>
                   ${ev ? `<span class="chip ${evChipClass} tabular">${ev.score}%</span>` : `<span class="chip tabular" id="rq-wc-${escapeHtml(rq.id)}">0 كلمة</span>`}
                 </div>
-                <div class="recall-q-text">${escapeHtml(rq.question)}</div>
+                <div class="recall-q-text">${renderRichText(rq.question)}</div>
                 <textarea class="recall-editor compact" data-rq-id="${escapeHtml(rq.id)}" placeholder="اكتب ما تتذكره هنا (عربي مع المصطلحات الإنجليزية أو إنجليزي)...">${escapeHtml(val)}</textarea>
                 ${
                   ev
                     ? `<div class="recall-q-eval ${ev.status}">
-                        <p>${escapeHtml(ev.feedback)}</p>
-                        ${rq.referenceAnswer ? `<div class="en-rule" style="margin-top:8px;"><strong>Reference:</strong> ${escapeHtml(rq.referenceAnswer)}</div>` : ""}
+                        <p>${renderRichText(ev.feedback)}</p>
+                        ${rq.referenceAnswer ? `<div class="en-rule" style="margin-top:8px;"><strong>Reference:</strong> ${renderRichText(rq.referenceAnswer, { isLtr: true })}</div>` : ""}
                       </div>`
                     : ""
                 }
@@ -840,11 +1093,11 @@ function renderAiGradeResult(res, ar, hasMulti = false) {
       <div class="ai-two-col">
         <div class="ai-col-card ok">
           <h5>نقاط القوة</h5>
-          <ul>${(res.strengths || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+          <ul>${(res.strengths || []).map((s) => `<li>${renderRichText(s)}</li>`).join("")}</ul>
         </div>
         <div class="ai-col-card gap">
           <h5>الفجوات المطلوب تثبيتها</h5>
-          <ul>${(res.gaps || []).map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>
+          <ul>${(res.gaps || []).map((g) => `<li>${renderRichText(g)}</li>`).join("")}</ul>
         </div>
       </div>
 
@@ -864,13 +1117,13 @@ function renderAiGradeResult(res, ar, hasMulti = false) {
           : ""
       }
 
-      ${res.followUpQuestion ? `<div class="callout"><strong>سؤال متابعة لإغلاق الفجوة:</strong> ${escapeHtml(res.followUpQuestion)}</div>` : ""}
+      ${res.followUpQuestion ? `<div class="callout"><strong>سؤال متابعة لإغلاق الفجوة:</strong> ${renderRichText(res.followUpQuestion)}</div>` : ""}
 
       ${
         !hasMulti
           ? `<div>
               <div class="section-label">الإجابة المرجعية (English Reference)</div>
-              <div class="en-rule" style="line-height:1.65;">${escapeHtml(ar.referenceAnswer)}</div>
+              <div class="en-rule" style="line-height:1.65;">${renderRichText(ar.referenceAnswer, { isLtr: true })}</div>
             </div>`
           : ""
       }
@@ -960,7 +1213,7 @@ function renderStageC(cl, container) {
         <span class="chip tabular" dir="ltr">Question ${currentStudy.quizIndex + 1} / ${queue.length}</span>
       </div>
 
-      <div class="en-question">${escapeHtml(q.question)}</div>
+      <div class="en-question">${renderRichText(q.question, { isLtr: true })}</div>
 
       <div class="option-list" id="quizOptions">
         ${q.options
@@ -973,7 +1226,7 @@ function renderStageC(cl, container) {
             }
             return `<button class="${cls}" data-oi="${oi}" ${answered ? "disabled" : ""}>
               <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
-              <span>${escapeHtml(opt)}</span>
+              <span>${renderRichText(opt, { isLtr: true })}</span>
             </button>`;
           })
           .join("")}
@@ -999,8 +1252,8 @@ function renderStageC(cl, container) {
             <div class="feedback-title">
               ${currentStudy.quizFeedback.isCorrect ? `${icon("check-circle", 15)} إجابة صحيحة` : "إجابة خاطئة — أُعيد السؤال لنهاية الجلسة"}
             </div>
-            ${q.enTakeaway ? `<div class="en-rule"><strong>Exam Rule:</strong> ${escapeHtml(q.enTakeaway)}</div>` : ""}
-            <p>${escapeHtml(q.arExplanation || "")}</p>
+            ${q.enTakeaway ? `<div class="en-rule"><strong>Exam Rule:</strong> ${renderRichText(q.enTakeaway, { isLtr: true })}</div>` : ""}
+            <p>${renderRichText(q.arExplanation || "")}</p>
             ${
               currentStudy.quizFeedback.isIllusion
                 ? `<div class="illusion-callout"><strong>وهم إتقان:</strong> كانت ثقتك عالية لكن الإجابة خاطئة — أُضيف إلى لوحة التشخيص وجُدولت البطاقات للمراجعة الفورية.</div>`
@@ -1113,15 +1366,15 @@ function renderSrsCard() {
         <span class="chip" dir="ltr">${escapeHtml(card.clusterTitle)}</span>
         <span class="chip tabular" dir="ltr">${srsState.index + 1} / ${srsState.queue.length}</span>
       </div>
-      <div class="srs-front">${escapeHtml(card.front)}</div>
+      <div class="srs-front">${renderRichText(card.front, { isLtr: true })}</div>
       ${
         !srsState.revealed
           ? `<p class="muted-copy" style="margin-bottom:18px;">استرجع الإجابة بالإنجليزية ذهنياً قبل كشفها.</p>
              <button class="btn btn-primary btn-lg" id="revealSrsBtn">إظهار الإجابة</button>`
           : `<div class="srs-back">
               <div class="field-eyebrow" style="color:var(--ok-ink); margin-bottom:6px;">Answer</div>
-              <p style="white-space:pre-line; font-family:var(--font-latin); font-size:0.94rem; color:var(--ink-primary);">${escapeHtml(card.back)}</p>
-              ${card.arHint ? `<div class="srs-back-ar"><strong>التوضيح بالعربية:</strong> ${escapeHtml(card.arHint)}</div>` : ""}
+              <p style="white-space:pre-line; font-family:var(--font-latin); font-size:0.94rem; color:var(--ink-primary);">${renderRichText(card.back, { isLtr: true })}</p>
+              ${card.arHint ? `<div class="srs-back-ar"><strong>التوضيح بالعربية:</strong> ${renderRichText(card.arHint)}</div>` : ""}
             </div>
             <div class="srs-ratings">
               <button class="rate-btn again" data-q="1"><strong>نسيتها</strong><small>10 دقائق</small></button>
@@ -1227,9 +1480,9 @@ function renderInterleaveQuestion() {
           .map(
             (r) => `<div class="feedback-panel err" style="margin-bottom:12px;">
               <span class="chip" dir="ltr" style="margin-bottom:8px;">${escapeHtml(r.clusterTitle)}</span>
-              <div class="en-question" style="font-size:0.9rem; margin-bottom:8px;">${escapeHtml(r.question)}</div>
-              <div class="en-rule"><strong>Correct:</strong> ${escapeHtml(r.correctText)}</div>
-              <p>${escapeHtml(r.arExplanation || "")}</p>
+              <div class="en-question" style="font-size:0.9rem; margin-bottom:8px;">${renderRichText(r.question, { isLtr: true })}</div>
+              <div class="en-rule"><strong>Correct:</strong> ${renderRichText(r.correctText, { isLtr: true })}</div>
+              <p>${renderRichText(r.arExplanation || "")}</p>
             </div>`
           )
           .join("")}
@@ -1254,7 +1507,7 @@ function renderInterleaveQuestion() {
         <span class="chip chip-term">Topic Hidden · Interleaving</span>
         <span class="chip tabular" dir="ltr">${interleaveState.index + 1} / ${interleaveState.questions.length}</span>
       </div>
-      <div class="en-question">${escapeHtml(q.question)}</div>
+      <div class="en-question">${renderRichText(q.question, { isLtr: true })}</div>
       <div class="option-list" id="intOpts">
         ${q.options
           .map((opt, oi) => {
@@ -1266,7 +1519,7 @@ function renderInterleaveQuestion() {
             }
             return `<button class="${cls}" data-oi="${oi}" ${ans ? "disabled" : ""}>
               <span class="option-letter">${String.fromCharCode(65 + oi)}</span>
-              <span>${escapeHtml(opt)}</span>
+              <span>${renderRichText(opt, { isLtr: true })}</span>
             </button>`;
           })
           .join("")}
@@ -1284,8 +1537,8 @@ function renderInterleaveQuestion() {
             <button class="btn btn-primary" id="subIntBtn" ${interleaveState.selectedOption === null || !interleaveState.selectedConfidence ? "disabled" : ""}>تحقق من الإجابة</button>`
           : `<div class="feedback-panel ${interleaveState.selectedOption === q.correctIndex ? "ok" : "err"}">
               <span class="chip" dir="ltr" style="margin-bottom:8px;">${escapeHtml(q.clusterTitle)}</span>
-              ${q.enTakeaway ? `<div class="en-rule"><strong>Exam Rule:</strong> ${escapeHtml(q.enTakeaway)}</div>` : ""}
-              <p>${escapeHtml(q.arExplanation || "")}</p>
+              ${q.enTakeaway ? `<div class="en-rule"><strong>Exam Rule:</strong> ${renderRichText(q.enTakeaway, { isLtr: true })}</div>` : ""}
+              <p>${renderRichText(q.arExplanation || "")}</p>
               <div style="margin-top:12px;"><button class="btn btn-primary btn-sm" id="nxtIntBtn"><span>السؤال التالي</span>${icon("arrow-left", 14)}</button></div>
             </div>`
       }
@@ -1364,10 +1617,10 @@ function renderAnalytics() {
                 (it) => `
                 <div class="feedback-panel err" style="margin-bottom:12px;">
                   <span class="chip" style="margin-bottom:8px;">${escapeHtml(it.clusterTitle)}</span>
-                  <div class="en-question" style="font-size:0.9rem; margin-bottom:8px;">${escapeHtml(it.question)}</div>
-                  <div class="en-rule" style="color:var(--err-ink);"><strong>Your Answer:</strong> ${escapeHtml(it.chosenText)}</div>
-                  <div class="en-rule" style="color:var(--ok-ink);"><strong>Correct:</strong> ${escapeHtml(it.correctText)}</div>
-                  <p>${escapeHtml(it.explanation)}</p>
+                  <div class="en-question" style="font-size:0.9rem; margin-bottom:8px;">${renderRichText(it.question, { isLtr: true })}</div>
+                  <div class="en-rule" style="color:var(--err-ink);"><strong>Your Answer:</strong> ${renderRichText(it.chosenText, { isLtr: true })}</div>
+                  <div class="en-rule" style="color:var(--ok-ink);"><strong>Correct:</strong> ${renderRichText(it.correctText, { isLtr: true })}</div>
+                  <p>${renderRichText(it.explanation)}</p>
                 </div>`
               )
               .join("")
