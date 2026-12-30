@@ -320,7 +320,7 @@ export async function boot() {
 
   if (getCurricula().length === 0) {
     try {
-      const catRes = await fetch("./curricula/catalog.json");
+      const catRes = await fetch(`./curricula/catalog.json?t=${Date.now()}`, { cache: "no-store" });
       let defaultPath = "./curricula/demo-onboarding.json";
       if (catRes.ok) {
         const cat = await catRes.json();
@@ -1908,7 +1908,7 @@ function bindGlobalEvents() {
     const listEl = document.getElementById("libraryCatalogList");
     if (!sec || !listEl) return;
     try {
-      const res = await fetch("./curricula/catalog.json");
+      const res = await fetch(`./curricula/catalog.json?t=${Date.now()}`, { cache: "no-store" });
       if (!res.ok) return;
       const items = await res.json();
       if (!Array.isArray(items) || !items.length) return;
@@ -1934,7 +1934,8 @@ function bindGlobalEvents() {
           btn.disabled = true;
           btn.textContent = "جاري التحميل...";
           try {
-            const r = await fetch(btn.dataset.loadCatalog);
+            const sep = btn.dataset.loadCatalog.includes("?") ? "&" : "?";
+            const r = await fetch(`${btn.dataset.loadCatalog}${sep}t=${Date.now()}`, { cache: "no-store" });
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             const parsed = await r.json();
             const check = validateCurriculum(parsed);
